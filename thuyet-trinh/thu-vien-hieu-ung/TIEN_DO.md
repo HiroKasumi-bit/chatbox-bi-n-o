@@ -47,6 +47,13 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
   - 19 Bản lề rơi
   - 20 Cột dâng
 
+- **Đợt 3 (28/11/2026), 21–25, WebGL:**
+  - 21 Chuyển cảnh WebGL (65 kiểu)
+  - 22 Tan thành cát
+  - 23 Hạt kết thành hình
+  - 24 Bảng tuần hoàn bay
+  - 25 Nền cực quang
+
 ## Kế hoạch các đợt sau (ưu tiên từ trên xuống)
 - **Đợt 2, chuyển cảnh lấy từ bộ slide cũ + Codrops:**
   - Đường hầm nhiều lớp (HCM)

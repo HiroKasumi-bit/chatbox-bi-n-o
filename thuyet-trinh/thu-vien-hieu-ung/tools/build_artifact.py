@@ -30,6 +30,18 @@ used = set()
 for f in os.listdir(os.path.join(root, 'demos')):
     used.update(re.findall(r'\.\./(vendor/[^"\']+)', open(os.path.join(root, 'demos', f), encoding='utf-8').read()))
 for v in sorted(used):
-    add(v)
+    full = os.path.join(root, v)
+    if v.endswith('/') or os.path.isdir(full):          # thư mục (ví dụ importmap "three/addons/"): lấy mọi file .js bên trong
+        for dp, _, fs in os.walk(full):
+            for f in sorted(fs):
+                if f.endswith('.js'):
+                    add(os.path.relpath(os.path.join(dp, f), root))
+    elif os.path.exists(full):
+        add(v)
+# ảnh dùng chung (demo nạp bằng đường dẫn ghép chuỗi nên không bắt được bằng regex)
+for dp, _, fs in os.walk(os.path.join(root, 'img')):
+    for f in sorted(fs):
+        if not f.endswith('.md'):
+            add(os.path.relpath(os.path.join(dp, f), root))
 print(json.dumps(files, ensure_ascii=False, indent=1))
 print(len(files), 'files', file=sys.stderr)

@@ -57,6 +57,14 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 12. **Chụp khoảnh khắc bằng cách tua `globalTimeline`** có thể cho khung hình cuối sai với hiệu ứng dùng mảnh (#18), dù chạy thật vẫn đúng. Khi nghi ngờ, chạy thật rồi kiểm tra trạng thái các slide.
 13. **Trang đăng trên claude.ai tự thêm `img{max-width:100%}`.** Ảnh trong khung phóng to phải có `max-width:none` (đã đặt sẵn trong `lib/stage.css`).
 
+14. **WebGL nói chung:**
+    - Tạo context với `preserveDrawingBuffer: true` để chụp ảnh màn hình được.
+    - Ảnh khác lũy thừa 2 (1600×900) phải dùng `CLAMP_TO_EDGE` và không mipmap.
+    - Lật ảnh khi nạp (`UNPACK_FLIP_Y_WEBGL`) vì gốc toạ độ WebGL ở góc dưới.
+15. **Module + importmap:** thẻ `<script type="importmap">` phải đứng trước mọi `<script type="module">`. Module chạy được `await` ngay ở cấp ngoài cùng, như `await fetch(...)` rồi mới dựng cảnh.
+16. **Lấy hạt từ chữ trên canvas:** phải `await document.fonts.load("400 300px Anton")` trước khi `fillText`, nếu không sẽ lấy hình của font dự phòng.
+17. **Gemini tạo ảnh qua proxy của máy chủ không dùng được** (401). Ảnh đẹp miễn phí bản quyền nên lấy ảnh NASA trên Wikimedia Commons (phạm vi công cộng).
+
 ---
 
 ## 3. Danh mục hiệu ứng
@@ -187,6 +195,49 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 - **Cách làm (Codrops 26):**
   - 5 mảnh cột `inset(0 (100−(i+1)·20)% 0 i·20%)`.
   - Mỗi cột `yPercent 100·dir → 0`, 1,1 s `expo.inOut`, trễ `|i − 2| × 0,09 s` (giữa trước).
+
+### #21 · Chuyển cảnh WebGL (65 kiểu) · `demos/21-chuyen-canh-webgl.html`
+- **Ý tưởng:** ảnh nền vẽ bằng WebGL, chuyển ảnh bằng shader. Chữ vẫn là HTML phía trên.
+- **Thư viện tự viết** `lib/gltransition.js`: nạp hàm `vec4 transition(vec2 uv)` của gl-transitions, tự thêm `getFromColor`, `getToColor`, `progress`, `ratio`. Tham số lấy từ `defaultParams`. Bỏ các kiểu cần `sampler2D` phụ (displacement, luma).
+- **Dữ liệu:** `vendor/gl-transitions.json` (gói npm gl-transitions 1.43.0, 67 kiểu, phần lớn MIT; mỗi kiểu ghi tác giả, hiện ở góc slide).
+- **Kiểu đẹp nhất cho slide:** crosswarp, Dreamy, GlitchMemories, InvertedPageCurl, Swirl, WaterDrop, burn, cube, doorway, kaleidoscope, morph, pixelize, ripple, wind, CrossZoom, directionalwarp, hexagonalize, luminance_melt.
+- **Thông số:** `{p: 0 → 1}` 1,6 s `sine.inOut`. Chữ cũ mờ trong 0,3 s đầu, chữ mới vào ở 1,05 s.
+- **Ảnh:** NASA (phạm vi công cộng), cắt 1600×900, nguồn ghi trong `img/nasa/NGUON.md`.
+
+### #22 · Tan thành cát · `demos/22-tan-thanh-cat.html` + `lib/cat-bui.js`
+- **Cách làm:**
+  - Vẽ chữ lên canvas 2D ẩn, `getImageData`, cứ 3 px lấy một hạt: khoảng 13–20 nghìn hạt.
+  - Mọi chuyển động nằm trong vertex shader, theo tiến trình `u`: trễ theo x (gió thổi từ trái), bay theo gió + nhiễu, xoáy, nhỏ và mờ dần.
+  - Ghép chữ mới = chạy ngược `u: 1 → 0`, bắt đầu từ 0,45 s để không có khoảng trống.
+- **Dùng lại:**
+  - `new CatBui(canvas).fromText(text, {font, x, y, gradient})`, rồi `draw([{set, u}])`.
+  - `fromDraw(paint)` lấy hạt từ bất kì hình nào vẽ bằng canvas 2D.
+
+### #23 · Hạt kết thành hình · `demos/23-hat-ket-hinh.html`
+- **Cách làm:**
+  - three.js `Points` với `ShaderMaterial`, thuộc tính `position` (điểm đầu), `aTo`, `cFrom`, `cTo`, `aRnd`.
+  - Vertex shader: `k = ease(clamp((uT − aRnd·.35)/.65))`, vị trí `mix(đầu, cuối, k)` cộng phồng `sin(π·k)` theo hướng ra ngoài.
+  - `AdditiveBlending`, `depthWrite: false`.
+  - Các hình: cầu, 3 quỹ đạo elip nghiêng, xoắn kép ADN (2 mạch + cặp base), hành tinh có vành, chữ (lấy mẫu canvas).
+- **Thông số:** morph 2,2 s, cả cụm xoay `rotation.y += 0.0025` mỗi khung.
+
+### #24 · Bảng tuần hoàn bay · `demos/24-bang-tuan-hoan-bay.html`
+- **Cách làm:** three.js `CSS3DRenderer`. 118 `div` là ô thật, nên chữ sắc nét.
+- **Bốn bộ vị trí:**
+  - Bảng: cột × 140, hàng × 180.
+  - Cầu: `setFromSphericalCoords(800, φ = acos(−1 + 2i/l), θ = √(lπ)·φ)`, mặt hướng ra ngoài bằng `lookAt(vị trí × 2)`.
+  - Xoắn ốc: `setFromCylindricalCoords(900, i·0.175 + π, −8i + 450)`.
+  - Lưới: 5 × 5 × 5.
+- Mỗi ô tween với thời lượng ngẫu nhiên 1,4–2,4 s `expo.inOut`. Màu theo khối s/p/d/f tính từ cột và hàng.
+- **Dữ liệu:** `vendor/periodic-table.json`, lấy từ ví dụ three.js r160, chỉ dùng kí hiệu, tên và Z. Bỏ khối lượng vì số trong ví dụ là giá trị cũ.
+- **Mẹo:** lớp lưới đứng gần camera quá sẽ to tràn màn hình. Đẩy lùi cả lưới (z − 3000) và đặt camera z = 3400.
+
+### #25 · Nền cực quang · `demos/25-nen-cuc-quang.html`
+- **Cách làm:**
+  - Fragment shader: fbm 5 lớp + domain warping tạo rèm sáng dọc, thêm tia mảnh và sao lấp lánh.
+  - Màu trộn 3 `uniform vec3`. Đổi slide = tween 9 số màu bằng `endArray` (có sẵn trong lõi GSAP).
+  - Vẽ ở nửa độ phân giải (960×540) rồi kéo giãn, đủ đẹp vì nền mềm.
+- **Chữ vào ra bằng blur:** `fromTo({filter: "blur(10px)"}, {filter: "blur(0px)", clearProps: "filter"})`.
 
 ---
 
