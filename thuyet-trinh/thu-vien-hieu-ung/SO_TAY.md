@@ -53,7 +53,9 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 7. **SplitText phải chạy sau `document.fonts.ready`**, nếu không chỗ ngắt dòng sai.
 8. **Kiểm thử bằng Playwright:** `page.evaluate(() => gsap.globalTimeline.time(t))` trả về đối tượng timeline làm Playwright treo khi tuần tự hoá. Bọc trong ngoặc nhọn để không trả về gì.
 9. **Chụp đúng khoảnh khắc của hiệu ứng:** gọi `Stage.next()`, `gsap.globalTimeline.pause()`, rồi `time(t0 + giây)`. Không cần chờ thời gian thật. Hiệu ứng chạy bằng `requestAnimationFrame` riêng (WebGL) thì cách này không bắt được.
-10. **Trang đăng trên claude.ai tự thêm `img{max-width:100%}`.** Ảnh trong khung phóng to phải có `max-width:none` (đã đặt sẵn trong `lib/stage.css`).
+11. **Lớp của khung chung trùng lớp của demo:** `.note`, `.hint` ở khung chung từng làm vỡ demo #17 và #09. Mọi lớp của `lib/stage.*` giờ đều có tiền tố `hud-`. Demo cứ dùng tên ngắn thoải mái.
+12. **Chụp khoảnh khắc bằng cách tua `globalTimeline`** có thể cho khung hình cuối sai với hiệu ứng dùng mảnh (#18), dù chạy thật vẫn đúng. Khi nghi ngờ, chạy thật rồi kiểm tra trạng thái các slide.
+13. **Trang đăng trên claude.ai tự thêm `img{max-width:100%}`.** Ảnh trong khung phóng to phải có `max-width:none` (đã đặt sẵn trong `lib/stage.css`).
 
 ---
 
@@ -127,11 +129,72 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
   - Ô bên phải dừng trước (delay tăng 0,09 s mỗi ô), 2,2 s `power4.out`.
   - Số kiểu Việt Nam: dấu phẩy thập phân, khoảng trắng tách nhóm, phần thập phân tô đỏ.
 
+### #11 · Đường hầm · `demos/11-duong-ham.html`
+- **Ý tưởng:** slide cũ lao về phía trước (`scale 2 + blur 14px`), các vòng hầm nở lần lượt, bay xuyên qua chúng tới slide mới.
+- **Cách làm:**
+  - Mỗi vòng là `radial-gradient` có tâm trong suốt bán kính `--r` và một viền sáng 16 px.
+  - Tween biến CSS: `to(rings, {"--r": "1500px", stagger: .24})`.
+  - Viền lấy màu nhấn của slide đích, nếu không thì các vòng tối lẫn vào nhau.
+- **Nguồn:** bộ slide TP.HCM (học từ TikTok Neu Web Studio).
+
+### #12 · Chữ khổng lồ sau vật · `demos/12-chu-sau-vat.html`
+- **Ý tưởng:** chữ to nằm sau, vật thể SVG đè phía trước (kiểu bìa tạp chí), đổi cảnh bằng 3 dải chéo.
+- **Cách làm:**
+  - Dải: rộng 3600 px, `skewX(-16deg)`, `x 2500 → −4100`, 1,2 s `power2.inOut`, stagger 0,1.
+  - Hiện slide mới đúng lúc dải giữa che kín (0,7 s).
+  - Chữ `x 420 → 0` chạy chậm hơn vật thể, tạo parallax.
+- **Mẹo:** không cần ảnh tách nền. Vẽ vật bằng SVG có `drop-shadow` là đủ tạo chiều sâu.
+
+### #13 · Lật từ xa · `demos/13-lat-tu-xa.html`
+- **Cách làm (Codrops 13):**
+  - Slide cũ `yPercent −100·dir`.
+  - Slide mới `from {rotationX: 140, scale: .1, z: −1000, autoAlpha: 0}`, `transformPerspective 1500`, bắt đầu ở 0,1 s.
+  - Ruột slide mới `scale 1.8 → 1` ở 0,17 s, tất cả 1,2 s `power3.inOut`.
+
+### #14 · Rèm sân khấu · `demos/14-rem-san-khau.html`
+- **Ý tưởng:** rèm nhung khép, đổi cảnh, mở ra. Khi mở, rèm **nén ngang** (`scaleX 1 → .22` từ mép ngoài) thay vì trượt cả tấm, nên các nếp dồn lại như rèm thật.
+- **Cách làm:** nếp rèm bằng `repeating-linear-gradient`, viền rèm trên bằng `repeating-radial-gradient`, đèn rọi bằng `conic-gradient` làm mờ.
+- **Nguồn:** bộ slide The Sea God Returns.
+
+### #15 · Lá chắn khép mở · `demos/15-la-chan.html`
+- **Cách làm (Codrops 15):**
+  - Hai tấm phủ màn hình: tấm dưới `yPercent 100 → 50`, tấm trên `−100 → −50` (0,8 s `power3.inOut`).
+  - Đổi slide, rồi hai tấm lùi `±100` (1,1 s `expo`).
+  - Slide cũ và mới cùng trạng thái `scale 1.1, rotation 2·dir` ở giữa chừng.
+
+### #16 · Khe mở · `demos/16-khe-mo.html`
+- **Cách làm (Codrops 23):**
+  - Khe là `polygon` 4 đỉnh `band(trên, dưới, nghiêng)`: `band(50,50,5·dir) → band(39,61,0)` (0,8 s `power3.out`), rồi `band(0,100,0)` (1 s `power4.inOut`, từ 0,55 s).
+  - Ruột slide mới `scale 1.4 → 1`. Slide cũ `brightness 35%`.
+
+### #17 · Cắt chéo · `demos/17-cat-cheo.html`
+- **Cách làm (Codrops 27):**
+  - `Stage.util.pieces(from, [polygon trái, polygon phải])` với đường cắt từ 62% trên xuống 38% dưới.
+  - Mảnh trái `x 24%, y −100%`, mảnh phải ngược lại (trễ 0,06 s), 1,2 s `power4.inOut`.
+- **Mẹo:** kẻ sẵn một đường mảnh trùng đúng đường cắt (SVG line toạ độ 1190,4 → 729,6) như báo trước nhát chém.
+
+### #18 · Bốn mảnh ghép · `demos/18-bon-manh.html`
+- **Cách làm (Codrops 28):**
+  - 4 mảnh `inset(…49.5%…)` (chồng mép 1% để không hở khe).
+  - Vị trí xa `xPercent, yPercent = ±50`, 1,2 s `expo.inOut`.
+  - Tiến: mảnh của slide mới bay vào. Lùi: mảnh của slide cũ bay ra.
+- **Mẹo:** dùng cho slide bố cục lưới 2×2 thì đường ghép trùng đường lưới.
+
+### #19 · Bản lề rơi · `demos/19-ban-le-roi.html`
+- **Cách làm (Codrops 29):** `transformOrigin` góc dưới trái (tiến) hoặc dưới phải (lùi), `rotation 90·dir`, `power3.in` 1,1 s (nhanh dần như vật rơi), slide cũ `zIndex` cao.
+
+### #20 · Cột dâng · `demos/20-cot-dang.html`
+- **Cách làm (Codrops 26):**
+  - 5 mảnh cột `inset(0 (100−(i+1)·20)% 0 i·20%)`.
+  - Mỗi cột `yPercent 100·dir → 0`, 1,1 s `expo.inOut`, trễ `|i − 2| × 0,09 s` (giữa trước).
+
 ---
 
 ## 4. Kho ý tưởng chưa làm (đã học, chờ dựng)
 
 **32 kiểu chuyển cảnh của Codrops Slideshow Animations** (đã xem từng khung hình). Danh sách kèm số demo gốc:
+
+Đã dựng thành mẫu: 12 → #03, 13 → #13, 15 → #15, 23 → #16, 25 → #04, 26 → #20, 27 → #17, 28 → #18, 29 → #19, 30 → #05, 32 → #06.
 
 | Số | Tên | Mô tả |
 |---|---|---|

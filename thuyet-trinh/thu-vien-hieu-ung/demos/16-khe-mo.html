@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#16 Khe mở</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #e0b55a; --letterbox: #0d0f0c; --display: "Cormorant Garamond", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); background: #0d0f0c; }
+  .inner { position: absolute; inset: 0; }
+  .sky { position: absolute; inset: 0; background: var(--sky); }
+  .land { position: absolute; left: 0; right: 0; bottom: 0; }
+  .verse { position: absolute; left: 150px; top: 170px; width: 1200px; color: var(--ink); }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; opacity: .75; }
+  .v { font: 500 italic 92px/1.16 var(--display); margin: 22px 0 0; }
+  .src { font: 500 30px/1.4 var(--body); margin-top: 28px; opacity: .8; }
+  .h { font: 600 150px/1 var(--display); margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s">
+    <div class="inner" style="--sky: linear-gradient(180deg, #2b3a5c 0%, #c98a73 55%, #f2c98f 75%, #f7e3b8 100%); --ink:#fff8ec">
+      <div class="sky"></div>
+      <svg class="land" viewBox="0 0 1920 420" preserveAspectRatio="none" height="420" width="1920" aria-hidden="true">
+        <path d="M0,260 C300,180 560,230 820,190 C1100,150 1400,240 1920,170 L1920,420 L0,420 Z" fill="#5d4a5e" opacity=".75"/>
+        <path d="M0,330 C380,270 700,320 1000,290 C1300,260 1620,320 1920,280 L1920,420 L0,420 Z" fill="#3b2f40"/>
+      </svg>
+      <div class="verse"><div class="k fx">Truyện Kiều · Nguyễn Du</div><h1 class="h fx">Cảnh ngày xuân</h1><p class="src fx">Mỗi câu thơ mở ra từ một khe hẹp ở đường chân trời.</p></div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="inner" style="--sky: linear-gradient(180deg, #9fd0ef 0%, #d8eef7 60%, #f6f2dc 100%); --ink:#1f3346">
+      <div class="sky"></div>
+      <svg class="land" viewBox="0 0 1920 1080" preserveAspectRatio="none" height="1080" width="1920" style="top:0" aria-hidden="true">
+        <g fill="none" stroke="#24384d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1300,330 q30,-26 60,0 q30,-26 60,0"/><path d="M1480,250 q22,-20 44,0 q22,-20 44,0"/><path d="M1580,420 q18,-16 36,0 q18,-16 36,0"/>
+        </g>
+        <path d="M0,860 C420,800 800,850 1200,820 C1500,800 1700,840 1920,820 L1920,1080 L0,1080 Z" fill="#8fbf6a"/>
+      </svg>
+      <div class="verse"><div class="k fx">Câu 1–2</div><p class="v fx">Ngày xuân con én đưa thoi,<br>Thiều quang chín chục đã ngoài sáu mươi.</p></div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="inner" style="--sky: linear-gradient(180deg, #e9f4fb 0%, #f4f6ea 55%, #eef3d6 100%); --ink:#22361f">
+      <div class="sky"></div>
+      <svg class="land" viewBox="0 0 1920 1080" preserveAspectRatio="none" height="1080" width="1920" style="top:0" aria-hidden="true">
+        <path d="M0,700 C500,670 1000,690 1920,660 L1920,1080 L0,1080 Z" fill="#7fbf5a"/>
+        <path d="M0,800 C600,770 1200,800 1920,770 L1920,1080 L0,1080 Z" fill="#5fa443"/>
+        <path d="M1500,700 C1520,560 1490,470 1530,380" stroke="#6b4a32" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M1528,470 C1600,430 1640,400 1700,410" stroke="#6b4a32" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <g fill="#fff">
+          <circle cx="1540" cy="372" r="16"/><circle cx="1562" cy="360" r="12"/><circle cx="1700" cy="404" r="15"/><circle cx="1682" cy="392" r="11"/><circle cx="1620" cy="420" r="13"/>
+        </g>
+      </svg>
+      <div class="verse"><div class="k fx">Câu 3–4</div><p class="v fx">Cỏ non xanh tận chân trời,<br>Cành lê trắng điểm một vài bông hoa.</p></div>
+    </div>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#16 · Khe mở (Slit)</h2>
+  <p>Slide mới mở ra từ một khe hẹp hơi nghiêng ở giữa màn hình: khe duỗi thẳng, rộng dần rồi bung ra kín màn hình. Bên trong khe là cảnh mới đang phóng lùi lại, còn cảnh cũ tối dần và phóng nhẹ. Rất hợp với phong cảnh, đường chân trời, thơ.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Khe là một <code>clip-path: polygon(...)</code> 4 đỉnh: <code>band(trên, dưới, nghiêng)</code> = <code>polygon(0% trên+nghiêng, 100% trên−nghiêng, 100% dưới−nghiêng, 0% dưới+nghiêng)</code>.</li>
+    <li>Pha 1 (0,8 s <code>power3.out</code>): <code>band(50, 50, 5·dir) → band(39, 61, 0)</code>. Khe vừa mở vừa đứng thẳng lại.</li>
+    <li>Pha 2 (từ 0,55 s, 1 s <code>power4.inOut</code>): <code>band(0, 100, 0)</code>.</li>
+    <li>Ruột slide mới: <code>scale 1.4, yPercent 6·dir → 1, 0</code> (1,6 s <code>expo.inOut</code>). Slide cũ: <code>scale 1.15, brightness 35%</code>.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations, biến thể 23 "Slit"</a></li>
+    <li>Nội dung: bốn câu đầu đoạn trích "Cảnh ngày xuân" (Truyện Kiều), SGK Ngữ văn 9.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const band = (top, bottom, lean) => `polygon(0% ${top + lean}%, 100% ${top - lean}%, 100% ${bottom - lean}%, 0% ${bottom + lean}%)`;
+  function slit(from, to, dir) {
+    gsap.set(to, { zIndex: 5 });
+    return gsap.timeline({ onComplete: () => gsap.set(to, { clearProps: 'zIndex,clipPath' }) })
+      .fromTo(to, { clipPath: band(50, 50, dir * 5) }, { duration: 0.8, ease: 'power3.out', clipPath: band(39, 61, 0) }, 0)
+      .to(to, { duration: 1, ease: 'power4.inOut', clipPath: band(0, 100, 0) }, 0.55)
+      .fromTo(to.querySelector('.inner'), { scale: 1.4, yPercent: dir * 6 }, { duration: 1.6, ease: 'expo.inOut', scale: 1, yPercent: 0 }, 0)
+      .fromTo(from.querySelector('.inner'), { scale: 1, filter: 'brightness(100%)' }, { duration: 1.55, ease: 'power3.inOut', scale: 1.15, filter: 'brightness(35%)' }, 0)
+      .from(to.querySelectorAll('.fx'), { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.9);
+  }
+  Stage.init({
+    id: '16',
+    name: 'Khe mở',
+    transition: slit,
+    cleanup(slide) { gsap.set([slide, slide.querySelector('.inner'), ...slide.querySelectorAll('.fx')], { clearProps: 'transform,opacity,visibility,filter,clipPath,zIndex' }); },
+    intro: (s) => gsap.timeline()
+      .fromTo(s, { clipPath: band(50, 50, 5) }, { clipPath: band(0, 100, 0), duration: 1.6, ease: 'power4.inOut', clearProps: 'clipPath' })
+      .from(s.querySelectorAll('.fx'), { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.8),
+  });
+</script>
+</body>
+</html>

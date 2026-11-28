@@ -35,6 +35,18 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
   - 09 Vẽ sơ đồ bằng nét
   - 10 Số cuộn
 
+- **Đợt 2 (28/11/2026), 11–20:**
+  - 11 Đường hầm
+  - 12 Chữ khổng lồ sau vật
+  - 13 Lật từ xa
+  - 14 Rèm sân khấu
+  - 15 Lá chắn khép mở
+  - 16 Khe mở
+  - 17 Cắt chéo
+  - 18 Bốn mảnh ghép
+  - 19 Bản lề rơi
+  - 20 Cột dâng
+
 ## Kế hoạch các đợt sau (ưu tiên từ trên xuống)
 - **Đợt 2, chuyển cảnh lấy từ bộ slide cũ + Codrops:**
   - Đường hầm nhiều lớp (HCM)

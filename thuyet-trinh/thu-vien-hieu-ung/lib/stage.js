@@ -52,13 +52,13 @@
     Stage.huds = [top, bottom];
 
     const tpl = document.getElementById('cach-lam');
-    const note = el('aside', { class: 'note', 'aria-label': 'Cách làm hiệu ứng' });
+    const note = el('aside', { class: 'hud-note', 'aria-label': 'Cách làm hiệu ứng' });
     note.innerHTML = '<button class="hud-btn close" type="button">Đóng ✕</button>' + (tpl ? tpl.innerHTML : '<p>Chưa có ghi chú.</p>');
     note.querySelector('.close').onclick = () => Stage.note(false);
     document.body.append(note);
     Stage.noteEl = note;
 
-    const hint = el('div', { class: 'hint' }, 'Chạm bên phải để tiếp · bên trái để lùi<br>hoặc dùng phím ← →');
+    const hint = el('div', { class: 'hud-hint' }, 'Chạm bên phải để tiếp · bên trái để lùi<br>hoặc dùng phím ← →');
     document.body.append(hint);
     Stage.hintEl = hint;
   }
@@ -180,6 +180,17 @@
   Stage.util = {
     // chia một phần tử thành lưới ô (dùng cho hiệu ứng mảnh, pixel…)
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
+    // nhân bản một slide thành nhiều mảnh, mỗi mảnh cắt bằng một clip-path (dùng cho cửa, cắt chéo, 4 mảnh, cột…)
+    // trả về mảng mảnh; gọi Stage.util.dropPieces(m) khi xong. Lưu ý: canvas không được chép hình.
+    pieces: (slide, clips, z = 10) => clips.map((clip) => {
+      const c = slide.cloneNode(true);
+      c.classList.add('on', 'piece');
+      c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      c.style.clipPath = clip; c.style.zIndex = z;
+      stage.append(c);
+      return c;
+    }),
+    dropPieces: (arr) => arr.forEach((c) => c.remove()),
     rand: (a, b) => a + Math.random() * (b - a),
   };
 

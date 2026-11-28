@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#18 Bốn mảnh ghép</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;800;900&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffcc33; --letterbox: #111; --display: "Epilogue", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); background: #111; }
+  .inner { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .q { position: relative; padding: 70px 80px; box-sizing: border-box; overflow: hidden; }
+  .c1 { background: #1d3fbf; color: #fff; } .c2 { background: #ffcc33; color: #1b1b1b; } .c3 { background: #f2ede3; color: #1b1b1b; } .c4 { background: #e2462b; color: #fff; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+  .w { font: 900 150px/0.95 var(--display); letter-spacing: -.03em; margin: 22px 0 0; }
+  .p { font: 400 32px/1.45 var(--body); margin: 18px 0 0; max-width: 760px; }
+  .n { position: absolute; right: 60px; bottom: 30px; font: 900 260px/1 var(--display); opacity: .18; }
+  .shape { position: absolute; right: 80px; bottom: 70px; width: 220px; height: 220px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s"><div class="inner">
+    <div class="q c1"><div class="k fx">Ngữ văn · Chương trình 2018</div><h1 class="w fx">Bốn kĩ năng</h1></div>
+    <div class="q c2"><p class="p fx">Môn Ngữ văn rèn luyện cho học sinh bốn kĩ năng giao tiếp.</p><svg class="shape fx" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" fill="#1b1b1b"/></svg></div>
+    <div class="q c3"><svg class="shape fx" viewBox="0 0 100 100" style="left:80px; right:auto"><circle cx="50" cy="50" r="42" fill="#1d3fbf"/></svg></div>
+    <div class="q c4"><p class="p fx" style="font-weight:700">Đọc · Viết · Nói · Nghe</p><svg class="shape fx" viewBox="0 0 100 100"><polygon points="50,6 94,94 6,94" fill="#fff"/></svg></div>
+  </div></section>
+
+  <section class="s"><div class="inner">
+    <div class="q c2"><div class="k fx">Kĩ năng 1</div><h2 class="w fx">Đọc</h2><p class="p fx">Đọc hiểu văn bản văn học, văn bản nghị luận và văn bản thông tin.</p><div class="n">1</div></div>
+    <div class="q c1"></div>
+    <div class="q c4"></div>
+    <div class="q c3"><div class="k fx">Tiếp theo</div><p class="p fx">Viết · Nói · Nghe</p></div>
+  </div></section>
+
+  <section class="s"><div class="inner">
+    <div class="q c3"></div>
+    <div class="q c4"><div class="k fx">Kĩ năng 2</div><h2 class="w fx">Viết</h2><p class="p fx">Viết đúng quy trình, tạo lập được các kiểu văn bản.</p><div class="n">2</div></div>
+    <div class="q c2"><div class="k fx">Tiếp theo</div><p class="p fx">Nói · Nghe</p></div>
+    <div class="q c1"></div>
+  </div></section>
+
+  <section class="s"><div class="inner">
+    <div class="q c4"></div>
+    <div class="q c3"></div>
+    <div class="q c1"><div class="k fx">Kĩ năng 3 và 4</div><h2 class="w fx">Nói và nghe</h2><p class="p fx">Trình bày ý kiến, lắng nghe và phản hồi trong giao tiếp.</p><div class="n">3·4</div></div>
+    <div class="q c2"></div>
+  </div></section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#18 · Bốn mảnh ghép (Quadrants)</h2>
+  <p>Slide mới tới thành 4 mảnh, mỗi mảnh bay vào từ một góc màn hình rồi khoá khít vào nhau như ghép hình. Khi lùi lại thì ngược lại: slide hiện tại vỡ làm 4 bay ra 4 góc. Bố cục lưới 2×2 của slide làm hiệu ứng trông có chủ đích.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Nhân bản slide (đích khi tiến, hiện tại khi lùi) thành 4 mảnh: <code>inset(0 49.5% 49.5% 0)</code>, <code>inset(0 0 49.5% 49.5%)</code>, <code>inset(49.5% 49.5% 0 0)</code>, <code>inset(49.5% 0 0 49.5%)</code>.</li>
+    <li>Vị trí "xa" của mảnh i: <code>xPercent = x·50, yPercent = y·50</code> với (x, y) là hướng góc (±1). Tiến: xa → nhà. Lùi: nhà → xa. 1,2 s <code>expo.inOut</code>.</li>
+    <li>Slide phía sau: <code>scale 1 → 1.1</code>, <code>brightness 100% → 40%</code> (1,3 s <code>power3.inOut</code>).</li>
+    <li>Dùng 49.5% thay vì 50% để các mảnh chồng mép nhau một chút, không lộ khe khi ghép xong.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations, biến thể 28 "Quadrants"</a></li>
+    <li>Nội dung: bốn kĩ năng đọc, viết, nói và nghe của Chương trình Ngữ văn 2018.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const Q = [{ clip: 'inset(0% 49.5% 49.5% 0%)', x: -1, y: -1 }, { clip: 'inset(0% 0% 49.5% 49.5%)', x: 1, y: -1 }, { clip: 'inset(49.5% 49.5% 0% 0%)', x: -1, y: 1 }, { clip: 'inset(49.5% 0% 0% 49.5%)', x: 1, y: 1 }];
+  const away = (i) => ({ xPercent: Q[i].x * 50, yPercent: Q[i].y * 50 });
+  const home = { xPercent: 0, yPercent: 0 };
+  function quadrants(from, to, dir) {
+    const forward = dir > 0;
+    const src = forward ? to : from;
+    const parts = Stage.util.pieces(src, Q.map((q) => q.clip), 20);
+    gsap.set(src, { autoAlpha: 0 });
+    const tl = gsap.timeline({ onComplete: () => { Stage.util.dropPieces(parts); gsap.set(to, { autoAlpha: 1 }); } });
+    parts.forEach((p, i) => tl.fromTo(p, forward ? away(i) : home, { duration: 1.2, ease: 'expo.inOut', ...(forward ? home : away(i)) }, 0));
+    const back = forward ? from : to;
+    tl.fromTo(back.querySelector('.inner'), { scale: forward ? 1 : 1.1, filter: forward ? 'brightness(100%)' : 'brightness(40%)' },
+      { duration: 1.3, ease: 'power3.inOut', scale: forward ? 1.1 : 1, filter: forward ? 'brightness(40%)' : 'brightness(100%)', clearProps: forward ? '' : 'filter' }, 0);
+    return tl;
+  }
+  Stage.init({
+    id: '18',
+    name: 'Bốn mảnh ghép',
+    transition: quadrants,
+    cleanup(slide) { gsap.set([slide, slide.querySelector('.inner')], { clearProps: 'transform,opacity,visibility,filter' }); },
+    intro(s) {
+      const parts = Stage.util.pieces(s, Q.map((q) => q.clip), 20);
+      gsap.set(s, { autoAlpha: 0 });
+      const tl = gsap.timeline({ onComplete: () => { Stage.util.dropPieces(parts); gsap.set(s, { autoAlpha: 1 }); } });
+      parts.forEach((p, i) => tl.fromTo(p, away(i), { ...home, duration: 1.4, ease: 'expo.inOut' }, 0));
+      return tl;
+    },
+  });
+</script>
+</body>
+</html>
