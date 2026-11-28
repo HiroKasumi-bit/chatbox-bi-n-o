@@ -1,6 +1,6 @@
 # Tóm tắt các bài thuyết trình đã làm (đọc file này thay cho lịch sử chat)
 
-Cập nhật: 13/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` của repo `hirokasumi-bit/chatbox-bi-n-o`, trong thư mục `thuyet-trinh/`.
+Cập nhật: 28/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` của repo `hirokasumi-bit/chatbox-bi-n-o`, trong thư mục `thuyet-trinh/`.
 
 ## Người dùng
 - Sinh viên sư phạm (Khoa Lý – Hoá, ĐHSP – ĐHĐN), trả lời bằng tiếng Việt, muốn giao việc rồi duyệt.
@@ -46,6 +46,12 @@ Cập nhật: 13/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` c
 - Dữ liệu: `city.json` = file `EcoPolis_Project_LivingCity_1.json` của người dùng (4002 vật, 65 mô hình, crisis "cave"). Mô hình + ảnh nền tải từ `ecopolis3d.netlify.app`.
 - Kỹ thuật: three.js r160 local, InstancedMesh chia 4 góc, 2 hình cạnh nhau (StereoCamera), cảm biến `deviceorientation` (cần https hoặc localhost), vòng 9 điểm đến hiện khi cúi xuống (nhìn 1,5 s), chạm = bay tới trước, nhìn công trình hiện `details`.
 - Artifact claude.ai không đọc được cảm biến xoay → phải mở bằng link https hoặc localhost.
+
+## 6. Phòng thí nghiệm hiệu ứng (thư viện hiệu ứng slide HTML, học liên tục)
+- Link: https://claude.ai/artifact/PjDhx46ZZG8dGfadyRVScE · thư mục `thuyet-trinh/thu-vien-hieu-ung/`.
+- **Đọc `thu-vien-hieu-ung/TIEN_DO.md` trước khi làm tiếp** (quy trình + kế hoạch các đợt) và `SO_TAY.md` (nguyên tắc, bẫy kỹ thuật, thông số từng hiệu ứng).
+- Mỗi hiệu ứng là `demos/NN-ten.html` chạy trên khung chung `lib/stage.js` (sân khấu 1920×1080, chạm/vuốt, phát lại, tự chạy, bảng "Cách làm"). Danh mục ở `effects.js`.
+- Người dùng có thể nói "dùng hiệu ứng #04" khi làm bài mới.
 
 ## Bài học kỹ thuật (để không lặp lỗi)
 - Trang đăng online tự thêm `img{max-width:100%}` → ảnh trong khung phóng to bị méo. Phải đặt `max-width:none` cho ảnh đó, và khi chạy thử thì chèn quy tắc này vào trang để kiểm tra giống bản online.

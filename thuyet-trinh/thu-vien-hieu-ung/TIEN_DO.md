@@ -6,6 +6,8 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
 - Tập trung **slide HTML**.
 - **Chạy đến hết usage**: làm theo đợt khoảng 8–10 hiệu ứng, xong đợt nào thì commit, push và đăng lại trang ngay đợt đó.
 
+**Trang đăng (claude.ai):** https://claude.ai/artifact/PjDhx46ZZG8dGfadyRVScE. Đăng lại bằng cách publish file `scratchpad/pub/index.html` cùng URL này: truyền `url`, hoặc cùng `file_path` nếu vẫn trong phiên này.
+
 ## Cách làm một hiệu ứng mới
 1. Học từ nguồn: đọc mã gốc. Codrops trên GitHub clone được, `git clone --depth 1 https://github.com/codrops/<repo> /home/user/codrops/<repo>`.
 2. Viết `demos/NN-ten.html` dựa trên khung `lib/stage.js` (xem demo bất kì làm mẫu):
