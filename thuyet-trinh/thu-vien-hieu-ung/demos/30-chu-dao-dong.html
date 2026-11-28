@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#30 Chữ dao động</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ff5d73; --letterbox: #0b0b10; --flex: "Roboto Flex", "Be Vietnam Pro", system-ui, sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f4f2ee; background: #0e0e14; }
+  .s { background: var(--bg); }
+  .word { position: absolute; left: 0; right: 0; top: 200px; text-align: center; font-family: var(--flex); font-size: 230px; line-height: 1; white-space: nowrap; color: var(--fg); }
+  .word span { display: inline-block; font-variation-settings: "wght" 500, "wdth" 100, "opsz" 144; }
+  #wave { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 2; }
+  #wave polyline { fill: none; stroke: var(--line, #ff5d73); stroke-width: 5; }
+  #wave .axis { stroke: rgba(255,255,255,.25); stroke-width: 2; }
+  .k { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font: 700 24px/1 var(--mono); letter-spacing: .28em; text-transform: uppercase; color: var(--ac); }
+  .p { position: absolute; left: 50%; width: 1240px; margin-left: -620px; top: 800px; text-align: center; font: 400 36px/1.45 var(--body); margin-top: 0; }
+  .p b { color: var(--ac); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s" data-f="1" data-a="1" style="--bg:#10111a; --fg:#f4f2ee; --ac:#ff8fa0"><div class="k fx">Vật lí · Âm thanh</div><h1 class="word">SÓNG ÂM</h1><p class="p fx">Âm thanh là dao động lan truyền trong môi trường rắn, lỏng, khí. Âm <b>không truyền được trong chân không</b>.</p></section>
+  <section class="s" data-f="2.6" data-a="1" style="--bg:#0f1a1d; --fg:#e9fbf8; --ac:#6ff0d6"><div class="k fx">Độ cao của âm</div><h2 class="word">TẦN SỐ</h2><p class="p fx">Tần số dao động càng lớn, âm phát ra càng <b>cao (bổng)</b>; tần số càng nhỏ, âm càng <b>thấp (trầm)</b>.</p></section>
+  <section class="s" data-f="1" data-a="2.1" style="--bg:#1b1110; --fg:#fff1ea; --ac:#ffb36b"><div class="k fx">Độ to của âm</div><h2 class="word">BIÊN ĐỘ</h2><p class="p fx">Biên độ dao động càng lớn, âm phát ra càng <b>to</b>.</p></section>
+  <svg id="wave" viewBox="0 0 1920 1080" aria-hidden="true"><line class="axis" x1="160" y1="640" x2="1760" y2="640"/><polyline id="wl" points=""/></svg>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#30 · Chữ dao động (font biến thiên)</h2>
+  <p>Từng chữ cái phình to, co lại, dãn ngang như đang bị một làn sóng chạy qua. Bên dưới là đồ thị dao động thật, chạy cùng nhịp với chữ. Slide "Tần số" thì sóng dày hơn, slide "Biên độ" thì sóng cao hơn và chữ phình mạnh hơn.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Font biến thiên (variable font) Roboto Flex có các trục <code>wght</code> (độ đậm 100–1000), <code>wdth</code> (độ rộng 25–151), <code>opsz</code>. Đổi giá trị trục mỗi khung hình là chữ biến hình mượt, không cần ảnh.</li>
+    <li>Tách chữ thành từng <code>span</code>. Mỗi khung: <code>wght = 520 + 330·A·sin(k·x − ωt)</code> với x là vị trí chữ cái. Độ rộng chạy lệch pha 90° nên chữ vừa phình vừa dãn.</li>
+    <li>Đồ thị bên dưới là một <code>polyline</code> 200 điểm, cùng công thức sin, nên chữ và sóng luôn khớp nhịp.</li>
+    <li>Đổi slide: GSAP tween hai số <code>f</code> (tần số) và <code>A</code> (biên độ) sang giá trị của slide mới.</li>
+    <li>Roboto Flex có đủ dấu tiếng Việt. Nhiều font biến thiên khác không có.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Các thử nghiệm chữ biến thiên trên Codrops (On-Scroll Typography, Variable Fonts) và trang giới thiệu Roboto Flex của Google Fonts.</li>
+    <li>Nội dung: SGK Vật lí 7, bài Độ cao của âm, Độ to của âm.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const slides = [...document.querySelectorAll('.s')];
+  slides.forEach((s) => { const w = s.querySelector('.word'); const t = w.textContent; w.setAttribute('aria-label', t); w.innerHTML = [...t].map((c) => `<span aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); });
+  const wave = { f: 1, A: 1 }, wl = document.getElementById('wl');
+  gsap.ticker.add((time) => {
+    const w = 2.2 * Math.PI * 0.6, cur = slides.find((s) => s.classList.contains('on')) || slides[0];
+    slides.forEach((s) => {
+      if (!s.classList.contains('on')) return;
+      const spans = s.querySelectorAll('.word span'), n = spans.length;
+      spans.forEach((sp, i) => {
+        const ph = (i / n) * Math.PI * 2 * wave.f - time * w;
+        const wg = Math.max(100, Math.min(1000, 520 + 330 * wave.A * Math.sin(ph)));
+        const wd = Math.max(25, Math.min(151, 100 + 24 * wave.A * Math.cos(ph)));
+        sp.style.fontVariationSettings = `"wght" ${wg.toFixed(0)}, "wdth" ${wd.toFixed(1)}, "opsz" 144`;
+      });
+    });
+    const pts = [];
+    for (let k = 0; k <= 200; k++) { const x = 160 + k * 8, ph = (k / 200) * Math.PI * 2 * wave.f * 2 - time * w; pts.push(`${x},${(640 + Math.sin(ph) * 55 * wave.A).toFixed(1)}`); }
+    wl.setAttribute('points', pts.join(' '));
+    wl.style.stroke = getComputedStyle(cur).getPropertyValue('--ac');
+  });
+  Stage.init({
+    id: '30',
+    name: 'Chữ dao động',
+    transition(from, to) {
+      return gsap.timeline()
+        .to(wave, { f: +to.dataset.f, A: +to.dataset.a, duration: 1.4, ease: 'power2.inOut' }, 0)
+        .to(from, { autoAlpha: 0, duration: 0.6, ease: 'power1.inOut' }, 0)
+        .fromTo(to, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'power1.inOut' }, 0.15)
+        .from(to.querySelectorAll('.word span'), { yPercent: 60, autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.05 }, 0.25)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 24, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 0.6);
+    },
+    settle: (s) => { wave.f = +s.dataset.f; wave.A = +s.dataset.a; },
+    intro: (s) => gsap.timeline().from(s.querySelectorAll('.word span'), { yPercent: 60, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: 0.06 }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 24, duration: 0.7, stagger: 0.08 }, 0.4),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

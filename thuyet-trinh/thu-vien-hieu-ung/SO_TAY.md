@@ -64,6 +64,7 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 15. **Module + importmap:** thẻ `<script type="importmap">` phải đứng trước mọi `<script type="module">`. Module chạy được `await` ngay ở cấp ngoài cùng, như `await fetch(...)` rồi mới dựng cảnh.
 16. **Lấy hạt từ chữ trên canvas:** phải `await document.fonts.load("400 300px Anton")` trước khi `fillText`, nếu không sẽ lấy hình của font dự phòng.
 17. **Gemini tạo ảnh qua proxy của máy chủ không dùng được** (401). Ảnh đẹp miễn phí bản quyền nên lấy ảnh NASA trên Wikimedia Commons (phạm vi công cộng).
+18. **Thẻ `<mark>` có sẵn nền vàng** do trình duyệt tự thêm. Muốn tự tô dạ quang bằng `background-image` thì phải đặt `background-color: transparent`.
 
 ---
 
@@ -238,6 +239,63 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
   - Màu trộn 3 `uniform vec3`. Đổi slide = tween 9 số màu bằng `endArray` (có sẵn trong lõi GSAP).
   - Vẽ ở nửa độ phân giải (960×540) rồi kéo giãn, đủ đẹp vì nền mềm.
 - **Chữ vào ra bằng blur:** `fromTo({filter: "blur(10px)"}, {filter: "blur(0px)", clearProps: "filter"})`.
+
+### #26 · Bút dạ quang · `demos/26-but-da-quang.html`
+- **Tô dạ quang:** `mark { background-image: linear-gradient(100deg, transparent .5%, màu 2.5%, màu 96%, transparent 99%); background-size: 0% 100% }`, tween `backgroundSize → "100% 100%"`, thêm `box-decoration-break: clone`. Nhớ `background-color: transparent` (mark có nền vàng sẵn).
+- **Gạch chân, khoanh tay:**
+  - Đo khung chữ bằng `getBoundingClientRect()`, trừ mép sân khấu rồi chia `Stage.scale` để ra toạ độ 1920×1080.
+  - Sinh đường SVG (sóng nhẹ hoặc elip lệch đi quá 1 vòng), vẽ bằng DrawSVG.
+- **Bố cục:** bài thơ là lớp dùng chung, slide chỉ chứa lời phê. Đi tiếp thì đánh dấu thêm bước mới, lùi lại thì xoá bước đó.
+
+### #27 · Máy chữ · `demos/27-may-chu.html`
+- **Cách làm:**
+  - Timeline gồm các `call()` thêm từng kí tự, nhịp 0,035–0,075 s; sau dấu câu nghỉ 0,32 s.
+  - Gõ nhầm: thêm kí tự sai, chờ 0,28 s, xoá.
+  - Con trỏ là khối nhấp nháy CSS `steps(1)`.
+- **Lợi ích:** vì là timeline GSAP nên Phát lại, tua đều dùng được.
+
+### #28 · Chữ là cửa sổ · `demos/28-chu-cua-so.html`
+- **Cách làm:**
+  - SVG `mask` gồm hình chữ nhật trắng khổng lồ và chữ đen. Lớp tối dùng mask này nên chữ thành lỗ thủng nhìn ra ảnh.
+  - Tìm điểm sâu trong nét chữ: vẽ chữ trên canvas ẩn, lấy điểm mà cả ô 15×15 quanh nó đều là chữ, gần giữa nhất.
+  - Phóng lớp tối quanh điểm đó: `scale 1 → 90`, 1,5 s `power4.in`.
+- **Lưu ý:** thuộc tính `fill="var(--x)"` trong SVG không ăn biến CSS, phải ghi màu thật.
+
+### #29 · Chữ theo quỹ đạo · `demos/29-chu-theo-quy-dao.html`
+- **Cách làm:**
+  - `<textPath href="#orb">`, tween `attr: {startOffset}` để chữ trôi.
+  - Hành tinh đi theo phương trình Kepler: `M` tăng đều, giải `M = E − e·sin E` bằng Newton 6 bước. Toạ độ từ tâm: `(a·cos E, b·sin E)`, Mặt Trời ở tiêu điểm `(+a·e, 0)`.
+  - 12 hình quạt cùng khoảng thời gian, nên diện tích bằng nhau.
+- **Lưu ý:** chữ trên đường khép kín luôn có một đoạn bị ngược. Cho chữ trôi liên tục để không đứng yên ở đoạn ngược.
+
+### #30 · Chữ dao động · `demos/30-chu-dao-dong.html`
+- **Cách làm:**
+  - Font biến thiên Roboto Flex (có tiếng Việt), mỗi khung đặt `font-variation-settings: "wght" …, "wdth" …` cho từng chữ cái theo `sin(k·x − ωt)`.
+  - Độ rộng chạy lệch pha 90° so với độ đậm.
+  - Đồ thị `polyline` 200 điểm cùng công thức. Đổi slide = tween tần số f và biên độ A.
+- **Link font:** `family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000` (trục viết theo thứ tự chữ cái).
+
+### #31 · Biểu đồ tự vẽ · `demos/31-bieu-do-tu-ve.html`
+- **Cột:** `scaleY 0 → 1` với `svgOrigin` ở đáy cột (dùng `getBBox()`), số chạy bằng tween `{v}` và `toLocaleString("vi-VN")`.
+- **Tròn:** mỗi phần là một `circle` với `stroke-dasharray: cung, phần còn lại` và `stroke-dashoffset: −tổng các phần trước`. Tween `stroke-dasharray` từ `0 C`, các phần nối tiếp nhau.
+- **Đường:** DrawSVG cho `polyline`, chấm và nhãn hiện đúng lúc đầu bút đi qua (thời điểm = hoành độ / chiều dài × thời lượng).
+- **Số liệu đã kiểm:**
+  - Tốc độ âm: không khí 340, nước 1500, thép 6100 m/s (SGK Vật lí 7).
+  - Không khí: 78% nitrogen, 21% oxygen, 1% khí khác (KHTN 6).
+  - CO₂ Mauna Loa (NOAA, tải file thật tháng 11/2026): 1960 316,91 · 1970 325,68 · 1980 338,76 · 1990 354,45 · 2000 369,71 · 2010 390,10 · 2020 414,21 · 2025 427,35 ppm.
+
+### #32 · Lưới bento · `demos/32-luoi-bento.html`
+- **Cách làm:**
+  - Một lưới CSS Grid dùng chung, mỗi slide là một `grid-template-areas` (L0–L3) và một thẻ được mở.
+  - `Flip.getState(cards)`, đổi class, rồi `Flip.from(state, {duration: 1, ease: "power3.inOut", stagger: .03, nested: true})`.
+  - Thẻ mở hiện thêm đoạn giải thích, thẻ thu nhỏ chỉ còn tiêu đề.
+- **Màu chữ trên nền trắng:** dùng tông đậm (#2f4fd6, #c4471c, #0b7d60, #6d3fd6, #a86a00, #c02556) để đủ độ tương phản.
+
+### #33 · Dòng thời gian · `demos/33-dong-thoi-gian.html`
+- **Cách làm:**
+  - Băng rộng 9000 px, mỗi mốc cách 1400 px. Chuyển slide = tween `x` của băng (1,4 s `expo.inOut`), lớp sao nền đi `0,3 ×` quãng đường.
+  - Mốc mới: chữ trồi lên, mô hình vẽ lại bằng DrawSVG.
+- **Mẹo:** gọi GSAP với danh sách rỗng sẽ hiện cảnh báo "target not found". Kiểm tra `length` trước khi thêm tween.
 
 ---
 

@@ -54,6 +54,16 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
   - 24 Bảng tuần hoàn bay
   - 25 Nền cực quang
 
+- **Đợt 4 (28/11/2026), 26–33, chữ và số liệu:**
+  - 26 Bút dạ quang
+  - 27 Máy chữ
+  - 28 Chữ là cửa sổ
+  - 29 Chữ theo quỹ đạo
+  - 30 Chữ dao động
+  - 31 Biểu đồ tự vẽ
+  - 32 Lưới bento
+  - 33 Dòng thời gian
+
 ## Kế hoạch các đợt sau (ưu tiên từ trên xuống)
 - **Đợt 2, chuyển cảnh lấy từ bộ slide cũ + Codrops:**
   - Đường hầm nhiều lớp (HCM)

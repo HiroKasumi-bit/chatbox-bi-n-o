@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#29 Chữ theo quỹ đạo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffc36b; --letterbox: #04050a; --display: "Newsreader", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f1efe8; background: radial-gradient(1300px 900px at 60% 50%, #121a33, #04050a 75%); }
+  #sky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #sky .orbit { fill: none; stroke: rgba(255,255,255,.22); stroke-width: 2; }
+  #sky .flow { font: 500 italic 34px var(--display); fill: rgba(255,214,150,.92); letter-spacing: .02em; }
+  #sky .area { fill: rgba(127,200,255,.18); stroke: rgba(127,200,255,.6); stroke-width: 2; }
+  .s { pointer-events: none; }
+  .txt { position: absolute; left: 110px; top: 110px; width: 640px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 500 74px/1.05 var(--display); margin: 16px 0 18px; }
+  .p { font: 400 30px/1.5 var(--body); margin: 0; color: rgba(241,239,232,.88); }
+  .eq { font: 500 64px/1 var(--mono); color: var(--hud-accent); margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <svg id="sky" viewBox="0 0 1920 1080" aria-label="Hành tinh chuyển động trên quỹ đạo elip quanh Mặt Trời">
+    <defs><radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".5" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient></defs>
+    <g id="areas"></g>
+    <path id="orb" class="orbit" d=""/>
+    <text class="flow"><textPath href="#orb" id="tp" startOffset="0%"></textPath></text>
+    <circle id="sunDot" r="70" fill="url(#sun)"/>
+    <circle id="planet" r="22" fill="#6fb6ff" stroke="#d9ecff" stroke-width="3"/>
+    <line id="radius" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="6 8"/>
+  </svg>
+  <section class="s" data-law="1"><div class="txt"><div class="k fx">Định luật Kepler I</div><h1 class="h fx">Quỹ đạo elip</h1><p class="p fx">Mọi hành tinh chuyển động quanh Mặt Trời theo quỹ đạo elip, Mặt Trời nằm ở một tiêu điểm của elip.</p></div></section>
+  <section class="s" data-law="2"><div class="txt"><div class="k fx">Định luật Kepler II</div><h2 class="h fx">Diện tích bằng nhau</h2><p class="p fx">Đoạn thẳng nối Mặt Trời và hành tinh quét những diện tích bằng nhau trong những khoảng thời gian bằng nhau. Vì vậy hành tinh đi nhanh hơn khi ở gần Mặt Trời.</p></div></section>
+  <section class="s" data-law="3"><div class="txt"><div class="k fx">Định luật Kepler III</div><h2 class="h fx">Chu kì và bán trục lớn</h2><p class="p fx">Bình phương chu kì quay tỉ lệ với lập phương bán trục lớn của quỹ đạo.</p><div class="eq fx">T² ∝ a³</div></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#29 · Chữ chạy theo quỹ đạo</h2>
+  <p>Một câu chữ trôi dọc theo đường elip của quỹ đạo, còn hành tinh chạy trên quỹ đạo với vận tốc đúng theo định luật Kepler: nhanh khi gần Mặt Trời, chậm khi ở xa. Ở định luật II, các hình quạt quét được trong cùng một khoảng thời gian được tô lên để thấy chúng có diện tích bằng nhau.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Chữ theo đường cong: SVG <code>&lt;textPath href="#orb"&gt;</code>, tween <code>startOffset</code> liên tục để chữ trôi.</li>
+    <li>Vị trí hành tinh tính theo phương trình Kepler: dị thường trung bình M tăng đều theo thời gian; giải <code>M = E − e·sin E</code> bằng 5 bước Newton để có E; toạ độ <code>x = a(cos E − e), y = b·sin E</code> tính từ Mặt Trời.</li>
+    <li>Hình quạt: lấy 12 mốc thời gian đều nhau, nối Mặt Trời với các điểm trên quỹ đạo, tô xen kẽ. Các quạt dài hẹp ở xa và ngắn rộng ở gần, nhưng diện tích bằng nhau.</li>
+    <li>Tâm sai e = 0,55 (lớn hơn thật nhiều) để nhìn rõ sự khác nhau về tốc độ.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Phương trình Kepler trong cơ học thiên thể; SVG textPath.</li>
+    <li>Nội dung: ba định luật Kepler (Vật lí 10).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const A = 560, E = 0.55, B = A * Math.sqrt(1 - E * E);
+  const CX = 1290, CY = 560;                       // tâm elip
+  const SX = CX + A * E, SY = CY;                   // Mặt Trời ở tiêu điểm phải
+  const posAt = (M) => { let e = M; for (let k = 0; k < 6; k++) e -= (e - E * Math.sin(e) - M) / (1 - E * Math.cos(e)); return { x: CX + A * Math.cos(e), y: CY + B * Math.sin(e) }; };
+  const orb = document.getElementById('orb');
+  orb.setAttribute('d', `M${CX + A},${CY} A${A},${B} 0 1 1 ${CX - A},${CY} A${A},${B} 0 1 1 ${CX + A},${CY}`);
+  document.getElementById('sunDot').setAttribute('cx', SX); document.getElementById('sunDot').setAttribute('cy', SY);
+  const planet = document.getElementById('planet'), rad = document.getElementById('radius'), tp = document.getElementById('tp'), areas = document.getElementById('areas');
+  rad.setAttribute('x1', SX); rad.setAttribute('y1', SY);
+
+  const FLOW = ['Mọi hành tinh chuyển động theo quỹ đạo elip · Mặt Trời ở một tiêu điểm · ', 'Gần Mặt Trời thì nhanh, xa Mặt Trời thì chậm · diện tích quét bằng nhau · ', 'T² tỉ lệ với a³ · hành tinh càng xa thì một năm của nó càng dài · '];
+  const clock = { M: 0 };
+  gsap.to(clock, { M: Math.PI * 2, duration: 12, ease: 'none', repeat: -1 });
+  gsap.to(tp, { attr: { startOffset: '-50%' }, duration: 40, ease: 'none', repeat: -1 });
+  gsap.ticker.add(() => {
+    const p = posAt(clock.M);
+    planet.setAttribute('cx', p.x); planet.setAttribute('cy', p.y);
+    rad.setAttribute('x2', p.x); rad.setAttribute('y2', p.y);
+  });
+  // 12 hình quạt quét trong những khoảng thời gian bằng nhau
+  for (let i = 0; i < 12; i++) {
+    const pts = []; for (let k = 0; k <= 12; k++) { const q = posAt((i + k / 12) * Math.PI * 2 / 12); pts.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`); }
+    const pg = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    pg.setAttribute('points', `${SX},${SY} ${pts.join(' ')}`); pg.setAttribute('class', 'area'); if (i % 2) pg.style.fill = 'rgba(255,195,107,.16)'; pg.style.opacity = 0;
+    areas.append(pg);
+  }
+  function setLaw(i, tl, at = 0) {
+    tl = tl || gsap.timeline();
+    tl.call(() => { tp.textContent = FLOW[i] + FLOW[i]; }, null, at);
+    tl.to(areas.children, { opacity: i === 1 ? 1 : 0, duration: 0.6, stagger: i === 1 ? 0.08 : 0 }, at);
+    return tl;
+  }
+  tp.textContent = FLOW[0] + FLOW[0];
+
+  Stage.init({
+    id: '29',
+    name: 'Chữ theo quỹ đạo',
+    transition(from, to, dir, info) {
+      const tl = gsap.timeline()
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, x: -30, duration: 0.4, ease: 'power2.in', stagger: 0.04 }, 0)
+        .to('#sky .flow', { opacity: 0, duration: 0.35 }, 0)
+        .to('#sky .flow', { opacity: 1, duration: 0.6 }, 0.6)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.5);
+      return setLaw(info.toIndex, tl, 0.45);
+    },
+    settle: (slide, i) => { tp.textContent = FLOW[i] + FLOW[i]; gsap.set(areas.children, { opacity: i === 1 ? 1 : 0 }); },
+    intro: (s) => gsap.timeline().from('#sky', { autoAlpha: 0, duration: 1 }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.3),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

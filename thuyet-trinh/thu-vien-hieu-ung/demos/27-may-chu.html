@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#27 Máy chữ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Giấy đánh máy trên mặt bàn gỗ sẫm */
+  :root { --desk: #2a1d14; --paper: #f6f0e2; --ink: #1f1c18; --red: #b3261e; --hud-accent: #e9b56a; --letterbox: #160f0a; --mono: "Space Mono", ui-monospace, monospace; --body: "Be Vietnam Pro", system-ui, sans-serif; }
+  .stage { background: radial-gradient(1400px 900px at 50% 30%, #3b2a1d, var(--desk) 75%); font-family: var(--body); }
+  .s { display: grid; place-items: center; }
+  .sheet { position: relative; width: 1320px; height: 900px; margin-top: 120px; background: var(--paper); box-shadow: 0 40px 80px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.08); padding: 90px 110px; box-sizing: border-box; color: var(--ink); }
+  .sheet::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 71px, rgba(0,0,0,.04) 71px 72px); pointer-events: none; }
+  .hdr { display: flex; justify-content: space-between; font: 700 24px/1 var(--mono); letter-spacing: .08em; color: var(--red); border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 40px; }
+  .ty { font: 400 46px/1.55 var(--mono); margin: 0; white-space: pre-wrap; min-height: 400px; }
+  .ty b { font-weight: 700; }
+  .caret { display: inline-block; width: .6em; height: 1.05em; background: var(--ink); vertical-align: -0.18em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .src { position: absolute; left: 110px; bottom: 70px; font: 400 22px/1.4 var(--mono); color: #6b6357; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s"><div class="sheet"><div class="hdr"><span>ĐỊNH NGHĨA 01</span><span>KHTN 6</span></div>
+    <p class="ty" data-text="Khoa học tự nhiên là một nhánh của khoa học, nghiên cứu các sự vật, hiện tượng, quy luật tự nhiên, những ảnh hưởng của chúng đến cuộc sống con người và môi trường." data-typos="22,78"></p>
+    <div class="src">Diễn đạt theo SGK Khoa học tự nhiên 6</div></div></section>
+  <section class="s"><div class="sheet"><div class="hdr"><span>ĐỊNH NGHĨA 02</span><span>VẬT LÍ 10</span></div>
+    <p class="ty" data-text="Vật lí là môn khoa học tự nhiên có đối tượng nghiên cứu tập trung vào các dạng vận động của vật chất và năng lượng." data-typos="40"></p>
+    <div class="src">Diễn đạt theo SGK Vật lí 10</div></div></section>
+  <section class="s"><div class="sheet"><div class="hdr"><span>ĐỊNH NGHĨA 03</span><span>HOÁ HỌC 10</span></div>
+    <p class="ty" data-text="Hoá học là ngành khoa học thuộc lĩnh vực khoa học tự nhiên, nghiên cứu về thành phần, cấu trúc, tính chất, sự biến đổi của các đơn chất, hợp chất và năng lượng đi kèm những quá trình biến đổi đó." data-typos="60,130"></p>
+    <div class="src">Diễn đạt theo SGK Hoá học 10</div></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#27 · Máy chữ</h2>
+  <p>Chữ được gõ ra từng kí tự với nhịp không đều như người gõ thật, thỉnh thoảng gõ nhầm một chữ rồi xoá đi gõ lại. Khi chuyển slide, tờ giấy cũ bị kéo lên khỏi máy và tờ mới được cuốn vào. Hợp với định nghĩa, câu hỏi, đề bài, lời dẫn.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Dựng một timeline GSAP gồm các lệnh <code>call()</code>: mỗi lệnh thêm một kí tự vào ô chữ. Thời điểm giữa hai kí tự là 0,035–0,075 s ngẫu nhiên. Sau dấu phẩy, dấu chấm thì nghỉ lâu hơn.</li>
+    <li>Gõ nhầm: tại vị trí định trước, gõ thêm một kí tự sai, chờ 0,25 s rồi xoá đi (bỏ kí tự cuối), rồi gõ tiếp đúng.</li>
+    <li>Con trỏ là một khối nhấp nháy bằng CSS <code>steps(1)</code>, luôn đứng sau kí tự cuối.</li>
+    <li>Vì là timeline GSAP nên nút Phát lại, tua, tạm dừng đều dùng được như các hiệu ứng khác.</li>
+    <li>Font đơn cách Space Mono có đủ dấu tiếng Việt.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu gõ chữ trong các video giới thiệu, kết hợp ý tưởng "gõ nhầm rồi sửa" của Codrops Text Character Animations (Overtype, Autocomplete).</li>
+    <li>Nội dung: diễn đạt theo định nghĩa trong SGK KHTN 6, Vật lí 10, Hoá học 10.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const WRONG = 'qwertyuiopasdfghjklzxcvbnm';
+  function typeIn(slide) {
+    const ty = slide.querySelector('.ty'), text = ty.dataset.text, typos = (ty.dataset.typos || '').split(',').map(Number);
+    let shown = '';
+    const caret = '<span class="caret"></span>';
+    const set = () => { ty.innerHTML = shown.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + caret; };
+    const tl = gsap.timeline({ onStart: () => { shown = ''; set(); } });
+    let t = 0.2;
+    [...text].forEach((ch, i) => {
+      if (typos.includes(i)) {
+        const bad = WRONG[(i * 7) % WRONG.length];
+        tl.call(() => { shown += bad; set(); }, null, t); t += 0.28;
+        tl.call(() => { shown = shown.slice(0, -1); set(); }, null, t); t += 0.12;
+      }
+      tl.call(() => { shown += ch; set(); }, null, t);
+      t += (ch === ',' || ch === '.') ? 0.32 : 0.035 + ((i * 37) % 10) / 250;
+    });
+    return tl;
+  }
+  function finish(slide) { const ty = slide.querySelector('.ty'); ty.innerHTML = ty.dataset.text + '<span class="caret"></span>'; }
+  document.querySelectorAll('.s').forEach(finish);   // trạng thái nghỉ: chữ đã gõ xong
+
+  Stage.init({
+    id: '27',
+    name: 'Máy chữ',
+    transition(from, to, dir) {
+      const a = from.querySelector('.sheet'), b = to.querySelector('.sheet');
+      to.querySelector('.ty').innerHTML = '<span class="caret"></span>';
+      return gsap.timeline()
+        .to(a, { yPercent: -dir * 140, rotation: -dir * 2, duration: 0.8, ease: 'power3.in' }, 0)
+        .fromTo(b, { yPercent: dir * 140, rotation: dir * 2 }, { yPercent: 0, rotation: 0, duration: 0.9, ease: 'power3.out' }, 0.6)
+        .add(typeIn(to), 1.3);
+    },
+    cleanup(slide) { gsap.set(slide.querySelector('.sheet'), { clearProps: 'transform' }); finish(slide); },
+    settle: finish,
+    intro: (s) => { s.querySelector('.ty').innerHTML = '<span class="caret"></span>'; return gsap.timeline().from(s.querySelector('.sheet'), { yPercent: 140, duration: 1, ease: 'power3.out' }).add(typeIn(s), 0.6); },
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#31 Biểu đồ tự vẽ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Trang khoa học: giấy trắng ngà, mực đen, xanh mòng két và cam */
+  :root { --paper: #f6f4ef; --ink: #17191d; --muted: #5f646d; --grid: rgba(23,25,29,.10); --teal: #0d7f74; --orange: #d4561f; --plum: #6b4bb8; --hud-accent: #0d7f74; --letterbox: #e6e2d8; --hud-bg: rgba(23,25,29,.9);
+    --display: "Manrope", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ink); background: var(--paper); }
+  .s { background: var(--paper); }
+  .hd { position: absolute; left: 120px; top: 100px; width: 1680px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--teal); }
+  .h { font: 800 76px/1.05 var(--display); margin: 14px 0 0; letter-spacing: -.02em; }
+  .src { position: absolute; left: 120px; bottom: 70px; font: 500 22px/1.4 var(--mono); color: var(--muted); }
+  svg.chart { position: absolute; left: 120px; top: 300px; width: 1680px; height: 640px; overflow: visible; }
+  svg.chart text { font-family: var(--body); fill: var(--ink); }
+  .gridl { stroke: var(--grid); stroke-width: 2; }
+  .tick { font-size: 24px; fill: var(--muted) !important; font-family: var(--mono) !important; }
+  .val { font: 800 46px var(--display); font-variant-numeric: tabular-nums; }
+  .lab { font: 600 30px var(--body); }
+  .bar { fill: var(--teal); }
+  .bar.b2 { fill: var(--orange); } .bar.b3 { fill: var(--plum); }
+  .line { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: var(--paper); stroke: var(--orange); stroke-width: 5; }
+  .ring { fill: none; stroke-width: 90; }
+  .legend { position: absolute; left: 1080px; top: 420px; display: grid; gap: 34px; }
+  .legend div { display: grid; grid-template-columns: 34px 160px 1fr; align-items: baseline; gap: 18px; font: 600 34px/1.2 var(--body); }
+  .legend i { width: 30px; height: 30px; border-radius: 8px; background: var(--c); align-self: center; }
+  .legend b { font: 800 56px/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s" data-kind="bars">
+    <div class="hd"><div class="k fx">Biểu đồ cột · Vật lí 7</div><h1 class="h fx">Âm truyền nhanh nhất trong chất rắn</h1></div>
+    <svg class="chart" viewBox="0 0 1680 640" aria-label="Tốc độ truyền âm: không khí 340, nước 1500, thép 6100 mét trên giây"></svg>
+    <div class="src fx">Tốc độ truyền âm ở 20 °C (m/s). Nguồn: SGK Vật lí 7.</div>
+  </section>
+
+  <section class="s" data-kind="donut">
+    <div class="hd"><div class="k fx">Biểu đồ tròn · KHTN 6</div><h2 class="h fx">Thành phần của không khí</h2></div>
+    <svg class="chart" viewBox="0 0 1680 640" aria-label="Không khí: nitrogen 78 phần trăm, oxygen 21 phần trăm, khí khác 1 phần trăm"></svg>
+    <div class="legend">
+      <div style="--c:var(--teal)"><i></i><b data-n="78">78%</b><span>nitrogen</span></div>
+      <div style="--c:var(--orange)"><i></i><b data-n="21">21%</b><span>oxygen</span></div>
+      <div style="--c:var(--plum)"><i></i><b data-n="1">1%</b><span>các khí khác (argon, carbon dioxide, hơi nước…)</span></div>
+    </div>
+    <div class="src fx">Theo thể tích. Nguồn: SGK Khoa học tự nhiên 6.</div>
+  </section>
+
+  <section class="s" data-kind="line">
+    <div class="hd"><div class="k fx">Biểu đồ đường · Môi trường</div><h2 class="h fx">CO₂ trong khí quyển tăng liên tục</h2></div>
+    <svg class="chart" viewBox="0 0 1680 640" aria-label="Nồng độ CO2 trung bình năm tại Mauna Loa từ 1960 đến 2025"></svg>
+    <div class="src fx">Nồng độ CO₂ trung bình năm (ppm) đo tại đài Mauna Loa, Hawaii. Nguồn: NOAA Global Monitoring Laboratory.</div>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#31 · Biểu đồ tự vẽ</h2>
+  <p>Ba loại biểu đồ hay dùng nhất, mỗi loại có cách "vẽ ra" riêng: cột mọc lên từ trục kèm con số chạy, vòng tròn tự khép kín theo tỉ lệ, đường tự kéo dài qua từng mốc. Người xem nhìn thấy số liệu hình thành thay vì một bức ảnh tĩnh.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Vẽ bằng SVG theo đúng tỉ lệ: một hàm <code>y(v)</code> đổi giá trị ra toạ độ, dùng cho cả cột, nhãn và đường lưới.</li>
+    <li>Cột: <code>scaleY 0 → 1</code> với <code>transformOrigin</code> ở đáy (<code>svgOrigin</code>), số chạy bằng tween một đối tượng <code>{v}</code> và làm tròn mỗi khung.</li>
+    <li>Biểu đồ tròn: mỗi phần là một <code>circle</code> có <code>stroke-dasharray</code> = độ dài cung. Tween <code>stroke-dashoffset</code> để cung tự vẽ, phần sau bắt đầu khi phần trước xong.</li>
+    <li>Đường: DrawSVG vẽ đường, các chấm và nhãn hiện ra đúng lúc đầu bút đi qua (thời điểm tỉ lệ theo hoành độ).</li>
+    <li>Số theo kiểu Việt Nam (dấu phẩy thập phân) bằng <code>toLocaleString("vi-VN")</code>.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Cách kể chuyện bằng biểu đồ của các bài báo dữ liệu. GSAP DrawSVG.</li>
+    <li>Số liệu: SGK Vật lí 7 (tốc độ âm), SGK KHTN 6 (không khí), NOAA GML (CO₂ Mauna Loa, bản cập nhật tháng 11/2026).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(DrawSVGPlugin);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
+  const fmt = (v, d = 0) => v.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const slides = [...document.querySelectorAll('.s')];
+  const build = {}, anim = {};
+
+  // ---- cột ----
+  const BARS = [['Không khí', 340], ['Nước', 1500], ['Thép', 6100]];
+  build.bars = (svg) => {
+    const H = 560, max = 7000, y = (v) => H - (v / max) * H;
+    for (let v = 0; v <= max; v += 1000) { el('line', { x1: 160, x2: 1680, y1: y(v), y2: y(v), class: 'gridl' }, svg); const t = el('text', { x: 140, y: y(v) + 8, 'text-anchor': 'end', class: 'tick' }, svg); t.textContent = fmt(v); }
+    BARS.forEach(([name, v], i) => {
+      const x = 300 + i * 470;
+      el('rect', { x, y: y(v), width: 260, height: H - y(v), class: `bar b${i + 1}`, rx: 6 }, svg);
+      const vt = el('text', { x: x + 130, y: y(v) - 24, 'text-anchor': 'middle', class: 'val', 'data-v': v }, svg); vt.textContent = fmt(v);
+      const lt = el('text', { x: x + 130, y: H + 56, 'text-anchor': 'middle', class: 'lab' }, svg); lt.textContent = name;
+    });
+  };
+  anim.bars = (svg) => {
+    const tl = gsap.timeline();
+    svg.querySelectorAll('.bar').forEach((b, i) => {
+      const bb = b.getBBox();
+      tl.fromTo(b, { scaleY: 0, svgOrigin: `${bb.x + bb.width / 2} ${bb.y + bb.height}` }, { scaleY: 1, duration: 1.2, ease: 'power3.out' }, i * 0.18);
+      const t = svg.querySelectorAll('.val')[i], v = +t.dataset.v, o = { v: 0 };
+      tl.fromTo(t, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, i * 0.18)
+        .to(o, { v, duration: 1.2, ease: 'power3.out', onUpdate: () => { t.textContent = fmt(Math.round(o.v)); } }, i * 0.18);
+    });
+    return tl;
+  };
+
+  // ---- tròn ----
+  const PARTS = [[78, 'var(--teal)'], [21, 'var(--orange)'], [1, 'var(--plum)']];
+  build.donut = (svg) => {
+    const R = 230, C = 2 * Math.PI * R; let acc = 0;
+    PARTS.forEach(([p, col]) => {
+      const len = (p / 100) * C;
+      el('circle', { cx: 480, cy: 320, r: R, class: 'ring', stroke: col, 'stroke-dasharray': `${len} ${C - len}`, 'stroke-dashoffset': `${-acc}`, transform: 'rotate(-90 480 320)', 'data-len': len, 'data-off': -acc }, svg);
+      acc += len;
+    });
+  };
+  anim.donut = (svg) => {
+    const tl = gsap.timeline(), rings = svg.querySelectorAll('.ring');
+    let at = 0;
+    rings.forEach((r) => {
+      const len = +r.dataset.len, off = +r.dataset.off, C = 2 * Math.PI * 230, d = 0.25 + 1.2 * len / C;
+      tl.fromTo(r, { attr: { 'stroke-dasharray': `0 ${C}` } }, { attr: { 'stroke-dasharray': `${len} ${C - len}` }, duration: d, ease: 'none' }, at);
+      at += d;
+    });
+    document.querySelectorAll('.legend b').forEach((b, i) => { const o = { v: 0 }, n = +b.dataset.n; tl.to(o, { v: n, duration: 1.2, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(o.v) + '%'; } }, 0.15 * i); });
+    tl.from('.legend > div', { x: 40, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.12 }, 0);
+    return tl;
+  };
+
+  // ---- đường ----
+  const CO2 = [[1960, 316.91], [1970, 325.68], [1980, 338.76], [1990, 354.45], [2000, 369.71], [2010, 390.10], [2020, 414.21], [2025, 427.35]];
+  build.line = (svg) => {
+    const x = (yr) => 180 + (yr - 1960) / 65 * 1440, H = 560, lo = 300, hi = 440, y = (v) => H - (v - lo) / (hi - lo) * H;
+    for (let v = lo; v <= hi; v += 20) { el('line', { x1: 160, x2: 1680, y1: y(v), y2: y(v), class: 'gridl' }, svg); const t = el('text', { x: 140, y: y(v) + 8, 'text-anchor': 'end', class: 'tick' }, svg); t.textContent = v; }
+    const pts = CO2.map(([yr, v]) => `${x(yr).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    el('polyline', { points: pts, class: 'line' }, svg);
+    CO2.forEach(([yr, v]) => {
+      el('circle', { cx: x(yr), cy: y(v), r: 11, class: 'dot', 'data-x': x(yr) }, svg);
+      const t = el('text', { x: x(yr), y: y(v) - 30, 'text-anchor': 'middle', class: 'val', style: 'font-size:32px', 'data-x': x(yr) }, svg); t.textContent = fmt(v, 2);
+      const lt = el('text', { x: x(yr), y: H + 50, 'text-anchor': 'middle', class: 'tick', style: 'font-size:26px' }, svg); lt.textContent = yr;
+    });
+  };
+  anim.line = (svg) => {
+    const D = 2.4, tl = gsap.timeline().fromTo(svg.querySelector('.line'), { drawSVG: '0%' }, { drawSVG: '100%', duration: D, ease: 'none' }, 0);
+    svg.querySelectorAll('.dot, .val').forEach((d) => { const t = (+d.dataset.x - 180) / 1440 * D; tl.fromTo(d, { autoAlpha: 0, scale: 0.4, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, t); });
+    return tl;
+  };
+
+  slides.forEach((s) => build[s.dataset.kind](s.querySelector('svg.chart')));
+
+  Stage.init({
+    id: '31',
+    name: 'Biểu đồ tự vẽ',
+    transition(from, to) {
+      return gsap.timeline()
+        .to(from, { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, 0)
+        .fromTo(to, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.35)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power3.out', stagger: 0.07 }, 0.45)
+        .add(anim[to.dataset.kind](to.querySelector('svg.chart')), 0.7);
+    },
+    intro: (s) => gsap.timeline().from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power3.out', stagger: 0.07 }).add(anim.bars(s.querySelector('svg.chart')), 0.3),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

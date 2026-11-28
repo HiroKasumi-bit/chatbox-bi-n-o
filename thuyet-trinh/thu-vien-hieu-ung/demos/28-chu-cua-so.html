@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#28 Chữ là cửa sổ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffcf7a; --letterbox: #000; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --ko: #0b0d14; }
+  .stage { background: #000; font-family: var(--body); color: #fff; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ko { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .ko text { font-family: Anton, Impact, sans-serif; }
+  .kick { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font: 700 24px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--hud-accent); }
+  .hint2 { position: absolute; left: 0; right: 0; bottom: 170px; text-align: center; font: 400 30px/1.4 var(--body); color: rgba(255,255,255,.75); }
+  .cap { position: absolute; left: 110px; bottom: 100px; width: 1100px; padding: 30px 34px; background: linear-gradient(90deg, rgba(0,0,0,.65), rgba(0,0,0,0)); }
+  .cap .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .cap h2 { font: 400 96px/1 Anton, Impact, sans-serif; margin: 14px 0 12px; letter-spacing: .01em; }
+  .cap p { font: 400 32px/1.45 var(--body); margin: 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s word" data-img="jupiter" data-word="SAO MỘC"><img class="bg" src="../img/nasa/jupiter.jpg" alt=""><div class="kick fx">Hành tinh thứ năm</div><div class="hint2 fx">Chữ là cửa sổ: chạm để bay xuyên qua chữ</div></section>
+  <section class="s"><img class="bg" src="../img/nasa/jupiter.jpg" alt="Sao Mộc chụp bởi kính Hubble"><div class="cap"><div class="k fx">Kính Hubble · 2014</div><h2 class="fx">Sao Mộc</h2><p class="fx">Hành tinh lớn nhất Hệ Mặt Trời. Vết Đỏ Lớn là một cơn bão khổng lồ trong khí quyển của nó.</p></div></section>
+  <section class="s word" data-img="saturn" data-word="SAO THỔ"><img class="bg" src="../img/nasa/saturn.jpg" alt=""><div class="kick fx">Hành tinh thứ sáu</div></section>
+  <section class="s"><img class="bg" src="../img/nasa/saturn.jpg" alt="Sao Thổ chụp bởi tàu Cassini"><div class="cap"><div class="k fx">Tàu Cassini · 2009</div><h2 class="fx">Sao Thổ</h2><p class="fx">Hành tinh khí khổng lồ có hệ vành đai rõ nhất trong Hệ Mặt Trời.</p></div></section>
+  <section class="s word" data-img="crab" data-word="TINH VÂN"><img class="bg" src="../img/nasa/crab.jpg" alt=""><div class="kick fx">Rất xa ngoài Hệ Mặt Trời</div></section>
+  <section class="s"><img class="bg" src="../img/nasa/crab.jpg" alt="Tinh vân Con Cua chụp bởi kính Hubble"><div class="cap"><div class="k fx">Kính Hubble</div><h2 class="fx">Tinh vân Con Cua</h2><p class="fx">Tàn tích của một vụ nổ siêu tân tinh được các nhà thiên văn ghi lại vào năm 1054.</p></div></section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#28 · Chữ là cửa sổ (zoom xuyên chữ)</h2>
+  <p>Một lớp màu tối phủ kín màn hình, chỉ chừa lại hình dạng của chữ: nhìn qua chữ thấy được ảnh phía sau. Khi chuyển, máy quay lao thẳng vào một nét của chữ, nét chữ nở ra tới khi toàn bộ ảnh hiện ra. Sang chủ đề mới thì ngược lại: chữ mới từ rất to co về đúng cỡ.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>SVG <code>mask</code>: hình chữ nhật trắng phủ kín + chữ màu đen. Lớp phủ tối dùng mask này nên chỗ có chữ bị khoét thủng.</li>
+    <li>Tìm điểm để lao vào: vẽ chữ lên canvas 2D ẩn cùng font và cỡ, tìm điểm nằm sâu trong nét chữ (cả ô 15×15 quanh nó đều là chữ) gần giữa màn hình nhất.</li>
+    <li>Phóng lớp phủ quanh điểm đó: <code>scale 1 → 90</code>, 1,5 s <code>power4.in</code> (chậm rồi vụt nhanh). Ảnh phía sau co nhẹ <code>1.15 → 1</code> để có chiều sâu.</li>
+    <li>Slide chú thích dùng đúng ảnh đó nên lúc đổi slide không thấy chỗ nối.</li>
+    <li>Phải chờ font Anton tải xong rồi mới đo, nếu không điểm tìm được sẽ lệch khỏi nét chữ.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu mở đầu "zoom through text" thường thấy trong các video tiêu đề và trang web được Awwwards giới thiệu.</li>
+    <li>Ảnh: NASA, thuộc phạm vi công cộng.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const FONT = 420, TY = 640;
+  // điểm nằm sâu trong nét chữ, gần giữa màn hình
+  function deepPoint(word) {
+    const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const g = c.getContext('2d');
+    g.font = `400 ${FONT}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(word, 960, TY);
+    const d = g.getImageData(0, 0, 1920, 1080).data, inside = (x, y) => d[(y * 1920 + x) * 4 + 3] > 200;
+    let best = null, bd = Infinity;
+    for (let y = 300; y < 760; y += 4) for (let x = 400; x < 1520; x += 4) {
+      if (!inside(x, y)) continue;
+      let ok = true; for (let dy = -7; dy <= 7 && ok; dy += 7) for (let dx = -7; dx <= 7; dx += 7) if (!inside(x + dx, y + dy)) { ok = false; break; }
+      if (!ok) continue;
+      const dist = (x - 960) ** 2 + (y - 520) ** 2; if (dist < bd) { bd = dist; best = { x, y }; }
+    }
+    return best || { x: 960, y: 520 };
+  }
+  function overlay(slide, i) {
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ko'); svg.setAttribute('viewBox', '0 0 1920 1080'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><mask id="m${i}" maskUnits="userSpaceOnUse" x="-200000" y="-200000" width="400000" height="400000"><rect x="-200000" y="-200000" width="400000" height="400000" fill="#fff"/><text x="960" y="${TY}" text-anchor="middle" font-size="${FONT}" fill="#000">${slide.dataset.word}</text></mask></defs>
+      <rect x="-200000" y="-200000" width="400000" height="400000" fill="#0b0d14" mask="url(#m${i})"/>`;
+    slide.querySelector('.bg').after(svg);
+    slide._ko = svg; slide._pt = deepPoint(slide.dataset.word);
+  }
+
+  function zoomIn(from, to) {      // chữ → ảnh
+    const ko = from._ko, p = from._pt;
+    gsap.set(to, { autoAlpha: 0 });
+    return gsap.timeline()
+      .to(from.querySelectorAll('.fx'), { autoAlpha: 0, duration: 0.3 }, 0)
+      .fromTo(ko, { scale: 1, transformOrigin: `${p.x}px ${p.y}px` }, { scale: 90, duration: 1.5, ease: 'power4.in' }, 0)
+      .fromTo(from.querySelector('.bg'), { scale: 1.15 }, { scale: 1, duration: 1.5, ease: 'power2.inOut' }, 0)
+      .set(to, { autoAlpha: 1 }, 1.5)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 1.55);
+  }
+  function zoomOut(from, to) {     // ảnh → chữ mới
+    const ko = to._ko, p = to._pt;
+    gsap.set(to, { autoAlpha: 0 });
+    return gsap.timeline()
+      .to(from.querySelectorAll('.fx'), { autoAlpha: 0, duration: 0.3 }, 0)
+      .to(to, { autoAlpha: 1, duration: 0.5, ease: 'none' }, 0.2)
+      .fromTo(ko, { scale: 25, transformOrigin: `${p.x}px ${p.y}px` }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0.2)
+      .fromTo(to.querySelector('.bg'), { scale: 1 }, { scale: 1.15, duration: 1.6, ease: 'expo.out' }, 0.2)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out' }, 1);
+  }
+  function fade(from, to) { return gsap.timeline().fromTo(to, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }).to(from, { autoAlpha: 0, duration: 0.6 }, 0); }
+
+  document.fonts.load(`400 ${FONT}px Anton`).then(() => {
+    document.querySelectorAll('.word').forEach((s, i) => { overlay(s, i); gsap.set(s.querySelector('.bg'), { scale: 1.15 }); });
+    Stage.init({
+      id: '28',
+      name: 'Chữ là cửa sổ',
+      transition(from, to, dir) {
+        if (dir > 0 && from.classList.contains('word')) return zoomIn(from, to);
+        if (dir > 0 && to.classList.contains('word')) return zoomOut(from, to);
+        return fade(from, to);
+      },
+      cleanup(slide) {
+        gsap.set([slide, ...slide.querySelectorAll('.fx')], { clearProps: 'opacity,visibility,transform' });
+        if (slide._ko) { gsap.set(slide._ko, { scale: 1 }); gsap.set(slide.querySelector('.bg'), { scale: 1.15 }); }
+        else gsap.set(slide.querySelector('.bg'), { clearProps: 'transform' });
+      },
+      intro: (s) => gsap.timeline().fromTo(s._ko, { scale: 25, transformOrigin: `${s._pt.x}px ${s._pt.y}px` }, { scale: 1, duration: 1.8, ease: 'expo.out' }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.1 }, 0.8),
+    });
+    window.__ready = 1;
+  });
+</script>
+</body>
+</html>
