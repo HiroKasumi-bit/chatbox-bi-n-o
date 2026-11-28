@@ -1,0 +1,185 @@
+# Sổ tay hiệu ứng trình chiếu (Phòng thí nghiệm hiệu ứng)
+
+Sổ này ghi lại những gì đã học được về slide đẹp và hiệu ứng ảo, để các phiên làm việc sau đọc lại và dùng ngay.
+Mỗi hiệu ứng có một demo chạy được trong `demos/`. Danh mục nằm ở `effects.js`, trang xem ở `index.html`.
+
+**Cách dùng khi làm bài thuyết trình mới:** người dùng nói "dùng #04 cho phần mở đầu". Mở `demos/04-*.html`, chép phần `transition` và CSS liên quan sang bộ slide mới. Mọi demo cùng chạy trên khung `lib/stage.js`: sân khấu 1920×1080, chuyển slide bằng `Stage.init({ transition(from, to, dir, info) { return timeline } })`.
+
+---
+
+## 1. Nguyên tắc chung rút ra
+
+### Nhịp thời gian
+- Chuyển cả màn hình: **1,1–1,5 s**. Ngắn hơn 0,8 s nhìn giật, dài hơn 1,8 s thì người xem sốt ruột.
+- Nội dung slide mới vào **sau 0,4–0,6 s**, khi khung đã gần đúng chỗ. Cái gì đến trước, cái gì đến sau phải rõ ràng.
+- Đi ra nhanh hơn đi vào. Ra: 0,4–0,5 s, `power2.in` / `power3.in`. Vào: 0,8–1,2 s, `expo.out` / `power3.out`.
+- Stagger (giãn cách): dòng chữ 0,08–0,12 s · từ 0,03–0,05 s · kí tự 0,015–0,02 s · thẻ, ô 0,05–0,08 s.
+
+### Chọn ease (kiểu tăng tốc)
+| Chuyển động | Ease | Ví dụ |
+|---|---|---|
+| Máy quay di chuyển, phóng to cả cảnh | `expo.inOut` | #01 Morph, #04 Dive, #02 Iris |
+| Quét ngang, đẩy khối | `power4` (= `power4.out`) | #03 Dải màu |
+| Xoay 3D (cửa, lập phương) | `power3.inOut` | #05, #06 |
+| Nhãn nhỏ bật ra | `back.out(1.6–2)` | #09 nhãn sơ đồ, #07 kí tự |
+| Bánh xe nặng dừng dần | `power4.out` dài 2 s | #10 |
+
+### Mẹo làm hiệu ứng "đắt"
+- **Chuyển động ngược chiều (counter-motion):** khung chạy một hướng, ruột bên trong chạy ngược lại và hơi xoay (±6°). Tạo cảm giác có quán tính, có chiều sâu. (Codrops Blocks, Slide parallax)
+- **Làm tối mặt đang rời đi** (`brightness 100% → 30%` hoặc một lớp đen `opacity 0 → .7`): bán được cảm giác 3D, như ánh sáng đổi khi vật quay.
+- **Máy quay lùi giữa chừng:** khi xoay khối, cho cả cảnh `scale 1 → 0.8 → 1` (yoyo). Người xem thấy được toàn khối rồi lại sát vào.
+- **Một khoảnh khắc chính mỗi lần chuyển.** Đừng để chữ, nền, hình cùng làm trò một lúc.
+- **Màu nền đổi mạnh giữa các phần** làm chuyển cảnh rõ ràng hơn (#02, #06).
+- **Trạng thái nghỉ phải đẹp và đầy đủ.** Dùng `gsap.from()` / `fromTo()` cho phần vào, để CSS giữ trạng thái cuối. Khi nhảy thẳng tới slide (nút Phát lại, chụp ảnh đại diện) mọi thứ vẫn hiện đủ.
+- **Tôn trọng `prefers-reduced-motion`:** khung tự đổi sang mờ chéo (crossfade) 0,45 s.
+
+### Chữ tiếng Việt
+Font Google có bộ kí tự tiếng Việt (đã kiểm ngày 28/11/2026):
+
+- **Có:** Anton, Be Vietnam Pro, Bricolage Grotesque, Space Grotesk, JetBrains Mono, Playfair Display, Fraunces, Big Shoulders Display, Unbounded, Oswald, Montserrat, Lexend, Inter Tight, Archivo, Barlow Condensed, Roboto Flex, Noto Serif Display, Cormorant Garamond, Bungee, Plus Jakarta Sans, Saira Condensed, Manrope, Epilogue, Literata, Newsreader, Encode Sans Expanded, Chakra Petch, Major Mono Display, IBM Plex Mono, Space Mono, Kanit, Philosopher, Pattaya, Pacifico, Dancing Script, Lobster, Exo 2.
+- **Không có** (chữ có dấu sẽ lẫn font khác, tránh dùng): Syne, Instrument Serif, DM Serif Display, Host Grotesk, Bebas Neue, Rubik, Archivo Black, Bodoni Moda, Sora, Red Hat Display.
+
+Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để không cụt dấu nặng, dấu hỏi.
+
+---
+
+## 2. Bẫy kỹ thuật đã gặp (đừng lặp lại)
+1. **Tween `filter` từ trạng thái "none"** thì GSAP nội suy từ 0, nên màn hình tối đen ngay khung đầu. Luôn viết `fromTo(el, { filter: "brightness(1)" }, { filter: "brightness(0.4)" })`.
+2. **Căn giữa sân khấu 1920×1080 bằng `display:grid; place-items:center`** sẽ lệch, vì cột lưới nở theo phần tử. Đúng: `position:absolute; left:50%; top:50%; transform: translate(-50%,-50%) scale(k)`.
+3. **Trùng tên lớp** giữa thanh điều khiển và demo (`.lbl` của nhãn sơ đồ làm phình nút). Lớp của khung chung phải có tiền tố (`hud-…`). Lớp trong SVG nên viết kèm id cha (`#diagram .lbl`).
+4. **Dấu vectơ kết hợp U+20D7 (a⃗)** không có trong phần lớn font, hiện ra ô vuông. Vẽ mũi tên bằng CSS: `.vec::before` (thân) + `.vec::after` (đầu tam giác bằng border).
+5. **`cloneNode(true)` không chép hình đã vẽ trên canvas.** Hiệu ứng tách bản sao (#05 Cửa) chỉ dùng cho slide HTML/SVG/ảnh.
+6. **Flip với `scale: true`:** hai trạng thái phải cùng tỉ lệ khung (2 dòng → 2 dòng), nếu không chữ bị bóp méo giữa chừng. Đừng lồng chữ trong một khung đổi tỉ lệ: đặt chữ làm "anh em" của khung, mỗi thứ có `data-flip-id` riêng.
+7. **SplitText phải chạy sau `document.fonts.ready`**, nếu không chỗ ngắt dòng sai.
+8. **Kiểm thử bằng Playwright:** `page.evaluate(() => gsap.globalTimeline.time(t))` trả về đối tượng timeline làm Playwright treo khi tuần tự hoá. Bọc trong ngoặc nhọn để không trả về gì.
+9. **Chụp đúng khoảnh khắc của hiệu ứng:** gọi `Stage.next()`, `gsap.globalTimeline.pause()`, rồi `time(t0 + giây)`. Không cần chờ thời gian thật. Hiệu ứng chạy bằng `requestAnimationFrame` riêng (WebGL) thì cách này không bắt được.
+10. **Trang đăng trên claude.ai tự thêm `img{max-width:100%}`.** Ảnh trong khung phóng to phải có `max-width:none` (đã đặt sẵn trong `lib/stage.css`).
+
+---
+
+## 3. Danh mục hiệu ứng
+
+### #01 · Smart Animate (Morph) · `demos/01-smart-animate.html`
+- **Ý tưởng:** vật cùng tên trên 2 slide tự bay, đổi cỡ sang vị trí mới. Đây là Figma Smart Animate, PowerPoint Morph, Reveal.js Auto-Animate.
+- **Cách làm:** `data-flip-id` giống nhau → `Flip.getState(cũ)` → hiện slide mới → `Flip.from(state, { targets: mới, duration: 1.15, ease: "expo.inOut", scale: true })`. Vật chỉ có ở slide mới thì `from {autoAlpha:0, y:40}` lúc 0,55 s.
+- **Nguồn:** Figma Help (Smart animate ghép vật theo tên lớp), Reveal.js auto-animate, GSAP Flip docs.
+
+### #02 · Mở bằng vòng tròn · `demos/02-mo-vong-tron.html`
+- **Ý tưởng:** slide sau mở ra bằng vòng tròn từ đúng điểm chạm, kèm vành sáng ở mép. Slide cũ lùi và tối đi.
+- **Cách làm:** `clip-path: circle(r at x y)`. r tween 0 → khoảng cách tới góc xa nhất, 1,1 s `expo.inOut`. Đổi toạ độ chạm sang toạ độ sân khấu: `(clientX − rect.left) / scale`.
+- **Nguồn:** circular reveal (Material), Codrops PageTransitions.
+
+### #03 · Dải màu quét · `demos/03-dai-mau-quet.html`
+- **Ý tưởng:** 3 dải màu ùa vào che kín, rồi rút đi lần lượt (dải cuối rút trước), slide mới theo sau.
+- **Thông số chép từ Codrops #12:**
+  - Pha 1 (0,4 s `power2.in`): slide cũ `xPercent −100`, ruột của nó `+75` và xoay −6°.
+  - Pha 2: mỗi dải rút cách nhau 0,2 s (`power4`, 1,2 s).
+  - Slide mới vào cùng dải cuối, ruột chạy ngược và xoay về 0.
+- **Nguồn:** github.com/codrops/SlideshowAnimations (demo 12).
+
+### #04 · Lặn vào khung · `demos/04-lan-vao-khung.html`
+- **Ý tưởng:** slide sau là ảnh nhỏ trong một khung của slide hiện tại. Máy quay lao vào khung. Hợp với đi từ vĩ mô đến vi mô (Powers of Ten).
+- **Cách làm:**
+  - Khung (x, y, w = 1920·s).
+  - Slide sau: `transformOrigin 0 0; x, y, scale s → 0, 0, 1`.
+  - Slide hiện tại: `0, 0, 1 → −x/s, −y/s, 1/s`.
+  - Cùng thời lượng và ease nên hai lớp luôn khớp nhau (đã chứng minh bằng đại số).
+  - Mở khung: `clip-path inset(50%…) → inset(0 … round 24/s px)`.
+- **Thông số:** mở 0,6 s `power3.out`, lao 1,4 s `expo.inOut` từ 0,45 s.
+- **Nguồn:** Codrops demo 25 "Dive" (SMALL = 0.2).
+
+### #05 · Cửa mở hai cánh · `demos/05-cua-mo.html`
+- **Ý tưởng:** slide tách hai cánh cửa quay quanh mép ngoài, như cửa đình mở. Slide sau `scale 1.25 → 1`.
+- **Cách làm:**
+  - 2 bản sao của slide: `clip-path inset(0 50% 0 0)` gốc trái, `inset(0 0 0 50%)` gốc phải.
+  - `rotationY ±92`, `transformPerspective 2400`, `brightness 100% → 30%`, 1,3 s `power3.inOut`.
+- **Nguồn:** Codrops demo 30 "Doors". Hoạ tiết nền vẽ phỏng bố cục mặt trống đồng (sao 14 cánh, vành đồng tâm).
+
+### #06 · Khối lập phương · `demos/06-khoi-lap-phuong.html`
+- **Ý tưởng:** 2 slide là 2 mặt kề của khối lập phương, khối xoay 90°.
+- **Cách làm:**
+  - `transformOrigin: "50% 50% -960px"` (tâm xoay nằm sau màn hình nửa chiều rộng), `transformPerspective 2400`.
+  - Cũ `rotationY 0 → −90·dir`, mới `90·dir → 0`, 1,3 s `power3.inOut`.
+  - Máy quay lùi: `scale 0.8` yoyo 0,65 s.
+  - Mô phỏng hạt (rắn / lỏng / khí) bằng canvas.
+- **Nguồn:** Codrops demo 32 "Cube" (PULL 0.8, PERSPECTIVE 2400). Nội dung KHTN 6.
+
+### #07 · Chữ trồi lên · `demos/07-chu-troi-dong.html`
+- **Ba kiểu:**
+  - Dòng trồi từ khe: `SplitText lines + mask: "lines"`, `yPercent 110 → 0`, `expo.out` 1,1 s, stagger 0,12.
+  - Từ hiện từ mờ: `words`, `blur(14px) y30 → rõ`, `power3.out` 0,9 s, stagger 0,04.
+  - Kí tự lật 3D: `chars`, `rotationX −90`, `transformPerspective 600`, gốc ở chân chữ, `back.out(1.6)`, stagger 0,018.
+- **Nguồn:** GSAP SplitText (bản 3.13+ có `mask`, `autoSplit`), Codrops TextBlockTransitions, TextCharacterAnimations (19 kiểu, 2026).
+
+### #08 · Chữ giải mã · `demos/08-chu-giai-ma.html`
+- **Cách làm:** `scrambleText: { text, chars: "ΔΣΩπλμ∫∞√≈∂∇", revealDelay: 0.25, speed: 0.5 }`. Bắt đầu từ chuỗi rỗng. Dòng có `<sub>`/`<sup>` thì giải mã chữ thường rồi trả HTML gốc khi xong.
+- **Nguồn:** GSAP ScrambleTextPlugin, Codrops TypeShuffleAnimation.
+
+### #09 · Vẽ sơ đồ bằng nét · `demos/09-ve-so-do.html`
+- **Ý tưởng:** sơ đồ là một lớp dùng chung cho nhiều slide, chia nhóm `data-step`. Tới slide nào thì vẽ thêm nhóm đó, lùi lại thì xoá.
+- **Cách làm:** `fromTo(path, {drawSVG: "0%"}, {drawSVG: "100%"})`. Xoá: `drawSVG: "100% 100%"`.
+- **Toạ độ theo tỉ lệ thật:** 1 cm = 20 px. Thấu kính f = 10 cm, d = 30 cm cho d' = 15 cm. Ba tia gặp nhau đúng tại B'.
+- **Nguồn:** GSAP DrawSVGPlugin. Nội dung SGK Vật lí 11.
+
+### #10 · Số cuộn · `demos/10-so-cuon.html`
+- **Cách làm:**
+  - Mỗi ô là một khung `overflow:hidden` chứa dải 0–9 lặp 3 vòng. Quay tới `y = −(20 + n)·h`.
+  - Ô bên phải dừng trước (delay tăng 0,09 s mỗi ô), 2,2 s `power4.out`.
+  - Số kiểu Việt Nam: dấu phẩy thập phân, khoảng trắng tách nhóm, phần thập phân tô đỏ.
+
+---
+
+## 4. Kho ý tưởng chưa làm (đã học, chờ dựng)
+
+**32 kiểu chuyển cảnh của Codrops Slideshow Animations** (đã xem từng khung hình). Danh sách kèm số demo gốc:
+
+| Số | Tên | Mô tả |
+|---|---|---|
+| 1 | Parallax | slide đẩy dọc, ảnh chạy chậm hơn khung |
+| 2 | Stretch | ảnh bị kéo dài và nghiêng khi chạy |
+| 3 | Inset | slide cũ co lại và ảnh phóng to, slide mới trượt đè lên |
+| 4 | Rise | slide cũ co, trôi, mờ; slide mới dâng lên |
+| 5 | Fly-off | slide cũ co, nghiêng, bay đi |
+| 6 | Wide | đẩy ngang, ảnh kéo giãn bề ngang |
+| 7 | Flash | slide mới nở ra từ hư không, loá sáng |
+| 8 | Card | ảnh mới bay vào như tấm thẻ dẹt rồi nở đầy màn hình |
+| 9 | Spin | slide cũ xoay thu nhỏ tới mất, slide mới xoay vào |
+| 10 | Diagonal | vào theo đường chéo |
+| 11 | Sweep | một khối màu quét dọc |
+| 13 | Flip | slide mới lật vào từ xa |
+| 14 | Collapse | slide cũ sập sang ngang, slide mới mở từ phía kia |
+| 15 | Shutters | 2 tấm đen khép từ trên dưới rồi mở |
+| 16 | Panels | 6 tấm màu khép từ 2 bên theo cặp |
+| 17 | Unveil (WebGL) | ảnh bong một góc và cuộn lại như tờ giấy |
+| 18 | Darkroom (WebGL) | ảnh bạc màu thành giấy trắng, ảnh mới "tráng" lên như phòng tối |
+| 19 | Duotone (WebGL) | ảnh thành bản in 2 màu, hình khối chảy sang ảnh mới |
+| 20 | Rearrange (WebGL) | ảnh mới ghép lại từ điểm ảnh của ảnh cũ, mỗi điểm bay tới chỗ cùng độ sáng |
+| 21 | Sand (WebGL) | ảnh vỡ thành hạt cát bị gió cuốn |
+| 22 | Stir (WebGL) | ảnh hoá lỏng và bị khuấy |
+| 23 | Slit | ảnh mới mở ra từ một dải hẹp duỗi thẳng và rộng ra |
+| 24 | Pan | máy quay lùi ra, lia sang ảnh mới, đẩy vào |
+| 26 | Columns | ảnh mới dâng lên theo 5 cột, cột giữa trước |
+| 27 | Split | ảnh cũ cắt chéo, hai nửa trượt lệch nhau |
+| 28 | Quadrants | ảnh mới đến thành 4 mảnh bay từ 4 góc khoá lại |
+| 29 | Hinge | ảnh cũ ngã qua một góc dưới rồi rơi |
+| 31 | Chevron | một mũi tên đỏ quét qua, ảnh mới theo sau |
+
+**Từ các bộ slide đã làm trước** (mã có sẵn trong repo):
+- Đường hầm nhiều lớp, dải chéo + chữ khổng lồ sau vật thể, phóng qua "cửa sổ", lật khối, tán lá mở: `thuyet-trinh/kinh-te-moi-truong-tphcm/nguon/app.js`, các kiểu `data-tr`.
+- Bảo tàng nhiều lớp parallax + tán lá tiền cảnh: `toi-co-mot-uoc-mo/nguon/`.
+- Rèm sân khấu vén, rối giấy: `eco-polis-sea-god/nguon/`.
+
+**Nhóm khác:**
+- Chữ hiệu ứng bằng WebGL vẽ đè lên chữ DOM (Codrops TextCharacterAnimations: photocopy, caustics, photon, filament).
+- Hạt kết thành chữ/hình (three.js), bảng tuần hoàn bay thành cầu/xoắn ốc (CSS3D).
+- Nền lưới gradient chuyển màu, hạt bụi, ánh sáng lọt.
+- Biểu đồ tự vẽ, lưới bento ghép lại (Flip).
+
+---
+
+## 5. Nguồn đã học
+- github.com/codrops/SlideshowAnimations (32 demo, MIT): đọc mã timeline các demo 12, 25, 30, 32, chụp khung hình cả 32.
+- github.com/codrops/TextCharacterAnimations (19 kiểu chữ, GSAP 3.15, 2026), TextBlockTransitions, TypeShuffleAnimation, PageTransitions.
+- gsap.com/docs/v3: Flip, SplitText, ScrambleText, DrawSVG. Từ GSAP 3.13 mọi plugin đều miễn phí. Thư viện dùng bản 3.15.0 trong `vendor/gsap/`.
+- help.figma.com (Smart animate trong Figma Slides), revealjs.com/auto-animate.
+- Codrops (tympanus.net), CodePen và Awwwards bị chặn khi truy cập từ máy chủ này. Thay vào đó đọc mã gốc trên GitHub.

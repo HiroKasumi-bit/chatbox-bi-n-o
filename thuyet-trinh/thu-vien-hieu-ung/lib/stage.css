@@ -1,0 +1,60 @@
+/* Khung chung cho mọi demo: sân khấu 1920×1080 tự co theo màn hình + thanh điều khiển. */
+:root {
+  --letterbox: #050608;
+  --hud-fg: #eef1f6;
+  --hud-dim: rgba(238, 241, 246, .62);
+  --hud-bg: rgba(10, 12, 16, .58);
+  --hud-line: rgba(255, 255, 255, .14);
+  --hud-accent: #ffb547;
+  --hud-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+html, body { margin: 0; height: 100%; background: var(--letterbox); overflow: hidden; }
+body { font-family: var(--hud-font); color: var(--hud-fg); -webkit-tap-highlight-color: transparent; }
+img { max-width: none; }
+
+.viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* sân khấu luôn nằm giữa màn hình, co giãn giữ tỉ lệ 16:9 (không tự animate .stage: dùng lớp bên trong) */
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, .5)); transform-origin: 50% 50%; overflow: hidden; background: var(--stage-bg, #000); }
+.s { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+.s.on { visibility: visible; }
+
+/* thanh điều khiển */
+.hud { position: fixed; z-index: 50; display: flex; gap: 8px; align-items: center; pointer-events: none; transition: opacity .4s; }
+.hud > * { pointer-events: auto; }
+.hud--top { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+.hud--bottom { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); justify-content: space-between; }
+.hud.idle { opacity: .18; }
+.hud-btn { font: 600 13px/1 var(--hud-font); color: var(--hud-fg); background: var(--hud-bg); border: 1px solid var(--hud-line); border-radius: 999px; padding: 9px 13px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; text-decoration: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.hud-btn:hover { border-color: rgba(255, 255, 255, .35); }
+.hud-btn:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+.hud-btn[aria-pressed="true"] { background: var(--hud-accent); color: #1b1203; border-color: transparent; }
+.hud-title { font: 600 13px/1.25 var(--hud-font); color: var(--hud-dim); background: var(--hud-bg); border: 1px solid var(--hud-line); border-radius: 999px; padding: 8px 13px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-title b { color: var(--hud-accent); font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; margin-right: 6px; }
+.hud-dots { display: flex; gap: 6px; align-items: center; background: var(--hud-bg); border: 1px solid var(--hud-line); border-radius: 999px; padding: 9px 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hud-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: background .3s, transform .3s; }
+.hud-dots i.on { background: var(--hud-accent); transform: scale(1.35); }
+.hud-group { display: flex; gap: 6px; }
+.hud-spacer { flex: 1; }
+
+/* bảng "Cách làm" */
+.note { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); background: rgba(12, 14, 19, .94); border-left: 1px solid var(--hud-line); padding: calc(18px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) 20px; box-sizing: border-box; overflow-y: auto; transform: translateX(105%); transition: transform .45s cubic-bezier(.2, .8, .2, 1); font: 400 14.5px/1.6 var(--hud-font); color: var(--hud-fg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.note.open { transform: none; }
+.note h2 { font: 700 18px/1.3 var(--hud-font); margin: 0 0 4px; }
+.note h3 { font: 700 12px/1.3 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-accent); margin: 18px 0 6px; }
+.note p, .note li { margin: 0 0 8px; color: rgba(238, 241, 246, .86); }
+.note ul { padding-left: 18px; margin: 0; }
+.note code, .note pre { font: 12.5px/1.5 "JetBrains Mono", ui-monospace, monospace; }
+.note code { background: rgba(255, 255, 255, .08); padding: 1px 5px; border-radius: 5px; }
+.note pre { background: rgba(255, 255, 255, .06); border: 1px solid var(--hud-line); padding: 10px 12px; border-radius: 10px; overflow-x: auto; white-space: pre; }
+.note a { color: var(--hud-accent); }
+.note .close { position: sticky; top: 0; float: right; }
+
+.hint { position: fixed; z-index: 55; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 15px/1.4 var(--hud-font); background: var(--hud-bg); border: 1px solid var(--hud-line); padding: 12px 18px; border-radius: 14px; pointer-events: none; opacity: 0; transition: opacity .5s; text-align: center; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hint.show { opacity: 1; }
+
+@media (max-width: 560px) {
+  .hud-btn .hud-lbl { display: none; }
+  .hud-btn { padding: 9px 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .note { transition: none; } }

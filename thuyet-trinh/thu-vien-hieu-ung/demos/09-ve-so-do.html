@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#09 Vẽ sơ đồ bằng nét</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Vở kẻ ô: giấy trắng ngà, mực xanh, bút đỏ */
+  :root { --paper: #fbf8f1; --grid: rgba(60,90,160,.10); --ink: #1d2a44; --blue: #1f4fd1; --red: #c23020; --green: #0f7259; --hud-accent: #1f4fd1; --letterbox: #ece6d8;
+    --display: "Newsreader", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --hud-bg: rgba(29,42,68,.75); }
+  .stage { font-family: var(--body); color: var(--ink); background:
+    linear-gradient(var(--grid) 2px, transparent 2px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--grid) 2px, transparent 2px) 0 0 / 40px 40px, var(--paper); }
+  .s { background: transparent; }
+  .panel { position: absolute; left: 110px; top: 80px; width: 1700px; }
+  .eyebrow { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+  .h { margin: 14px 0 10px; font: 700 76px/1.05 var(--display); }
+  .p { margin: 0; font: 400 32px/1.45 var(--body); max-width: 1300px; }
+  .p b { color: var(--red); }
+  .formula { display: flex; gap: 70px; margin-top: 10px; font: 500 46px/1.2 var(--mono); }
+  .formula span { white-space: nowrap; }
+  #diagram { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  #diagram text { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+  .axis { stroke: var(--ink); stroke-width: 3; }
+  .lens { stroke: var(--blue); stroke-width: 6; fill: none; }
+  .obj { stroke: var(--ink); stroke-width: 7; fill: none; stroke-linecap: round; }
+  .img { stroke: var(--green); stroke-width: 7; fill: none; stroke-linecap: round; }
+  .ray { stroke: var(--red); stroke-width: 4; fill: none; stroke-linecap: round; }
+  .ray.ext { stroke-dasharray: 2 12; stroke-width: 4; }
+  .tick { stroke: var(--ink); stroke-width: 3; }
+  #diagram .lbl { fill: var(--ink); font-size: 30px; }
+  #diagram .lbl.red { fill: var(--red); } #diagram .lbl.green { fill: var(--green); } #diagram .lbl.blue { fill: var(--blue); }
+  .head { fill: var(--red); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <!-- Sơ đồ dùng chung cho cả 3 slide: 1 cm = 20 px, trục chính y = 650, thấu kính x = 1050 -->
+  <svg id="diagram" viewBox="0 0 1920 1080" aria-label="Sơ đồ tạo ảnh qua thấu kính hội tụ">
+    <defs>
+      <marker id="lensTip" viewBox="0 0 20 20" refX="10" refY="10" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,20 L10,0 L20,20" fill="none" stroke="#1f4fd1" stroke-width="4"/></marker>
+      <marker id="objTip" viewBox="0 0 20 20" refX="10" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2,18 L10,2 L18,18 Z" fill="#1d2a44"/></marker>
+      <marker id="imgTip" viewBox="0 0 20 20" refX="10" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2,18 L10,2 L18,18 Z" fill="#0f7259"/></marker>
+    </defs>
+    <g data-step="0">
+      <line class="axis draw" x1="250" y1="650" x2="1750" y2="650"/>
+      <line class="lens draw" x1="1050" y1="870" x2="1050" y2="430" marker-start="url(#lensTip)" marker-end="url(#lensTip)"/>
+      <g class="pop">
+        <line class="tick" x1="850" y1="638" x2="850" y2="662"/><text class="lbl" x="838" y="700">F</text>
+        <line class="tick" x1="1250" y1="638" x2="1250" y2="662"/><text class="lbl" x="1236" y="700">F'</text>
+        <line class="tick" x1="650" y1="638" x2="650" y2="662"/><text class="lbl" x="626" y="700">2F</text>
+        <line class="tick" x1="1450" y1="638" x2="1450" y2="662"/><text class="lbl" x="1424" y="700">2F'</text>
+        <text class="lbl" x="1062" y="690">O</text>
+        <text class="lbl blue" x="1066" y="450">L</text>
+      </g>
+      <line class="obj draw" x1="450" y1="650" x2="450" y2="496" marker-end="url(#objTip)"/>
+      <g class="pop"><text class="lbl" x="420" y="696">A</text><text class="lbl" x="420" y="478">B</text></g>
+    </g>
+    <g data-step="1">
+      <!-- tia 1: song song trục chính → qua F' -->
+      <path class="ray draw" d="M450,490 L1050,490 L1550,890"/>
+      <!-- tia 2: qua quang tâm O, truyền thẳng -->
+      <path class="ray draw" d="M450,490 L1050,650 L1550,783.3"/>
+      <!-- tia 3: qua F → ló ra song song trục chính -->
+      <path class="ray draw" d="M450,490 L850,650 L1050,730 L1550,730"/>
+      <g class="pop">
+        <path class="head" d="M760,480 L790,490 L760,500 Z"/>
+        <path class="head" d="M735,555 L765,570 L732,573 Z"/>
+        <path class="head" d="M640,557 L668,574 L636,576 Z"/>
+      </g>
+      <line class="img draw" x1="1350" y1="650" x2="1350" y2="726" marker-end="url(#imgTip)"/>
+      <g class="pop"><text class="lbl green" x="1362" y="630">A'</text><text class="lbl green" x="1362" y="770">B'</text></g>
+    </g>
+  </svg>
+
+  <section class="s">
+    <div class="panel">
+      <div class="eyebrow fx">Vật lí 11 · Thấu kính</div>
+      <h1 class="h fx">Vẽ ảnh của vật qua thấu kính hội tụ</h1>
+      <p class="p fx">Thấu kính hội tụ có tiêu cự f = 10 cm. Vật AB cao 8 cm, đặt vuông góc với trục chính, cách thấu kính d = 30 cm.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="panel">
+      <div class="eyebrow fx">Ba tia đặc biệt</div>
+      <h1 class="h fx">Từ B vẽ ba tia tới</h1>
+      <p class="p fx"><b>①</b> Tia song song trục chính → tia ló qua F'. <b>②</b> Tia qua quang tâm O → truyền thẳng. <b>③</b> Tia qua F → tia ló song song trục chính. Ba tia ló gặp nhau tại B'.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="panel">
+      <div class="eyebrow fx">Kiểm tra bằng công thức</div>
+      <div class="formula fx"><span>1/f = 1/d + 1/d'</span><span>1/10 = 1/30 + 1/15</span><span>d' = 15 cm</span></div>
+      <p class="p fx" style="margin-top:24px">Độ phóng đại k = −d'/d = −1/2: ảnh A'B' là <b>ảnh thật, ngược chiều, cao bằng nửa vật</b> (4 cm), nằm sau thấu kính 15 cm.</p>
+    </div>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#09 · Vẽ sơ đồ bằng nét (DrawSVG)</h2>
+  <p>Các nét của sơ đồ tự vẽ ra như cô giáo đang vẽ lên bảng: trục chính, thấu kính, vật, rồi lần lượt ba tia sáng và ảnh. Sơ đồ là một lớp dùng chung, mỗi slide chỉ đổi lời giải thích và vẽ thêm phần mới.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>GSAP <b>DrawSVGPlugin</b>: <code>from(path, { drawSVG: "0%" })</code> vẽ nét từ đầu đến cuối.</li>
+    <li>Sơ đồ đặt ngoài các slide và chia thành các nhóm <code>data-step</code>. Đi tới slide 2 thì vẽ nhóm 1. Lùi lại thì xoá nhóm đó bằng <code>drawSVG: "100% 100%"</code>.</li>
+    <li>Mọi toạ độ tính theo tỉ lệ thật: 1 cm = 20 px. Ba tia gặp nhau đúng tại B' (1350, 730), khớp công thức 1/f = 1/d + 1/d'.</li>
+    <li>Nét đứt dùng <code>stroke-dasharray</code>. Muốn nét đứt vẫn "vẽ dần" thì dùng mặt nạ (mask) thay vì drawSVG.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>mỗi nét: 0.9 s "power2.inOut"
+tia sáng: dài nên 1.3 s, cách nhau 0.5 s
+nhãn chữ: scale 0.6 → 1, "back.out(2)"</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://gsap.com/docs/v3/Plugins/DrawSVGPlugin/" target="_blank" rel="noopener">GSAP DrawSVGPlugin</a></li>
+    <li>Nội dung: cách vẽ ảnh qua thấu kính hội tụ và công thức thấu kính trong SGK Vật lí 11.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(DrawSVGPlugin);
+  const groups = [...document.querySelectorAll('#diagram [data-step]')];
+
+  function drawStep(i) {
+    const g = groups[i]; if (!g) return gsap.timeline();
+    const tl = gsap.timeline();
+    const lines = [...g.querySelectorAll('.draw')];
+    lines.forEach((el, k) => {
+      const long = el.classList.contains('ray');
+      tl.fromTo(el, { drawSVG: '0%' }, { drawSVG: '100%', duration: long ? 1.3 : 0.9, ease: 'power2.inOut' }, long ? k * 0.5 : k * 0.35);
+    });
+    tl.fromTo(g.querySelectorAll('.pop > *'), { scale: 0.6, autoAlpha: 0, transformOrigin: '50% 50%' }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.05 }, '-=0.6');
+    return tl;
+  }
+  function eraseStep(i) {
+    const g = groups[i]; if (!g) return gsap.timeline();
+    return gsap.timeline()
+      .to(g.querySelectorAll('.pop > *'), { autoAlpha: 0, duration: 0.25 }, 0)
+      .to(g.querySelectorAll('.draw'), { drawSVG: '100% 100%', duration: 0.6, ease: 'power2.in', stagger: 0.05 }, 0);
+  }
+
+  // trạng thái ban đầu: chỉ nhóm 0 hiện
+  groups.forEach((g, i) => { if (i > 0) { gsap.set(g.querySelectorAll('.draw'), { drawSVG: '0%' }); gsap.set(g.querySelectorAll('.pop > *'), { autoAlpha: 0 }); } });
+
+  Stage.init({
+    id: '09',
+    name: 'Vẽ sơ đồ bằng nét',
+    loop: false,
+    transition(from, to, dir, info) {
+      const tl = gsap.timeline()
+        .to(from.querySelectorAll('.fx'), { y: -20, autoAlpha: 0, duration: 0.35, ease: 'power2.in', stagger: 0.04 })
+        .from(to.querySelectorAll('.fx'), { y: 24, autoAlpha: 0, duration: 0.6, ease: 'power3.out', stagger: 0.07 }, 0.35);
+      if (dir > 0 && info.toIndex === 1) tl.add(drawStep(1), 0.4);
+      if (dir < 0 && info.toIndex === 0) tl.add(eraseStep(1), 0);
+      return tl;
+    },
+    settle(slide, i) {
+      // nhảy thẳng (phát lại): đặt sơ đồ đúng trạng thái của slide i
+      groups.forEach((g, k) => {
+        const on = k === 0 || (k === 1 && i >= 1);
+        gsap.set(g.querySelectorAll('.draw'), { drawSVG: on ? '100%' : '0%' });
+        gsap.set(g.querySelectorAll('.pop > *'), { autoAlpha: on ? 1 : 0 });
+      });
+    },
+    intro: (s) => gsap.timeline().add(drawStep(0)).from(s.querySelectorAll('.fx'), { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 0.2),
+  });
+</script>
+</body>
+</html>

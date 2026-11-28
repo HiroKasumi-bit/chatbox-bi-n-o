@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phòng thí nghiệm hiệu ứng</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  /* Bố cục: sổ mẫu của phòng thí nghiệm. Giấy kẻ ô trên nền mực xanh đêm, mỗi nhóm hiệu ứng mang màu ngọn lửa của một nguyên tố (thử màu ngọn lửa). */
+  :root {
+    --bg: #0c111d; --bg2: #121a2b; --card: #141c2e; --grid: rgba(146, 170, 220, .07);
+    --fg: #e9edf5; --dim: #9aa5ba; --line: rgba(255, 255, 255, .10); --accent: #ffb547;
+    --display: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+    --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    color-scheme: dark;
+  }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--body);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  .hero { padding-block: 56px 28px; }
+  .eyebrow { font: 700 12.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  h1 { font: 800 clamp(40px, 8vw, 84px)/0.95 var(--display); letter-spacing: -.03em; margin: 0 0 22px; text-wrap: balance; }
+  h1 span { color: var(--accent); }
+  .intro { max-width: 64ch; color: #cfd6e4; font-size: 17px; margin: 0 0 26px; }
+  .intro q { color: var(--fg); font-weight: 600; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; }
+  .stats div { display: flex; align-items: baseline; gap: 10px; }
+  .stats dt { font: 600 13px/1 var(--body); color: var(--dim); }
+  .stats dd { margin: 0; font: 700 26px/1 var(--mono); font-variant-numeric: tabular-nums; }
+
+  .filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(12, 17, 29, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-block: 1px solid var(--line); }
+  .filters .wrap { display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+  .chip { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--body); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px 7px 7px; cursor: pointer; }
+  .chip .sym { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 700 11px/1 var(--mono); color: #10131a; background: var(--c, var(--fg)); }
+  .chip[aria-pressed="true"] { border-color: var(--c, var(--fg)); background: color-mix(in srgb, var(--c, #fff) 14%, transparent); }
+  .chip:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; padding-block: 24px 40px; }
+  .card { display: flex; flex-direction: column; min-width: 0; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .25s, border-color .25s; }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .thumb { position: relative; margin: 0; aspect-ratio: 16 / 9; max-width: 100%; background: #0a0d15; overflow: hidden; }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .card:hover .thumb img { transform: scale(1.035); }
+  .code { position: absolute; left: 10px; top: 10px; font: 700 13px/1 var(--mono); color: #10131a; background: var(--c); padding: 6px 8px; border-radius: 7px; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .meta { display: flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--body); color: var(--dim); }
+  .tile { width: 26px; height: 26px; border: 1.5px solid var(--c); border-radius: 6px; display: grid; place-items: center; font: 700 11.5px/1 var(--mono); color: var(--c); }
+  .card h2 { font: 700 21px/1.2 var(--display); margin: 2px 0 0; letter-spacing: -.01em; }
+  .desc { margin: 0; color: #cfd6e4; font-size: 15px; }
+  .use { margin: 0; font-size: 14px; color: var(--dim); }
+  .use b { color: var(--fg); font-weight: 600; }
+  .learn { margin: auto 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font: 500 12px/1.45 var(--mono); color: var(--dim); }
+  .empty { grid-column: 1 / -1; color: var(--dim); padding: 30px 0; }
+
+  .howto { padding-block: 10px 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+  .howto section { min-width: 0; border-top: 2px solid var(--line); padding-top: 14px; }
+  .howto h3 { font: 700 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  .howto p, .howto li { margin: 0 0 8px; color: #cfd6e4; font-size: 15px; }
+  .howto ul { margin: 0; padding-left: 18px; }
+  .howto kbd { font: 600 12px/1 var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; }
+  .flames { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .flames li { display: flex; gap: 10px; align-items: center; margin: 0; }
+  .flames i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+  footer { border-top: 1px solid var(--line); padding-block: 22px 40px; color: var(--dim); font-size: 13.5px; }
+  footer a { color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { .card, .thumb img { transition: none; } .card:hover { transform: none; } .card:hover .thumb img { transform: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Sổ mẫu hiệu ứng trình chiếu · cập nhật <span id="updated">28/11/2026</span></p>
+    <h1>Phòng thí nghiệm <span>hiệu ứng</span></h1>
+    <p class="intro">Những kiểu chuyển cảnh và chuyển động đẹp nhất học được từ các nguồn thiết kế web, dựng lại thành slide chạy thật. Mở một mẫu, chạm để chuyển slide, bấm <b>Cách làm</b> để xem kỹ thuật. Khi cần làm bài thuyết trình, chỉ cần nói số mẫu, ví dụ <q>dùng #04 cho phần mở đầu</q>.</p>
+    <dl class="stats">
+      <div><dt>Mẫu</dt><dd id="count">0</dd></div>
+      <div><dt>Nhóm</dt><dd id="cats">0</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Lọc theo nhóm"><div class="wrap" id="chips"></div></nav>
+
+<main class="wrap"><div class="grid" id="grid"></div></main>
+
+<div class="wrap howto">
+  <section>
+    <h3>Cách xem</h3>
+    <ul>
+      <li>Chạm nửa phải màn hình hoặc vuốt sang trái để sang slide tiếp, chạm nửa trái để lùi.</li>
+      <li>Máy tính: <kbd>→</kbd> <kbd>←</kbd>, <kbd>R</kbd> phát lại, <kbd>A</kbd> tự chạy, <kbd>I</kbd> cách làm.</li>
+      <li>Nút <b>Phát lại</b> chạy lại đúng hiệu ứng vừa xem.</li>
+    </ul>
+  </section>
+  <section>
+    <h3>Màu của các nhóm</h3>
+    <ul class="flames" id="flames"></ul>
+    <p style="margin-top:10px">Mỗi nhóm mang màu ngọn lửa của một nguyên tố khi đốt (thí nghiệm thử màu ngọn lửa).</p>
+  </section>
+  <section>
+    <h3>Dùng lại trong bài của bạn</h3>
+    <p>Mã của từng mẫu nằm trong thư mục <code>thuyet-trinh/thu-vien-hieu-ung/</code> của repo. Sổ tay kỹ thuật ghi ở <code>SO_TAY.md</code>, cùng thư mục.</p>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    Học từ: <a href="https://github.com/codrops" target="_blank" rel="noopener">Codrops</a> (Slideshow Animations, Text Block Transitions, Text Character Animations, Page Transitions),
+    <a href="https://gsap.com/docs/v3/" target="_blank" rel="noopener">tài liệu GSAP</a>,
+    <a href="https://help.figma.com/hc/en-us/articles/24244588378007" target="_blank" rel="noopener">Figma Slides</a>,
+    <a href="https://revealjs.com/auto-animate/" target="_blank" rel="noopener">Reveal.js</a>. Mọi hình vẽ trong các mẫu được vẽ bằng mã, không dùng ảnh có bản quyền.
+  </div>
+</footer>
+
+<script src="effects.js"></script>
+<script>
+  (function () {
+    const grid = document.getElementById('grid'), chips = document.getElementById('chips');
+    const cats = window.CATS, list = window.EFFECTS;
+    document.getElementById('count').textContent = list.length;
+    document.getElementById('cats').textContent = new Set(list.map((e) => e.cat)).size;
+
+    let filter = 'all';
+    try { filter = localStorage.getItem('phong-thi-nghiem:loc') || 'all'; } catch (_) {}
+    if (filter !== 'all' && !cats[filter]) filter = 'all';
+
+    function chip(key, label, sym, color) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.id = 'loc-' + key;
+      if (color) b.style.setProperty('--c', color);
+      const n = key === 'all' ? list.length : list.filter((e) => e.cat === key).length;
+      b.innerHTML = (sym ? `<span class="sym">${sym}</span>` : '') + `${label} <span style="color:var(--dim)">${n}</span>`;
+      if (!sym) b.style.paddingLeft = '12px';
+      b.setAttribute('aria-pressed', String(filter === key));
+      b.addEventListener('click', () => { filter = key; try { localStorage.setItem('phong-thi-nghiem:loc', key); } catch (_) {} render(); });
+      return b;
+    }
+    function render() {
+      chips.replaceChildren(chip('all', 'Tất cả'), ...Object.entries(cats).map(([k, c]) => chip(k, c.name, c.el, c.color)));
+      const shown = list.filter((e) => filter === 'all' || e.cat === filter);
+      grid.replaceChildren(...shown.map((e) => {
+        const c = cats[e.cat];
+        const a = document.createElement('a');
+        a.className = 'card'; a.href = e.file; a.id = e.id;
+        a.style.setProperty('--c', c.color);
+        a.innerHTML = `<figure class="thumb"><img src="thumbs/${e.id}.jpg" alt="" loading="lazy" width="640" height="360"><span class="code">#${e.id}</span></figure>
+          <div class="body">
+            <div class="meta"><span class="tile">${c.el}</span><span>${c.name}</span></div>
+            <h2></h2><p class="desc"></p><p class="use"><b>Dùng khi:</b> <span></span></p><p class="learn"></p>
+          </div>`;
+        a.querySelector('h2').textContent = e.name;
+        a.querySelector('.desc').textContent = e.desc;
+        a.querySelector('.use span').textContent = e.use;
+        a.querySelector('.learn').textContent = 'Học từ: ' + e.learn;
+        return a;
+      }));
+      if (!shown.length) grid.innerHTML = '<p class="empty">Nhóm này chưa có mẫu nào.</p>';
+    }
+    document.getElementById('flames').replaceChildren(...Object.values(cats).map((c) => {
+      const li = document.createElement('li');
+      li.style.setProperty('--c', c.color);
+      li.innerHTML = `<i></i><span><b>${c.el}</b> · ngọn lửa ${c.flame} · ${c.name}</span>`;
+      return li;
+    }));
+    render();
+    if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: 'center' }); }
+  })();
+</script>
+</body>
+</html>
