@@ -65,6 +65,7 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 16. **Lấy hạt từ chữ trên canvas:** phải `await document.fonts.load("400 300px Anton")` trước khi `fillText`, nếu không sẽ lấy hình của font dự phòng.
 17. **Gemini tạo ảnh qua proxy của máy chủ không dùng được** (401). Ảnh đẹp miễn phí bản quyền nên lấy ảnh NASA trên Wikimedia Commons (phạm vi công cộng).
 18. **Thẻ `<mark>` có sẵn nền vàng** do trình duyệt tự thêm. Muốn tự tô dạ quang bằng `background-image` thì phải đặt `background-color: transparent`.
+19. **Không đặt CSS `transition: transform` trên phần tử GSAP đang điều khiển.** Hai bên tranh nhau làm tween bị dừng giữa chừng: các thẻ ở #36 kẹt lưng chừng khi chia bài. Lật, xoay bằng GSAP luôn.
 
 ---
 
@@ -296,6 +297,57 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
   - Băng rộng 9000 px, mỗi mốc cách 1400 px. Chuyển slide = tween `x` của băng (1,4 s `expo.inOut`), lớp sao nền đi `0,3 ×` quãng đường.
   - Mốc mới: chữ trồi lên, mô hình vẽ lại bằng DrawSVG.
 - **Mẹo:** gọi GSAP với danh sách rỗng sẽ hiện cảnh báo "target not found". Kiểm tra `length` trước khi thêm tween.
+
+### #34 · Chuyển cảnh ảnh (12 kiểu) · `demos/34-chuyen-canh-anh.html`
+- **Dựng lại thông số Codrops** (biến thể 1, 2, 3, 5, 7, 8, 9, 10, 14, 16, 24, 31) thành 12 hàm `(a, b, dir) → timeline`, chọn bằng hộp chọn ở góc.
+- **Nổi bật:**
+  - Lia máy quay: một đối tượng `cam {zoom, pan}`, `onUpdate` đặt lại `xPercent = (vị trí − pan)·zoom` và `scale = zoom` cho cả hai slide; lùi 0,6 → lia → đẩy vào.
+  - Mũi tên: `clip-path` 5 đỉnh có mũi nhọn 18%, slide mới theo sau 12%.
+  - Tấm màu: 6 tấm khép theo cặp, cách nhau 0,14 s.
+
+### #35 · Bay lên khí quyển · `demos/35-bay-len-khi-quyen.html`
+- **Cách làm:**
+  - Thế giới cao 5400 px, đổi slide = tween `cam.y`.
+  - Mỗi vật có `data-speed`, dịch thêm `(speed − 1)·quãng đường`.
+  - Đồng hồ độ cao tween cùng lúc. Chấm trên thước theo thang log.
+- **Số liệu (SGK Địa lí 10):**
+  - Đối lưu: tới 8 km (cực) / 16 km (xích đạo), khoảng 80% khối lượng không khí.
+  - Bình lưu: tới khoảng 50 km, ozone ở 22–25 km.
+  - Tầng giữa: 50–80 km.
+  - Tầng nhiệt: 80–800 km; ISS ở khoảng 400 km.
+
+### #36 · Thẻ hỏi đáp · `demos/36-the-hoi-dap.html`
+- **Cách làm:**
+  - Hai mặt `backface-visibility: hidden`, lật bằng GSAP `rotationY`.
+  - Thẻ chặn `pointerdown` và `pointerup` (`stopPropagation`) để không bị chuyển slide khi chạm.
+  - Có `tabindex`, Enter để lật.
+
+### #37 · Đèn pin soi · `demos/37-den-pin-soi.html`
+- **Cách làm:**
+  - Lớp tối `radial-gradient(circle at var(--x) var(--y), trong suốt … đen)`.
+  - `gsap.quickTo` cho đèn bám tay mượt.
+  - Lớp tối chặn sự kiện chạm để kéo tay không thành vuốt slide.
+  - Chuyển slide: bán kính đèn 170 → 1400 → 170.
+
+### #38 · Shader tự viết · `demos/38-shader-tu-viet.html`
+- **Ba kiểu, đều theo chuẩn gl-transitions và chạy trên `lib/gltransition.js`:**
+  - Phòng tối: tẩy về giấy rồi "tráng", chỗ tối lên trước.
+  - Hai tông: trộn độ sáng hai ảnh, tô 2 màu, mạnh nhất giữa chừng `sin(π·p)`.
+  - Mực loang: ngưỡng trên trường fbm, viền tối.
+- **Mẫu hàm nhiễu dùng lại:** `hash`, `vnoise`, `fbm`, `luma` ở đầu file.
+
+### #39 · Chữ lao tới · `demos/39-chu-lao-toi.html`
+- **Cách làm:**
+  - `perspective: 900px` trên slide. Mỗi cụm: `z −3000 → 0` (0,7 s `expo.out`), giữ, rồi `z +700` (vượt qua mắt), mờ, nhoè.
+  - Nền sao: canvas 2D chiếu `x/z`, vẽ vệt từ vị trí cũ đến mới, tween `speed`.
+
+### #40 · Nền điện ảnh · `demos/40-nen-dien-anh.html`
+- **Bốn lớp:**
+  - Bokeh: canvas, 60 đốm gradient mềm trôi lên.
+  - Nhiễu phim: canvas 480×270 vẽ lại mỗi 2 khung, `mix-blend-mode: overlay`, độ mờ 14%.
+  - Vệt sáng lọt: 2 `radial-gradient` cam hồng với `screen`, trôi yoyo 9 s.
+  - Viền tối.
+- **Chuyển cảnh:** chớp sáng `opacity 0 → .85 → 0`.
 
 ---
 

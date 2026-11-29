@@ -64,6 +64,15 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
   - 32 Lưới bento
   - 33 Dòng thời gian
 
+- **Đợt 5 (29/11/2026), 34–40:**
+  - 34 Chuyển cảnh ảnh (12 kiểu Codrops)
+  - 35 Bay lên khí quyển
+  - 36 Thẻ hỏi đáp
+  - 37 Đèn pin soi
+  - 38 Shader tự viết
+  - 39 Chữ lao tới
+  - 40 Nền điện ảnh
+
 ## Kế hoạch các đợt sau (ưu tiên từ trên xuống)
 - **Đợt 2, chuyển cảnh lấy từ bộ slide cũ + Codrops:**
   - Đường hầm nhiều lớp (HCM)

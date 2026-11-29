@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#34 Chuyển cảnh ảnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ff4d3d; --letterbox: #000; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: #050505; font-family: var(--body); color: #fff; }
+  .inner { position: absolute; inset: 0; overflow: hidden; }
+  .inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cap { position: absolute; left: 100px; bottom: 90px; width: 1000px; z-index: 2; }
+  .cap .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .cap h2 { font: 700 84px/1 var(--display); margin: 14px 0 0; text-shadow: 0 2px 24px rgba(0,0,0,.7); letter-spacing: -.02em; }
+  .s::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent 40%); pointer-events: none; }
+  .deco { position: absolute; inset: 0; z-index: 30; visibility: hidden; pointer-events: none; }
+  .chev { position: absolute; inset: 0; z-index: 30; background: var(--hud-accent); visibility: hidden; pointer-events: none; }
+  .tname { position: absolute; right: 60px; bottom: 44px; z-index: 40; font: 600 22px/1 var(--mono); color: rgba(255,255,255,.88); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .picker { position: fixed; z-index: 55; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); display: flex; gap: 8px; align-items: center; font: 600 13px/1 var(--hud-font); color: var(--hud-fg); background: var(--hud-bg); border: 1px solid var(--hud-line); border-radius: 999px; padding: 6px 8px 6px 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .picker select { font: 600 13px/1 var(--hud-font); color: var(--hud-fg); background: rgba(255,255,255,.08); border: 1px solid var(--hud-line); border-radius: 999px; padding: 6px 10px; max-width: 46vw; }
+  .picker select option { color: #111; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s"><div class="inner"><img src="../img/nasa/earth.jpg" alt="Trái Đất nhìn từ Apollo 17"></div><div class="cap"><div class="k fx">Apollo 17 · 1972</div><h2 class="fx">Viên bi xanh</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/earthrise.jpg" alt="Trái Đất mọc trên đường chân trời Mặt Trăng"></div><div class="cap"><div class="k fx">Apollo 8 · 1968</div><h2 class="fx">Trái Đất mọc</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/aldrin.jpg" alt="Buzz Aldrin trên Mặt Trăng"></div><div class="cap"><div class="k fx">Apollo 11 · 1969</div><h2 class="fx">Trên Mặt Trăng</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/jupiter.jpg" alt="Sao Mộc"></div><div class="cap"><div class="k fx">Hubble · 2014</div><h2 class="fx">Sao Mộc</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/saturn.jpg" alt="Sao Thổ"></div><div class="cap"><div class="k fx">Cassini · 2009</div><h2 class="fx">Sao Thổ</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/pillars.jpg" alt="Những cột trụ của sự sáng tạo"></div><div class="cap"><div class="k fx">Hubble · 2014</div><h2 class="fx">Cột trụ sáng tạo</h2></div></section>
+  <section class="s"><div class="inner"><img src="../img/nasa/crab.jpg" alt="Tinh vân Con Cua"></div><div class="cap"><div class="k fx">Hubble</div><h2 class="fx">Tinh vân Con Cua</h2></div></section>
+  <div class="deco" id="panels"></div>
+  <div class="chev" id="chev"></div>
+  <div class="tname" id="tname"></div>
+</div></div>
+<div class="picker"><label for="pick">Kiểu</label><select id="pick"><option value="auto">Lần lượt (12 kiểu)</option></select></div>
+
+<template id="cach-lam">
+  <h2>#34 · 12 kiểu chuyển cảnh ảnh (Codrops)</h2>
+  <p>Mười hai kiểu chuyển cảnh cho slide ảnh toàn màn hình, dựng lại đúng thông số của bộ Codrops Slideshow Animations: đẩy có parallax, kéo giãn, thu nhỏ lồng ghép, bay đi, loé sáng, tấm thẻ, xoay, chéo, sập ngang, tấm màu, lia máy quay, mũi tên đỏ. Chọn ở góc trên hoặc để "Lần lượt".</p>
+  <h3>Thông số chính</h3>
+  <ul>
+    <li><b>Đẩy parallax</b>: khung <code>yPercent ±100</code>, ảnh trong khung chạy ngược 30%, 1,5 s <code>power4.inOut</code>.</li>
+    <li><b>Kéo giãn</b>: như trên, ảnh <code>scaleY 2.5, rotation ±10</code> quanh góc.</li>
+    <li><b>Loé sáng</b>: slide mới <code>scale 0 → 1</code> từ dưới lên, ảnh <code>brightness 600% → 100%</code>, 1,2 s <code>expo</code>.</li>
+    <li><b>Tấm thẻ</b>: slide mới bay vào nhỏ 0,4 và bị kéo ngang <code>scaleX 4 → 1</code>, rồi nở ra đầy màn hình.</li>
+    <li><b>Xoay</b>: slide cũ <code>rotation 500, scale 0</code> (1 s <code>power4</code>), slide mới xoay vào từ −90°.</li>
+    <li><b>Lia máy</b>: một "máy quay" ảo có <code>zoom</code> và <code>pan</code>: lùi ra 0,6, lia sang ảnh kế (cách 106%), rồi đẩy vào. Vị trí mọi slide tính lại mỗi khung (<code>onUpdate</code>).</li>
+    <li><b>Mũi tên</b>: <code>clip-path</code> hình mũi tên (đầu nhọn 18%) quét từ phải sang trái, slide mới theo sát sau 12%.</li>
+    <li><b>Tấm màu</b>: 6 tấm khép từ hai bên theo cặp (cách nhau 0,14 s), slide cũ thu về 0,1, rồi các tấm mở ra.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations</a>: biến thể 1, 2, 3, 5, 7, 8, 9, 10, 14, 16, 24, 31 (MIT).</li>
+    <li>Ảnh NASA, thuộc phạm vi công cộng.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const inner = (s) => s.querySelector('.inner');
+  const panels = document.getElementById('panels'), chev = document.getElementById('chev'), tname = document.getElementById('tname');
+  const COLORS = ['#ff4d3d', '#1e1e24', '#ffb547', '#3a6ff7', '#f2efe8', '#141418'];
+  panels.innerHTML = COLORS.map((c, i) => `<div style="position:absolute;inset:0;background:${c};${i % 2 ? 'clip-path:inset(0 50% 0 0)' : 'clip-path:inset(0 0 0 50%)'}"></div>`).join('');
+
+  const T = {
+    'Đẩy parallax': (a, b, d) => gsap.timeline({ defaults: { duration: 1.5, ease: 'power4.inOut' } })
+      .to(a, { yPercent: -d * 100 }, 0).to(inner(a), { yPercent: d * 30 }, 0)
+      .fromTo(b, { yPercent: d * 100 }, { yPercent: 0 }, 0).fromTo(inner(b), { yPercent: -d * 30 }, { yPercent: 0 }, 0),
+    'Kéo giãn': (a, b, d) => gsap.timeline({ defaults: { duration: 1.5, ease: 'power4.inOut' } })
+      .to(a, { yPercent: -d * 100 }, 0)
+      .fromTo(inner(a), { transformOrigin: d > 0 ? '0% 100%' : '100% 0%', rotation: 0 }, { yPercent: d * 30, rotation: -d * 10, scaleY: 2.5 }, 0)
+      .fromTo(b, { yPercent: d * 100 }, { yPercent: 0 }, 0)
+      .fromTo(inner(b), { transformOrigin: d > 0 ? '0% 0%' : '100% 100%', yPercent: -d * 30, scaleY: 2.5, rotation: -d * 10 }, { yPercent: 0, scaleY: 1, rotation: 0 }, 0),
+    'Thu nhỏ lồng ghép': (a, b, d) => gsap.timeline({ defaults: { duration: 1.1, ease: 'power2.inOut' } })
+      .to(a, { scale: 0.4 }, 0).to(inner(a), { scale: 1.5 }, 0)
+      .fromTo(b, { yPercent: d * 100, scale: 1 }, { duration: 1, ease: 'expo', yPercent: 0 }, 0.65)
+      .fromTo(inner(b), { scale: 1.5, yPercent: -d * 30 }, { duration: 1.1, ease: 'expo', scale: 1, yPercent: 0 }, 0.65),
+    'Bay đi': (a, b, d) => gsap.timeline({ defaults: { duration: 1.1, ease: 'power2.inOut' } })
+      .to(a, { scale: 0.6, yPercent: -d * 90, rotation: d * 20, autoAlpha: 0 }, 0)
+      .fromTo(b, { scale: 0.8, yPercent: d * 100, rotation: 0, autoAlpha: 1 }, { scale: 1, yPercent: 0 }, 0.1)
+      .fromTo(inner(b), { scale: 1.1 }, { scale: 1 }, 0.1),
+    'Loé sáng': (a, b, d) => gsap.timeline({ defaults: { duration: 1.2, ease: 'expo' } })
+      .to(a, { ease: 'power2', autoAlpha: 0 }, 0)
+      .fromTo(b, { autoAlpha: 1, scale: 0, yPercent: d * 100 }, { scale: 1, yPercent: 0 }, 0)
+      .fromTo(inner(b), { scale: 2, filter: 'brightness(600%)' }, { scale: 1, filter: 'brightness(100%)', clearProps: 'filter' }, 0),
+    'Tấm thẻ': (a, b, d) => gsap.timeline()
+      .fromTo(b, { autoAlpha: 1, scale: 0.1, xPercent: d * 100 }, { duration: 0.7, ease: 'expo', scale: 0.4, xPercent: 0 }, 0)
+      .fromTo(inner(b), { transformOrigin: '100% 50%', scaleX: 4 }, { duration: 0.7, ease: 'expo', scaleX: 1 }, 0)
+      .fromTo(inner(a), { filter: 'contrast(100%) saturate(100%)' }, { duration: 0.7, ease: 'expo', filter: 'contrast(120%) saturate(140%)' }, 0)
+      .to(b, { duration: 1, ease: 'power4.inOut', scale: 1 }, 0.6)
+      .to(a, { duration: 1, ease: 'power4.inOut', scale: 0.98, autoAlpha: 0 }, 0.6),
+    'Xoay': (a, b) => gsap.timeline()
+      .to(a, { duration: 1, ease: 'power4', rotation: 500, scale: 0, xPercent: -20 }, 0)
+      .fromTo(b, { autoAlpha: 0, scale: 1.4, rotation: -90, xPercent: 20 }, { duration: 0.6, ease: 'power4', autoAlpha: 1, scale: 1, rotation: 0, xPercent: 0 }, 0.3),
+    'Chéo': (a, b, d) => gsap.timeline({ defaults: { duration: 1, ease: 'power3.inOut' } })
+      .to(a, { xPercent: -d * 15, yPercent: -d * 15, autoAlpha: 0 }, 0)
+      .fromTo(b, { autoAlpha: 1, xPercent: d * 100, yPercent: d * 100 }, { xPercent: 0, yPercent: 0 }, 0),
+    'Sập ngang': (a, b, d) => gsap.timeline({ defaults: { duration: 1.2, ease: 'power4.inOut' } })
+      .fromTo(a, { transformOrigin: d > 0 ? '0% 50%' : '100% 50%', scaleX: 1 }, { scaleX: 0, autoAlpha: 0 }, 0)
+      .fromTo(b, { transformOrigin: d > 0 ? '100% 50%' : '0% 50%', autoAlpha: 0, scaleX: 0 }, { autoAlpha: 1, scaleX: 1 }, 0),
+    'Tấm màu': (a, b) => {
+      const P = [...panels.children], tl = gsap.timeline({ defaults: { duration: 0.8, ease: 'power4.inOut' } });
+      gsap.set(panels, { autoAlpha: 1 }); gsap.set(b, { autoAlpha: 0 });
+      P.forEach((p, pos) => tl.fromTo(p, { xPercent: pos % 2 ? -100 : 100 }, { xPercent: 0 }, Math.floor(pos / 2) * 0.14));
+      tl.to(a, { ease: 'power4.in', scale: 0.1 }, 0).addLabel('mid', 0.8 + 0.28).set(a, { autoAlpha: 0 }, 'mid').set(b, { autoAlpha: 1 }, 'mid');
+      [...P].reverse().forEach((p, pos) => tl.to(p, { xPercent: P.indexOf(p) % 2 ? -100 : 100 }, `mid+=${Math.floor(pos / 2) * 0.12}`));
+      return tl.fromTo(b, { scale: 0.6 }, { duration: 1.1, ease: 'expo', scale: 1 }, 'mid').set(panels, { autoAlpha: 0 });
+    },
+    'Lia máy quay': (a, b, d) => {
+      const cam = { zoom: 1, pan: 0 }, sp = 106;
+      const place = () => [[a, 0], [b, d * sp]].forEach(([s, at]) => { const x = (at - cam.pan) * cam.zoom; gsap.set(s, { xPercent: x, scale: cam.zoom }); gsap.set(inner(s), { xPercent: -x * 0.1, scale: 1 + (1 - cam.zoom) * 0.6 }); });
+      place();
+      return gsap.timeline({ onUpdate: place })
+        .to(cam, { duration: 0.8, ease: 'power3.inOut', zoom: 0.6 }, 0)
+        .to(cam, { duration: 1.1, ease: 'power3.inOut', pan: d * sp }, 0.35)
+        .to(cam, { duration: 0.8, ease: 'power3.inOut', zoom: 1 }, 1.05);
+    },
+    'Mũi tên': (a, b, d) => {
+      const POINT = 18, LEAD = 12;
+      const ch = (at) => d > 0 ? `polygon(${at + POINT}% 0%, 200% 0%, 200% 100%, ${at + POINT}% 100%, ${at}% 50%)` : `polygon(-100% 0%, ${at - POINT}% 0%, ${at}% 50%, ${at - POINT}% 100%, -100% 100%)`;
+      const [f, t] = d > 0 ? [100, -POINT] : [0, 100 + POINT];
+      gsap.set(chev, { autoAlpha: 1 }); gsap.set(b, { zIndex: 31 });
+      return gsap.timeline({ defaults: { duration: 1.3, ease: 'power4.inOut' }, onComplete: () => { gsap.set(chev, { autoAlpha: 0 }); gsap.set(b, { clearProps: 'zIndex,clipPath' }); } })
+        .fromTo(chev, { clipPath: ch(f) }, { clipPath: ch(t) }, 0)
+        .fromTo(b, { clipPath: ch(f + d * LEAD) }, { clipPath: ch(t) }, 0.1)
+        .fromTo(inner(a), { filter: 'brightness(100%)' }, { filter: 'brightness(55%)' }, 0);
+    },
+  };
+  const NAMES = Object.keys(T), pick = document.getElementById('pick');
+  NAMES.forEach((n) => { const o = document.createElement('option'); o.value = n; o.textContent = n; pick.append(o); });
+  let k = 0;
+  function run(from, to, dir) {
+    const name = pick.value === 'auto' ? NAMES[k++ % NAMES.length] : pick.value;
+    tname.textContent = name;
+    gsap.set(to, { zIndex: 5 });
+    const tl = T[name](from, to, dir);
+    return gsap.timeline({ onComplete: () => gsap.set(to, { clearProps: 'zIndex' }) }).add(tl, 0)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, Math.max(0.9, tl.duration() - 0.5));
+  }
+  Stage.init({
+    id: '34',
+    name: 'Chuyển cảnh ảnh (12 kiểu)',
+    transition: run,
+    cleanup(slide) { gsap.set([slide, inner(slide), ...slide.querySelectorAll('.fx')], { clearProps: 'transform,transformOrigin,opacity,visibility,filter,clipPath,zIndex' }); },
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }),
+  });
+  tname.textContent = 'Chạm để chuyển · chọn kiểu ở góc trên';
+  window.__ready = 1;
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#40 Nền điện ảnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffcf8f; --letterbox: #050403; --display: "Cormorant Garamond", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: radial-gradient(1400px 900px at 50% 60%, #2a1c12, #0a0705 70%); font-family: var(--body); color: #f7efe3; }
+  #bokeh, #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  #grain { z-index: 20; opacity: .14; mix-blend-mode: overlay; }
+  .leak { position: absolute; inset: -20%; z-index: 19; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(700px 500px at 15% 30%, rgba(255,140,60,.35), transparent 70%), radial-gradient(600px 600px at 85% 75%, rgba(255,90,120,.25), transparent 70%); }
+  .vig { position: absolute; inset: 0; z-index: 21; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%); }
+  .flash { position: absolute; inset: 0; z-index: 22; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 30% 40%, #fff3dc, #ffb36b 50%, #ff6a3d); mix-blend-mode: screen; }
+  .s { display: grid; place-items: center; text-align: center; z-index: 10; }
+  .k { font: 500 24px/1 var(--mono); letter-spacing: .4em; text-transform: uppercase; color: var(--hud-accent); }
+  .big { font: 600 150px/1.02 var(--display); margin: 30px 0; letter-spacing: -.01em; }
+  .big i { font-style: italic; font-weight: 500; color: var(--hud-accent); }
+  .p { font: 300 36px/1.5 var(--body); margin: 0 auto; max-width: 1100px; color: rgba(247,239,227,.85); }
+  .line { width: 120px; height: 2px; background: var(--hud-accent); margin: 34px auto 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="bokeh" width="1920" height="1080" aria-hidden="true"></canvas>
+  <section class="s"><div><div class="k fx">Bài thuyết trình</div><h1 class="big fx">Chào mừng<br><i>quý thầy cô và các bạn</i></h1><div class="line fx"></div></div></section>
+  <section class="s"><div><div class="k fx">Phần mở đầu</div><h2 class="big fx" style="font-size:120px">Mỗi bài giảng<br>là một <i>câu chuyện</i></h2><p class="p fx">Nền "điện ảnh" làm slide chữ đơn giản trông như khung hình phim.</p></div></section>
+  <section class="s"><div><div class="k fx">Kết thúc</div><h2 class="big fx">Cảm ơn<br><i>đã lắng nghe</i></h2><div class="line fx"></div></div></section>
+  <div class="leak" aria-hidden="true"></div>
+  <canvas id="grain" width="480" height="270" aria-hidden="true"></canvas>
+  <div class="vig" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#40 · Nền điện ảnh</h2>
+  <p>Bốn lớp chồng lên nhau làm một slide chữ đơn giản trông như khung hình phim: đốm sáng bokeh trôi chậm ở phía sau, vệt sáng lọt (light leak) màu cam hồng trôi lững lờ, hạt nhiễu phim lăn tăn, và viền tối (vignette). Chuyển slide bằng một chớp sáng ấm như cuộn phim cháy sáng.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Bokeh: canvas 2D, 60 đốm tròn có <code>radial-gradient</code> mềm, kích thước và độ sáng khác nhau, trôi lên chậm và lắc nhẹ. Đốm to thì mờ hơn (như ở ngoài vùng nét).</li>
+    <li>Nhiễu phim: canvas nhỏ 480×270, mỗi 2 khung vẽ lại nhiễu ngẫu nhiên, kéo giãn ra cả màn hình với <code>mix-blend-mode: overlay</code>, độ mờ 14%.</li>
+    <li>Vệt sáng lọt: hai <code>radial-gradient</code> cam, hồng với <code>mix-blend-mode: screen</code>, GSAP cho trôi chậm qua lại (yoyo 9 s).</li>
+    <li>Chớp chuyển cảnh: lớp gradient trắng cam <code>opacity 0 → .85 → 0</code>, slide đổi đúng lúc sáng nhất.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Các hiệu ứng "film look" trong dựng phim (grain, light leak, vignette); chớp chuyển cảnh "flash" trong bộ slide TP.HCM.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  // ---- bokeh ----
+  const bc = document.getElementById('bokeh'), bg = bc.getContext('2d');
+  const B = Array.from({ length: 60 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: 20 + Math.random() * 120, v: 0.15 + Math.random() * 0.5, ph: Math.random() * 6.28, hue: 25 + Math.random() * 25 }));
+  // ---- nhiễu phim ----
+  const gc = document.getElementById('grain'), gg = gc.getContext('2d'), img = gg.createImageData(480, 270);
+  let f = 0;
+  gsap.ticker.add((t) => {
+    bg.clearRect(0, 0, 1920, 1080);
+    for (const b of B) {
+      b.y -= b.v; if (b.y < -b.r) { b.y = 1080 + b.r; b.x = Math.random() * 1920; }
+      const x = b.x + Math.sin(t * 0.4 + b.ph) * 20, a = 0.05 + 0.2 * (1 - b.r / 140);
+      const gr = bg.createRadialGradient(x, b.y, 0, x, b.y, b.r);
+      gr.addColorStop(0, `hsla(${b.hue}, 90%, 70%, ${a})`); gr.addColorStop(0.7, `hsla(${b.hue}, 90%, 60%, ${a * 0.6})`); gr.addColorStop(1, `hsla(${b.hue}, 90%, 60%, 0)`);
+      bg.fillStyle = gr; bg.beginPath(); bg.arc(x, b.y, b.r, 0, 6.283); bg.fill();
+    }
+    if (f++ % 2 === 0) { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gg.putImageData(img, 0, 0); }
+  });
+  gsap.to('.leak', { x: 160, y: -60, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+  Stage.init({
+    id: '40',
+    name: 'Nền điện ảnh',
+    transition(from, to) {
+      gsap.set(to, { autoAlpha: 0 });
+      return gsap.timeline()
+        .to('.flash', { opacity: 0.85, duration: 0.45, ease: 'power2.in' }, 0)
+        .to(from, { scale: 1.06, filter: 'blur(6px)', duration: 0.45, ease: 'power2.in' }, 0)
+        .set(from, { autoAlpha: 0 }, 0.45)
+        .set(to, { autoAlpha: 1 }, 0.45)
+        .to('.flash', { opacity: 0, duration: 1.4, ease: 'power2.out' }, 0.5)
+        .fromTo(to, { scale: 1.08, filter: 'blur(8px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.6, ease: 'expo.out', clearProps: 'filter' }, 0.45)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 1, ease: 'power3.out', stagger: 0.12 }, 0.6);
+    },
+    intro: (s) => gsap.timeline().from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, filter: 'blur(8px)', duration: 1.4, ease: 'power3.out', stagger: 0.18, clearProps: 'filter' }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

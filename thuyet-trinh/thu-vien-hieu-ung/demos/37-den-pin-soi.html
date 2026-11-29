@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#37 Đèn pin soi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffd27a; --letterbox: #000; --display: "Fraunces", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: #000; font-family: var(--body); color: #fff; }
+  .s img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .formula { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: radial-gradient(1000px 700px at 50% 50%, #3a2a12, #120c05 70%); }
+  .formula b { display: block; font: 800 300px/1 var(--display); color: #ffe2a6; font-variation-settings: "opsz" 144; }
+  .formula span { display: block; font: 400 38px/1.4 var(--body); color: #f4e8d2; margin-top: 30px; }
+  /* lớp tối có một lỗ sáng đi theo tay */
+  .dark { position: absolute; inset: 0; z-index: 5; pointer-events: auto; cursor: none; touch-action: none;
+    background: radial-gradient(circle at var(--x, 960px) var(--y, 540px), rgba(0,0,0,0) 0px, rgba(0,0,0,0) var(--r, 170px), rgba(0,0,0,.6) calc(var(--r, 170px) + 60px), rgba(0,0,0,.96) calc(var(--r, 170px) + 160px)); }
+  .q { position: absolute; left: 0; right: 0; top: 90px; z-index: 6; text-align: center; pointer-events: none; }
+  .q .k { font: 700 22px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--hud-accent); }
+  .q h2 { font: 400 60px/1.15 var(--display); margin: 14px 0 0; }
+  .ans { position: absolute; left: 0; right: 0; bottom: 110px; z-index: 6; text-align: center; font: 500 32px/1.4 var(--body); color: rgba(255,255,255,.85); pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s"><img src="../img/nasa/earthrise.jpg" alt="Trái Đất mọc trên đường chân trời Mặt Trăng"><div class="dark"></div>
+    <div class="q"><div class="k fx">Trò chơi soi đèn</div><h2 class="fx">Đâu đó trong bóng tối có Trái Đất. Hãy soi tìm!</h2></div>
+    <div class="ans fx">Kéo ngón tay (hoặc di chuột) để soi · bấm ‹ › ở dưới để đổi slide</div></section>
+  <section class="s"><div class="formula"><div><b>E = mc²</b><span>Năng lượng nghỉ của một vật có khối lượng m (Einstein, 1905)</span></div></div><div class="dark"></div>
+    <div class="q"><div class="k fx">Soi chữ ẩn</div><h2 class="fx">Công thức nổi tiếng nhất của vật lí là gì?</h2></div></section>
+  <section class="s"><img src="../img/nasa/pillars.jpg" alt="Những cột trụ của sự sáng tạo"><div class="dark" data-r="120px" style="--r: 120px"></div>
+    <div class="q"><div class="k fx">Soi ảnh vũ trụ</div><h2 class="fx">Tìm những ngôi sao sáng nhất</h2></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#37 · Đèn pin soi</h2>
+  <p>Cả slide chìm trong bóng tối, chỉ có một vòng sáng đi theo ngón tay hoặc con chuột. Người xem phải "soi" để tìm hình, chữ ẩn phía dưới. Rất hợp với trò chơi khởi động, câu đố, khám phá chi tiết của một bức ảnh. Khi bật Tự chạy, đèn tự đi theo đường hình số 8.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Một lớp phủ <code>radial-gradient(circle at var(--x) var(--y), trong suốt … đen 96%)</code> nằm trên nội dung. Di chuột hay kéo tay chỉ cần đổi hai biến CSS <code>--x</code>, <code>--y</code>.</li>
+    <li>Đổi toạ độ màn hình sang toạ độ sân khấu: <code>(clientX − mép trái) / tỉ lệ co</code>.</li>
+    <li>Đèn đi mượt nhờ <code>gsap.quickTo</code> (bám theo tay với độ trễ 0,35 s) thay vì nhảy tức thì.</li>
+    <li>Lớp tối chặn sự kiện chạm lan ra khung slide, nên kéo tay không bị hiểu nhầm là vuốt sang slide khác. Đổi slide bằng nút ‹ › hoặc phím mũi tên.</li>
+    <li>Khi chuyển slide, đèn phóng to phủ kín (bán kính 170 → 1400 px) rồi thu lại ở slide mới.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Hiệu ứng "spotlight cursor" phổ biến trên các trang portfolio; mẹo dùng biến CSS cho gradient.</li>
+    <li>Ảnh NASA (phạm vi công cộng). Công thức E = mc² (Albert Einstein, 1905).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const pos = { x: 960, y: 540 };
+  const darks = [...document.querySelectorAll('.dark')];
+  const apply = () => darks.forEach((d) => { d.style.setProperty('--x', pos.x + 'px'); d.style.setProperty('--y', pos.y + 'px'); });
+  const toX = gsap.quickTo(pos, 'x', { duration: 0.35, ease: 'power3.out', onUpdate: apply });
+  const toY = gsap.quickTo(pos, 'y', { duration: 0.35, ease: 'power3.out', onUpdate: apply });
+  function aim(e) {
+    const r = Stage.el.getBoundingClientRect();
+    toX((e.clientX - r.left) / Stage.scale); toY((e.clientY - r.top) / Stage.scale);
+  }
+  darks.forEach((d) => {
+    ['pointerdown', 'pointerup'].forEach((t) => d.addEventListener(t, (e) => { e.stopPropagation(); if (t === 'pointerdown') aim(e); }));
+    d.addEventListener('pointermove', aim);
+  });
+  // tự chạy: đèn đi hình số 8
+  let wander = null;
+  const fig8 = { t: 0 };
+  function startWander() { if (wander) return; wander = gsap.to(fig8, { t: Math.PI * 2, duration: 7, ease: 'none', repeat: -1, onUpdate: () => { toX(960 + Math.sin(fig8.t) * 600); toY(540 + Math.sin(fig8.t * 2) * 260); } }); }
+  function stopWander() { if (wander) { wander.kill(); wander = null; } }
+  const btn = () => Stage._autoBtn;
+  setInterval(() => { const on = btn() && btn().getAttribute('aria-pressed') === 'true'; on ? startWander() : stopWander(); }, 300);
+
+  function flood(from, to) {
+    const r = { v: 170 };
+    const setR = () => darks.forEach((d) => d.style.setProperty('--r', r.v + 'px'));
+    return gsap.timeline()
+      .to(r, { v: 1400, duration: 0.7, ease: 'power2.in', onUpdate: setR })
+      .to(from, { autoAlpha: 0, duration: 0.3 }, 0.55)
+      .fromTo(to, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.55)
+      .to(r, { v: 170, duration: 1, ease: 'power3.out', onUpdate: setR, onComplete: () => darks.forEach((d) => { d.style.removeProperty('--r'); if (d.dataset.r) d.style.setProperty('--r', d.dataset.r); }) }, 0.9)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.9);
+  }
+  Stage.init({
+    id: '37',
+    name: 'Đèn pin soi',
+    transition: flood,
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.8, ease: 'power3.out', stagger: 0.1 }),
+  });
+  apply();
+  window.__ready = 1;
+</script>
+</body>
+</html>
