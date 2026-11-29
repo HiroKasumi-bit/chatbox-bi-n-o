@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#44 Vòng thẻ 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #9fd6ff; --letterbox: #03040a; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f2f4f8; background: radial-gradient(1500px 900px at 50% 60%, #10183a, #03040a 72%); }
+  .head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; z-index: 3; }
+  .head .k { font: 700 22px/1 var(--mono); letter-spacing: .26em; text-transform: uppercase; color: var(--hud-accent); }
+  .head h1 { font: 700 64px/1 var(--display); margin: 14px 0 0; }
+  .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2200px; perspective-origin: 50% 40%; touch-action: none; cursor: grab; }
+  .ring { position: absolute; left: 50%; top: 260px; width: 0; height: 0; transform-style: preserve-3d; }
+  .card { position: absolute; left: -210px; top: 0; width: 420px; height: 600px; border-radius: 28px; padding: 36px 34px; box-sizing: border-box; background: linear-gradient(170deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.18); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; gap: 16px; }
+  .card .ball { width: 170px; height: 170px; border-radius: 50%; margin: 10px auto 10px; background: var(--surf); box-shadow: inset -30px -24px 60px rgba(0,0,0,.6); }
+  .card .n { font: 700 20px/1 var(--mono); letter-spacing: .14em; color: var(--hud-accent); }
+  .card h2 { font: 700 48px/1 var(--display); margin: 0; }
+  .card p { font: 400 25px/1.4 var(--body); margin: 0; color: rgba(242,244,248,.86); }
+  .s { pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <div class="head"><div class="k">Hệ Mặt Trời · 8 hành tinh</div><h1>Theo thứ tự từ Mặt Trời ra xa</h1></div>
+  <div class="scene" id="scene"><div class="ring" id="ring"></div></div>
+  <section class="s"></section><section class="s"></section><section class="s"></section><section class="s"></section>
+  <section class="s"></section><section class="s"></section><section class="s"></section><section class="s"></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#44 · Vòng thẻ 3D (carousel)</h2>
+  <p>Tám thẻ được xếp quanh một vòng tròn nằm ngang trong không gian 3D. Mỗi lần chuyển slide, cả vòng xoay để đưa thẻ tiếp theo ra chính giữa; các thẻ ở xa mờ đi. Có thể kéo ngang để tự xoay vòng, thả tay ra thì vòng tự dừng đúng một thẻ.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Thẻ thứ i: <code>rotateY(i·45°) translateZ(R)</code> với R = 760 px; khung cha có <code>transform-style: preserve-3d</code>, cảnh có <code>perspective</code>.</li>
+    <li>Xoay vòng: GSAP tween <code>rotationY</code> của khung về <code>−i·45°</code>, 1,2 s <code>power3.inOut</code>. Chọn hướng ngắn nhất để không quay vòng dài.</li>
+    <li>Độ mờ mỗi thẻ tính theo góc so với người xem: <code>0.25 + 0.75·(1 + cos θ)/2</code>, cập nhật mỗi khung.</li>
+    <li>Kéo tay: đổi khoảng kéo thành góc xoay; thả ra thì làm tròn về thẻ gần nhất và báo cho khung slide đi tới đúng slide đó.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/3DCarousel" target="_blank" rel="noopener">Codrops 3D Carousel</a> và các carousel CSS 3D kinh điển.</li>
+    <li>Nội dung: KHTN 6 và kiến thức phổ thông về Hệ Mặt Trời.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const PL = [
+    ['Sao Thuỷ', 'Hành tinh gần Mặt Trời nhất và nhỏ nhất.', 'radial-gradient(circle at 35% 35%, #d8d2c8, #8f877c 55%, #4a443d)'],
+    ['Sao Kim', 'Hành tinh nóng nhất do lớp khí quyển dày giữ nhiệt.', 'radial-gradient(circle at 35% 35%, #fff0c2, #e9b45a 50%, #9b6420)'],
+    ['Trái Đất', 'Hành tinh duy nhất đã biết có sự sống.', 'radial-gradient(circle at 35% 35%, #bfe6ff, #2f7fd1 45%, #1a4c2a 75%, #0d2a4a)'],
+    ['Sao Hoả', '"Hành tinh đỏ", có núi lửa Olympus Mons cao nhất Hệ Mặt Trời.', 'radial-gradient(circle at 35% 35%, #ffc29a, #d0562a 50%, #6b2410)'],
+    ['Sao Mộc', 'Hành tinh lớn nhất, có Vết Đỏ Lớn là một cơn bão khổng lồ.', 'repeating-linear-gradient(170deg, #e9c79a 0 18px, #b97a4a 18px 32px, #f3dfc0 32px 48px, #9c5e35 48px 58px)'],
+    ['Sao Thổ', 'Có hệ vành đai rõ nhất trong Hệ Mặt Trời.', 'radial-gradient(circle at 35% 35%, #fff3d0, #e2c27e 50%, #8f6b33)'],
+    ['Sao Thiên Vương', 'Trục quay nghiêng gần như nằm ngang (khoảng 98°).', 'radial-gradient(circle at 35% 35%, #e3fbff, #8fe0e8 50%, #3c8f9a)'],
+    ['Sao Hải Vương', 'Hành tinh xa Mặt Trời nhất, có gió rất mạnh.', 'radial-gradient(circle at 35% 35%, #c9d8ff, #3f66e0 50%, #1a2a7a)'],
+  ];
+  const ring = document.getElementById('ring'), scene = document.getElementById('scene'), N = PL.length, STEP = 360 / N, R = 760;
+  const cards = PL.map(([n, p, surf], i) => {
+    const c = document.createElement('article'); c.className = 'card';
+    c.innerHTML = `<div class="n">${String(i + 1).padStart(2, '0')} / 08</div><div class="ball" style="--surf:${surf}"></div><h2>${n}</h2><p>${p}</p>`;
+    // phải xoay trước rồi mới đẩy ra (GSAP ghép translate trước rotate nên ở đây viết transform bằng tay)
+    c.style.transform = `rotateY(${i * STEP}deg) translateZ(${R}px)`;
+    ring.append(c); return c;
+  });
+  const state = { a: 0 };
+  function render() {
+    gsap.set(ring, { rotationY: state.a });
+    cards.forEach((c, i) => { const th = (i * STEP + state.a) * Math.PI / 180; c.style.opacity = (0.25 + 0.75 * (1 + Math.cos(th)) / 2).toFixed(3); });
+  }
+  render();
+  const nearest = (a) => Math.round(-a / STEP);
+  const wrap = (i) => ((i % N) + N) % N;
+  function rotateTo(i, dur = 1.2) {
+    let target = -i * STEP; while (target - state.a > 180) target -= 360; while (target - state.a < -180) target += 360;
+    return gsap.to(state, { a: target, duration: dur, ease: 'power3.inOut', onUpdate: render });
+  }
+  // kéo để xoay
+  let drag = null;
+  scene.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = { x: e.clientX, a: state.a }; scene.setPointerCapture(e.pointerId); gsap.killTweensOf(state); });
+  scene.addEventListener('pointermove', (e) => { if (!drag) return; state.a = drag.a + (e.clientX - drag.x) / Stage.scale * 0.15; render(); });
+  scene.addEventListener('pointerup', (e) => {
+    e.stopPropagation(); if (!drag) return;
+    const moved = Math.abs(e.clientX - drag.x) > 6; drag = null;
+    if (!moved) { Stage.next(); return; }
+    const i = wrap(nearest(state.a));
+    if (i !== Stage.index) Stage.go(i); else rotateTo(i, 0.6);
+  });
+  Stage.init({
+    id: '44',
+    name: 'Vòng thẻ 3D',
+    transition: (from, to, dir, info) => rotateTo(info.toIndex),
+    settle: (s, i) => { state.a = -i * STEP; render(); },
+    intro: () => gsap.from(state, { a: 120, duration: 2, ease: 'expo.out', onUpdate: render }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

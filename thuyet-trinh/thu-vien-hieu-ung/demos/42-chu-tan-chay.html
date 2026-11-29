@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#42 Chữ tan chảy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #bfe9ff; --letterbox: #06101c; --display: "Unbounded", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #fff; background: var(--bg, #0c2a44); transition: none; }
+  #bgfx { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 50% 45%, var(--glow, #1d5d8f), var(--bg, #0c2a44) 70%); }
+  .morph { position: absolute; left: 0; right: 0; top: 260px; height: 300px; filter: url(#threshold) blur(0.6px); z-index: 2; }
+  .morph span { position: absolute; left: 0; right: 0; text-align: center; font: 800 250px/300px var(--display); letter-spacing: .02em; color: #fff; user-select: none; }
+  .s { z-index: 3; pointer-events: none; }
+  .k { position: absolute; left: 0; right: 0; top: 160px; text-align: center; font: 700 24px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--hud-accent); }
+  .p { position: absolute; left: 50%; width: 1200px; margin-left: -600px; top: 650px; text-align: center; font: 400 38px/1.5 var(--body); margin-top: 0; }
+  .p b { color: var(--hud-accent); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter></defs></svg>
+<div class="viewport"><div class="stage">
+  <div id="bgfx"></div>
+  <div class="morph" aria-hidden="true"><span id="t1"></span><span id="t2"></span></div>
+  <section class="s" data-w="BĂNG" data-bg="#0c2a44" data-glow="#2b7bbf"><h1 class="sr-only" style="position:absolute;left:-9999px">Băng</h1><div class="k fx">Thể rắn</div><p class="p fx">Nước đá (băng) có hình dạng và thể tích xác định.</p></section>
+  <section class="s" data-w="NƯỚC" data-bg="#062c3a" data-glow="#0f7a96"><h2 style="position:absolute;left:-9999px">Nước</h2><div class="k fx">Nóng chảy</div><p class="p fx">Ở áp suất thường, nước đá <b>nóng chảy ở 0 °C</b>, chuyển từ thể rắn sang thể lỏng.</p></section>
+  <section class="s" data-w="HƠI" data-bg="#22262c" data-glow="#5c6874"><h2 style="position:absolute;left:-9999px">Hơi</h2><div class="k fx">Sôi</div><p class="p fx">Ở áp suất 1 atm, nước <b>sôi ở 100 °C</b>, chuyển nhanh sang thể hơi.</p></section>
+  <section class="s" data-w="MƯA" data-bg="#0d2a2a" data-glow="#2f6f6a"><h2 style="position:absolute;left:-9999px">Mưa</h2><div class="k fx">Ngưng tụ</div><p class="p fx">Hơi nước gặp lạnh <b>ngưng tụ</b> thành những giọt nước nhỏ, tạo thành mây và mưa.</p></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#42 · Chữ tan chảy (morph lỏng)</h2>
+  <p>Chữ cũ nhoè ra như đang tan, các nét dính vào nhau rồi "đông" lại thành chữ mới. Màu nền đổi dần theo. Hợp với nội dung về biến đổi: chuyển thể, phản ứng, tiến hoá, trước – sau.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Hai chữ chồng lên nhau. Chữ cũ: <code>blur</code> tăng dần, mờ đi; chữ mới: <code>blur</code> giảm dần, rõ lên. Công thức: <code>blur = min(8/f − 8, 100) px</code>, <code>opacity = f^0.4</code>, với f là tiến trình (0 → 1).</li>
+    <li>Cả khối chữ có bộ lọc SVG <code>feColorMatrix</code> với hàng alpha <code>0 0 0 255 −140</code>: chỗ mờ nhoè bị "cắt ngưỡng" thành mép sắc. Nhờ vậy hai chữ nhoè chồng lên nhau trông như chất lỏng dính vào nhau chứ không phải mờ chéo.</li>
+    <li>Chữ phải một màu (trắng) vì bộ lọc chỉ xử lí kênh alpha.</li>
+    <li>GSAP tween tiến trình f trong 1,4 s <code>sine.inOut</code>, màu nền tween cùng lúc.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu "morphing text" bằng bộ lọc ngưỡng SVG trên CodePen; hiệu ứng gooey của Codrops (Creative Gooey Effects).</li>
+    <li>Nội dung: KHTN 6, sự chuyển thể của chất.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const t1 = document.getElementById('t1'), t2 = document.getElementById('t2'), stage = document.querySelector('.stage');
+  const slides = [...document.querySelectorAll('.s')];
+  function setMorph(f) {
+    const a = Math.max(f, 1e-4), b = Math.max(1 - f, 1e-4);
+    t2.style.filter = `blur(${Math.min(8 / a - 8, 100)}px)`; t2.style.opacity = Math.pow(a, 0.4);
+    t1.style.filter = `blur(${Math.min(8 / b - 8, 100)}px)`; t1.style.opacity = Math.pow(b, 0.4);
+  }
+  function show(s) { t1.textContent = s.dataset.w; t2.textContent = ''; setMorph(0); stage.style.setProperty('--bg', s.dataset.bg); stage.style.setProperty('--glow', s.dataset.glow); }
+  show(slides[0]);
+  Stage.init({
+    id: '42',
+    name: 'Chữ tan chảy',
+    transition(from, to) {
+      t1.textContent = from.dataset.w; t2.textContent = to.dataset.w;
+      const o = { f: 0 }, col = { bg: from.dataset.bg, glow: from.dataset.glow };
+      return gsap.timeline({ onComplete: () => show(to) })
+        .to(o, { f: 1, duration: 1.4, ease: 'sine.inOut', onUpdate: () => setMorph(o.f) }, 0)
+        .to(col, { bg: to.dataset.bg, glow: to.dataset.glow, duration: 1.4, ease: 'sine.inOut', onUpdate: () => { stage.style.setProperty('--bg', col.bg); stage.style.setProperty('--glow', col.glow); } }, 0)
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -16, duration: 0.4, ease: 'power2.in' }, 0)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 0.9);
+    },
+    settle: show,
+    intro: (s) => { const o = { f: 0 }; t1.textContent = ''; t2.textContent = s.dataset.w; return gsap.timeline({ onComplete: () => show(s) }).to(o, { f: 1, duration: 1.4, ease: 'sine.out', onUpdate: () => setMorph(o.f) }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, stagger: 0.08 }, 0.6); },
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

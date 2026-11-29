@@ -66,6 +66,7 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
 17. **Gemini tạo ảnh qua proxy của máy chủ không dùng được** (401). Ảnh đẹp miễn phí bản quyền nên lấy ảnh NASA trên Wikimedia Commons (phạm vi công cộng).
 18. **Thẻ `<mark>` có sẵn nền vàng** do trình duyệt tự thêm. Muốn tự tô dạ quang bằng `background-image` thì phải đặt `background-color: transparent`.
 19. **Không đặt CSS `transition: transform` trên phần tử GSAP đang điều khiển.** Hai bên tranh nhau làm tween bị dừng giữa chừng: các thẻ ở #36 kẹt lưng chừng khi chia bài. Lật, xoay bằng GSAP luôn.
+20. **Phần tử tương tác trong slide** (nút, thẻ, thanh trượt, công tắc, vùng kéo) phải `stopPropagation()` cả `pointerdown` lẫn `pointerup`, nếu không khung chung hiểu là chạm để sang slide.
 
 ---
 
@@ -348,6 +349,59 @@ Khe che chữ (mask) phải chừa thêm khoảng `.08em` phía dưới để kh
   - Vệt sáng lọt: 2 `radial-gradient` cam hồng với `screen`, trôi yoyo 9 s.
   - Viền tối.
 - **Chuyển cảnh:** chớp sáng `opacity 0 → .85 → 0`.
+
+### #41 · Chữ nhiễu sóng · `demos/41-chu-nhieu-song.html`
+- **Cách làm:**
+  - 2 lớp chữ sao chép đỏ và xanh, `mix-blend-mode: screen`.
+  - Mỗi "cơn nhiễu" là 6–12 bước `set()` cách 0,05 s: lệch `x` ngẫu nhiên, `clip-path: inset(a% 0 b% 0)` chỉ để lộ một dải.
+  - Thêm vệt sáng ngang nhấp nháy.
+  - Lúc nghỉ, `gsap.delayedCall` ngẫu nhiên gọi cơn nhiễu nhẹ.
+- **Nguồn:** Codrops CSS Glitch Effect.
+
+### #42 · Chữ tan chảy · `demos/42-chu-tan-chay.html`
+- **Cách làm:**
+  - Hai chữ chồng nhau: `blur = min(8/f − 8, 100) px`, `opacity = f^0.4` (chữ cũ dùng 1 − f).
+  - Cả khối có bộ lọc SVG `feColorMatrix` với hàng alpha `0 0 0 255 −140`, cắt ngưỡng chỗ nhoè thành mép sắc nên trông như chất lỏng dính nhau.
+- **Lưu ý:** chữ phải một màu.
+
+### #43 · Sóng nhiệt, gợn nước · `demos/43-song-nhiet.html`
+- **Cách làm:**
+  - `feTurbulence` (tần số y lớn hơn x để rung ngang) + `feDisplacementMap`. Tween `attr: {baseFrequency}` qua lại.
+  - Chỉ áp lên vùng cần rung.
+  - Phản chiếu mặt hồ: `<use>` lật bằng `scale(1, −1)`.
+  - Chuyển slide: bộ lọc `#wave`, tween `scale` 0 → 140 → 0.
+
+### #44 · Vòng thẻ 3D · `demos/44-vong-the-3d.html`
+- **Cách làm:**
+  - Thẻ `rotateY(i·45°) translateZ(760px)`. Xoay khung cha về `−i·45°` theo hướng ngắn nhất.
+  - Độ mờ theo `cos` của góc. Kéo tay đổi ra góc, thả thì làm tròn về thẻ gần nhất.
+- **Bẫy:** GSAP ghép `translate` trước `rotate`, nên vòng tròn (xoay rồi mới đẩy ra) phải viết `transform` bằng tay.
+
+### #45 · Đồng hồ đếm ngược · `demos/45-dem-nguoc.html`
+- **Cách làm:**
+  - Vòng: `stroke-dasharray = chu vi`, tween `stroke-dashoffset` đúng số giây, `ease: none`.
+  - Âm thanh Web Audio: bíp sin 880 Hz, còi răng cưa 220 Hz. Khởi tạo trong nút bấm vì trình duyệt cấm tự phát.
+- **Bẫy:** không bao giờ animate `.stage`, vì nó giữ `transform` co giãn. Muốn rung thì rung slide.
+
+### #46 · Vòng quay may mắn · `demos/46-vong-quay.html`
+- **Cách làm:**
+  - Ô = hình quạt `path` (cung bán kính 430), chữ `rotate(tâm ô) translate(0, −300)`.
+  - Chọn ô thắng trước: `đích = vòng cũ + 6·360 + (360 − tâm ô) + lệch`, 5 s `power4.out`.
+  - Ô dưới kim = `floor(((360 − R mod 360) mod 360)/bước)`; đổi ô thì kêu "tách" và lắc kim.
+  - Pháo giấy bằng Physics2DPlugin.
+- **Đổi nội dung:** sửa `data-items="A|B|C"` của slide.
+
+### #47 · Mô phỏng con lắc · `demos/47-con-lac.html`
+- **Cách làm:**
+  - Giải `θ'' = −(g/l)·sin θ` bằng RK4, 4 bước con mỗi khung.
+  - Đo T bằng hai lần liên tiếp đi qua vị trí cân bằng theo cùng chiều (nội suy thời điểm).
+  - Đã kiểm: l = 2 m cho T đo được 2,84 s, công thức cũng 2,84 s.
+- **Bàn phím:** thanh trượt chặn chạm. Khung chung đã bỏ qua phím khi đang ở trong `input`.
+
+### #48 · Mạch điện bật tắt · `demos/48-mach-dien.html`
+- **Cách làm:**
+  - Dòng điện = `path` theo dây, `stroke-dasharray: 1 46` + đầu tròn thành chuỗi chấm, tween `stroke-dashoffset` âm liên tục. Electron là đường vẽ ngược chiều.
+  - Công tắc `role="switch"`, xoay cần gạt quanh chốt bằng `svgOrigin`. Đèn sáng bằng gradient và chập chờn nhẹ.
 
 ---
 

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#46 Vòng quay may mắn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffcf3f; --letterbox: #1a0f2e; --display: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #fff; background: radial-gradient(1300px 900px at 30% 50%, #3b1d6e, #1a0f2e 72%); }
+  .side { position: absolute; left: 110px; top: 50%; transform: translateY(-50%); width: 640px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 800 92px/1 var(--display); margin: 16px 0 20px; letter-spacing: -.02em; }
+  .p { font: 400 30px/1.45 var(--body); margin: 0 0 34px; color: rgba(255,255,255,.85); }
+  .spin { font: 800 40px/1 var(--display); color: #2a1450; background: var(--hud-accent); border: 0; border-radius: 999px; padding: 24px 54px; cursor: pointer; box-shadow: 0 10px 0 #b8901c; pointer-events: auto; }
+  .spin:active { transform: translateY(6px); box-shadow: 0 4px 0 #b8901c; }
+  .spin:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
+  .result { margin-top: 34px; font: 800 64px/1.1 var(--display); color: var(--hud-accent); min-height: 70px; }
+  .wheelbox { position: absolute; left: 960px; top: 90px; width: 900px; height: 900px; }
+  .wheel { width: 100%; height: 100%; }
+  .pin { position: absolute; left: 50%; top: -14px; width: 0; height: 0; margin-left: -34px; border-left: 34px solid transparent; border-right: 34px solid transparent; border-top: 70px solid #fff; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); transform-origin: 50% 0; z-index: 2; }
+  .hub { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); display: grid; place-items: center; font: 800 26px/1 var(--display); color: #2a1450; }
+  .confetti { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 30; overflow: hidden; }
+  .confetti i { position: absolute; width: 16px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s" data-items="Câu 1|Câu 2|Câu 3|Câu 4|Câu 5|Câu 6|Câu 7|Câu 8">
+    <div class="side"><div class="k fx">Trò chơi · Chọn câu hỏi</div><h1 class="h fx">Vòng quay may mắn</h1><p class="p fx">Bấm nút để quay. Vòng dừng ở ô nào thì trả lời câu hỏi đó.</p><button type="button" class="spin fx">Quay!</button><div class="result" aria-live="polite"></div></div>
+    <div class="wheelbox"><svg class="wheel" viewBox="-450 -450 900 900" aria-label="Vòng quay"></svg><div class="pin"></div><div class="hub">QUAY</div></div>
+  </section>
+  <section class="s" data-items="1|2|3|4|5|6|7|8|9|10|11|12">
+    <div class="side"><div class="k fx">Gọi bạn trả lời</div><h2 class="h fx">Số thứ tự may mắn</h2><p class="p fx">Vòng có 12 số. Bạn có số thứ tự trùng với kết quả sẽ lên bảng.</p><button type="button" class="spin fx">Quay!</button><div class="result" aria-live="polite"></div></div>
+    <div class="wheelbox"><svg class="wheel" viewBox="-450 -450 900 900" aria-label="Vòng quay"></svg><div class="pin"></div><div class="hub">SỐ</div></div>
+  </section>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#46 · Vòng quay may mắn</h2>
+  <p>Vòng quay chia ô màu, bấm "Quay!" là vòng quay nhanh rồi chậm dần (5 giây) và dừng ngẫu nhiên. Mỗi lần qua một ô có tiếng "tách" và kim lắc nhẹ; khi dừng thì hiện kết quả và tung pháo giấy. Muốn đổi nội dung các ô, sửa thuộc tính <code>data-items</code> của slide (các ô cách nhau bằng dấu <code>|</code>).</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Vẽ vòng bằng SVG: mỗi ô là một hình quạt <code>path</code> (cung tròn bán kính 430), chữ xoay theo tâm ô.</li>
+    <li>Chọn trước ô thắng i (ngẫu nhiên). Góc cần quay: thêm 6 vòng + đưa tâm ô i lên đỉnh, cộng lệch ngẫu nhiên trong ô cho tự nhiên. Tween <code>rotation</code> 5 s <code>power4.out</code>.</li>
+    <li>Tiếng tách: mỗi khung tính ô đang ở dưới kim; đổi ô thì phát tiếng (Web Audio, 1 800 Hz, 0,03 s) và lắc kim <code>rotation −18° → 0</code>.</li>
+    <li>Pháo giấy: GSAP <b>Physics2DPlugin</b> (vận tốc, góc bắn, trọng lực) cho 80 mảnh giấy màu.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Các vòng quay trong trò chơi lớp học (Wheel of Names), GSAP Physics2D.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/Physics2DPlugin.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(Physics2DPlugin);
+  const COLORS = ['#ff5d73', '#ffcf3f', '#3ed6a6', '#4d8dff', '#b46bff', '#ff9a3c', '#2fd3ff', '#ff6fd0', '#9be15d', '#ffd8a8', '#7a8cff', '#ff7a59'];
+  let ac = null;
+  const tick = () => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1800; g.gain.value = 0.05; g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.03); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.03); };
+  function build(s) {
+    const items = s.dataset.items.split('|'), n = items.length, svg = s.querySelector('.wheel'), R = 430, step = 360 / n;
+    let html = '';
+    items.forEach((t, i) => {
+      const a0 = (i * step - 90) * Math.PI / 180, a1 = ((i + 1) * step - 90) * Math.PI / 180, mid = (i + 0.5) * step;
+      html += `<path d="M0,0 L${(R * Math.cos(a0)).toFixed(2)},${(R * Math.sin(a0)).toFixed(2)} A${R},${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(2)},${(R * Math.sin(a1)).toFixed(2)} Z" fill="${COLORS[i % COLORS.length]}" stroke="#fff" stroke-width="4"/>`;
+      html += `<text transform="rotate(${mid}) translate(0 -300)" text-anchor="middle" dominant-baseline="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="${n > 10 ? 52 : 46}" fill="#1b1030">${t}</text>`;
+    });
+    svg.innerHTML = `<circle r="446" fill="#fff"/>${html}`;
+    s._n = n; s._items = items; s._rot = 0;
+  }
+  function confetti() {
+    const box = document.getElementById('confetti');
+    box.innerHTML = Array.from({ length: 80 }, (_, i) => `<i style="left:1410px;top:520px;background:${COLORS[i % COLORS.length]}"></i>`).join('');
+    gsap.to(box.children, { physics2D: { velocity: 'random(500, 1100)', angle: 'random(200, 340)', gravity: 1100 }, rotation: 'random(-720, 720)', duration: 2.6, ease: 'none', onComplete: () => (box.innerHTML = '') });
+  }
+  function spin(s) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    const svg = s.querySelector('.wheel'), pin = s.querySelector('.pin'), res = s.querySelector('.result'), n = s._n, step = 360 / n;
+    const win = Math.floor(Math.random() * n), jitter = (Math.random() - 0.5) * step * 0.7;
+    const base = s._rot - (s._rot % 360);
+    const target = base + 360 * 6 + (360 - ((win + 0.5) * step)) + jitter;
+    let last = -1; res.textContent = '';
+    gsap.to(s, { _rot: target, duration: 5, ease: 'power4.out',
+      onUpdate: () => {
+        gsap.set(svg, { rotation: s._rot, transformOrigin: '50% 50%' });
+        const under = Math.floor((((360 - (s._rot % 360)) % 360) / step)) % n;
+        if (under !== last) { last = under; tick(); gsap.fromTo(pin, { rotation: -18 }, { rotation: 0, duration: 0.25, ease: 'power2.out' }); }
+      },
+      onComplete: () => { res.textContent = '→ ' + s._items[win]; gsap.from(res, { scale: 0.5, autoAlpha: 0, duration: 0.6, ease: 'back.out(2)' }); confetti(); } });
+  }
+  document.querySelectorAll('.s').forEach((s) => {
+    build(s);
+    const b = s.querySelector('.spin');
+    ['pointerdown', 'pointerup'].forEach((t) => b.addEventListener(t, (e) => e.stopPropagation()));
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (!gsap.isTweening(s)) spin(s); });
+  });
+  Stage.init({
+    id: '46',
+    name: 'Vòng quay may mắn',
+    transition(from, to) {
+      return gsap.timeline()
+        .to(from.querySelector('.wheelbox'), { x: 700, rotation: 120, autoAlpha: 0, duration: 0.7, ease: 'power2.in' }, 0)
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, x: -40, duration: 0.4, stagger: 0.04 }, 0)
+        .fromTo(to.querySelector('.wheelbox'), { x: 700, rotation: -120, autoAlpha: 0 }, { x: 0, rotation: 0, autoAlpha: 1, duration: 1.2, ease: 'expo.out' }, 0.5)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, x: -40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.7);
+    },
+    cleanup(slide) { gsap.set([slide, slide.querySelector('.wheelbox'), ...slide.querySelectorAll('.fx')], { clearProps: 'transform,opacity,visibility' }); slide.querySelector('.result').textContent = ''; },
+    intro: (s) => gsap.timeline().from(s.querySelector('.wheelbox'), { rotation: -180, scale: 0.6, autoAlpha: 0, duration: 1.4, ease: 'expo.out' }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, x: -40, duration: 0.7, stagger: 0.07 }, 0.3),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#45 Đồng hồ đếm ngược</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffd43b; --letterbox: #0b0f1a; --display: "Big Shoulders Display", Impact, sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #fff; background: var(--bg, #13203d); transition: background .6s; }
+  .s { display: grid; place-items: center; }
+  .k { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font: 700 24px/1 var(--mono); letter-spacing: .28em; text-transform: uppercase; color: var(--hud-accent); }
+  .q { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font: 700 48px/1.2 var(--body); }
+  .clock { position: relative; width: 640px; height: 640px; margin-top: 90px; }
+  .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .clock .track { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 34; }
+  .clock .bar { fill: none; stroke: var(--hud-accent); stroke-width: 34; stroke-linecap: round; }
+  .num { position: absolute; inset: 0; display: grid; place-items: center; font: 900 300px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .btns { position: absolute; left: 140px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 20px; pointer-events: auto; }
+  .btns button { font: 700 32px/1 var(--body); color: #111; background: var(--hud-accent); border: 0; border-radius: 999px; padding: 22px 40px; cursor: pointer; }
+  .btns button.alt { background: rgba(255,255,255,.14); color: #fff; }
+  .btns button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+  .over { position: absolute; inset: 0; display: grid; place-items: center; font: 900 260px/1 var(--display); color: #fff; background: rgba(226,59,59,.92); opacity: 0; pointer-events: none; z-index: 20; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s" data-sec="10"><div class="k fx">Trò chơi · 10 giây</div><div class="q fx">Kể tên 3 kim loại thường gặp.</div><div class="clock"><svg viewBox="0 0 640 640"><circle class="track" cx="320" cy="320" r="280"/><circle class="bar" cx="320" cy="320" r="280"/></svg><div class="num">10</div></div><div class="btns"><button type="button" class="go">Bắt đầu</button><button type="button" class="alt reset">Đặt lại</button></div></section>
+  <section class="s" data-sec="30"><div class="k fx">Thảo luận nhóm · 30 giây</div><div class="q fx">Vì sao kim loại dẫn điện tốt?</div><div class="clock"><svg viewBox="0 0 640 640"><circle class="track" cx="320" cy="320" r="280"/><circle class="bar" cx="320" cy="320" r="280"/></svg><div class="num">30</div></div><div class="btns"><button type="button" class="go">Bắt đầu</button><button type="button" class="alt reset">Đặt lại</button></div></section>
+  <section class="s" data-sec="60"><div class="k fx">Làm bài · 1 phút</div><div class="q fx">Hoàn thành phiếu học tập số 1.</div><div class="clock"><svg viewBox="0 0 640 640"><circle class="track" cx="320" cy="320" r="280"/><circle class="bar" cx="320" cy="320" r="280"/></svg><div class="num">60</div></div><div class="btns"><button type="button" class="go">Bắt đầu</button><button type="button" class="alt reset">Đặt lại</button></div></section>
+  <div class="over" id="over">HẾT GIỜ!</div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#45 · Đồng hồ đếm ngược</h2>
+  <p>Đồng hồ cho các hoạt động có giới hạn thời gian trong lớp: vòng tròn rút ngắn dần, chữ số đổi từng giây, 3 giây cuối nhấp nháy kèm tiếng bíp, hết giờ thì màn hình đỏ rung lên kèm tiếng còi. Mỗi slide một mốc thời gian (10 giây, 30 giây, 1 phút). Câu hỏi trên slide chỉ là ví dụ, sửa thoải mái.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Vòng tròn: <code>circle</code> có <code>stroke-dasharray = chu vi</code>; tween <code>stroke-dashoffset</code> từ 0 đến chu vi trong đúng số giây, <code>ease: "none"</code>.</li>
+    <li>Số giây = <code>Math.ceil(thời gian còn lại)</code>, mỗi lần đổi số thì số "nảy" nhẹ (<code>scale 1.12 → 1</code>).</li>
+    <li>Âm thanh: Web Audio tạo tiếng bíp (sóng sin 880 Hz, 0,12 s) và còi (sóng răng cưa 220 Hz, 0,8 s). Trình duyệt chỉ cho phát âm thanh sau khi người dùng bấm, nên âm thanh được khởi tạo trong nút "Bắt đầu".</li>
+    <li>Nút bấm chặn sự kiện lan ra khung slide để không bị chuyển slide.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Các đồng hồ đếm ngược trong trò chơi truyền hình và ứng dụng lớp học; trò chơi "Tiếp sức đồng đội" trong bộ slide Bài 28 Lipid.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const C = 2 * Math.PI * 280, over = document.getElementById('over');
+  let ac = null, run = null;
+  const beep = (f = 880, d = 0.12, type = 'sine', vol = 0.2) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); };
+  function reset(s) {
+    if (run) { run.kill(); run = null; }
+    const sec = +s.dataset.sec, bar = s.querySelector('.bar'), num = s.querySelector('.num');
+    gsap.set(bar, { strokeDasharray: C, strokeDashoffset: 0, stroke: 'var(--hud-accent)' });
+    num.textContent = sec; gsap.set(over, { opacity: 0 }); gsap.set(num, { clearProps: 'all' });
+  }
+  function start(s) {
+    reset(s);
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    const sec = +s.dataset.sec, bar = s.querySelector('.bar'), num = s.querySelector('.num'), st = { t: sec };
+    let shown = sec;
+    run = gsap.timeline()
+      .to(st, { t: 0, duration: sec, ease: 'none', onUpdate: () => {
+        const v = Math.ceil(st.t);
+        if (v !== shown) {
+          shown = v; num.textContent = v;
+          gsap.fromTo(num, { scale: 1.12 }, { scale: 1, duration: 0.35, ease: 'power2.out' });
+          if (v <= 3 && v > 0) { beep(880); gsap.fromTo(num, { color: '#ff4d4d' }, { color: '#fff', duration: 0.8 }); }
+        }
+      } }, 0)
+      .to(bar, { strokeDashoffset: C, duration: sec, ease: 'none' }, 0)
+      .to(bar, { stroke: '#ff4d4d', duration: Math.min(3, sec) }, sec - Math.min(3, sec))
+      .call(() => { beep(220, 0.8, 'sawtooth', 0.15); }, null, sec)
+      .to(over, { opacity: 1, duration: 0.15 }, sec)
+      .fromTo(s, { x: -18 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.25)' }, sec)   // rung slide, không đụng tới .stage (khung co giãn)
+      .to(over, { opacity: 0, duration: 0.6 }, sec + 1.6);
+  }
+  document.querySelectorAll('.s').forEach((s) => {
+    reset(s);
+    s.querySelectorAll('button').forEach((b) => {
+      ['pointerdown', 'pointerup'].forEach((t) => b.addEventListener(t, (e) => e.stopPropagation()));
+      b.addEventListener('click', (e) => { e.stopPropagation(); b.classList.contains('go') ? start(s) : reset(s); });
+    });
+  });
+  Stage.init({
+    id: '45',
+    name: 'Đồng hồ đếm ngược',
+    transition(from, to) {
+      reset(from); reset(to);
+      return gsap.timeline()
+        .to(from, { autoAlpha: 0, scale: 0.92, duration: 0.4, ease: 'power2.in' }, 0)
+        .fromTo(to, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power3.out' }, 0.3)
+        .from(to.querySelector('.clock'), { rotation: -90, scale: 0.6, duration: 1, ease: 'expo.out' }, 0.3);
+    },
+    intro: (s) => gsap.from(s.querySelector('.clock'), { rotation: -90, scale: 0.6, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

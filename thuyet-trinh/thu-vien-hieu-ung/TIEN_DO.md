@@ -73,6 +73,16 @@ Yêu cầu của người dùng (28/11/2026): tìm và học những slide đẹ
   - 39 Chữ lao tới
   - 40 Nền điện ảnh
 
+- **Đợt 6 (29/11/2026), 41–48:**
+  - 41 Chữ nhiễu sóng
+  - 42 Chữ tan chảy
+  - 43 Sóng nhiệt, gợn nước
+  - 44 Vòng thẻ 3D
+  - 45 Đồng hồ đếm ngược
+  - 46 Vòng quay may mắn
+  - 47 Mô phỏng con lắc
+  - 48 Mạch điện bật tắt
+
 ## Kế hoạch các đợt sau (ưu tiên từ trên xuống)
 - **Đợt 2, chuyển cảnh lấy từ bộ slide cũ + Codrops:**
   - Đường hầm nhiều lớp (HCM)
