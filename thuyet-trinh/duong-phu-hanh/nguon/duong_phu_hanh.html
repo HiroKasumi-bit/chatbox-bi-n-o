@@ -1,0 +1,868 @@
+<title>Dương phụ hành</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&display=swap&text=%E4%B8%80%E4%BA%BA%E5%80%A9%E5%88%A5%E5%8D%97%E5%8D%BB%E5%90%91%E5%90%B9%E5%96%83%E5%9D%90%E5%A4%9C%E5%A6%82%E5%A9%A6%E5%AF%92%E5%B0%91%E6%86%91%E6%87%B6%E6%89%8B%E6%89%B6%E6%8A%8A%E6%8C%81%E6%98%8E%E6%9B%B4%E6%9C%88%E6%9C%89%E6%9C%9B%E6%B4%8B%E6%B5%B7%E6%B8%85%E7%81%AB%E7%84%A1%E7%87%88%E7%8D%A8%E7%A2%97%E7%BF%BB%E8%82%A9%E8%88%B9%E8%A1%8C%E8%A1%A3%E8%A2%82%E8%A5%BF%E8%AA%AA%E8%AD%98%E8%B1%88%E8%B5%B7%E8%BA%AB%E9%82%A3%E9%83%8E%E9%86%8D%E9%86%90%E9%9B%A2%E9%9B%AA%E9%A2%A8">
+<style>
+  :root {
+    color-scheme: dark;
+    --night: #050b1a; --sea: #0b1d3a; --moon: #f6efdc; --silver: #c9d3e6; --lantern: #ffb85c; --amber: #ffd08a; --ink: #e9edf6;
+    --serif: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+    --sans: "Be Vietnam Pro", system-ui, sans-serif;
+    --han: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+  html, body { margin: 0; height: 100%; background: #02050d; overflow: hidden; }
+  .vp { position: fixed; inset: 0; overflow: hidden; background: #02050d; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); overflow: hidden;
+    background: linear-gradient(#030817 0%, #0a1733 55%, #0b1d3a 64%, #050b1a 100%); font-family: var(--sans); color: var(--ink); cursor: default; }
+  .cam { position: absolute; inset: 0; }
+  #sea, #glints, #dust { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+  #glints { pointer-events: none; mix-blend-mode: screen; z-index: 6; }
+  #dust { pointer-events: none; z-index: 7; visibility: hidden; }
+  #ship { position: absolute; left: 0; top: 0; width: 400px; height: 300px; transform-origin: 0 0; z-index: 2; overflow: visible; }
+  .slide { position: absolute; inset: 0; visibility: hidden; z-index: 5; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* chữ tách từng từ để hiện dần: span nội tuyến nên xuống dòng y như chữ gốc */
+  .w { position: relative; }
+
+  /* ---------- slide nội dung ---------- */
+  .content { display: flex; align-items: center; padding: 0 110px; }
+  .content.right { justify-content: flex-end; }
+  .panel { position: relative; width: 1080px; padding: 62px 72px 66px; border-radius: 30px; overflow: hidden;
+    background: rgba(4, 10, 24, .68); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid rgba(201, 211, 230, .16); box-shadow: 0 40px 120px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  .panel::before { content: ""; position: absolute; inset: -30% -10%; pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, rgba(246, 239, 220, .13) 50%, transparent 58%); transform: translateX(var(--g, -110%)); }
+  .panel::after { content: ""; position: absolute; left: 72px; right: 72px; top: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 184, 92, .7), transparent); opacity: var(--top, .6); }
+  .para { position: relative; margin: 0; font: 400 33px/1.56 var(--sans); color: var(--ink); }
+  .para + .para { margin-top: 26px; }
+  .dense .para { font-size: 31.5px; line-height: 1.55; }
+  .dense .para + .para { margin-top: 22px; }
+  .para b { font-weight: 700; color: var(--moon); text-shadow: 0 0 calc(var(--gl, 0) * 26px) rgba(255, 184, 92, calc(var(--gl, 0) * .85)); }
+  .para i { font: italic 600 1.2em/1 var(--serif); color: var(--amber); padding-bottom: 4px;
+    background: linear-gradient(var(--lantern), var(--lantern)) 0 100% / var(--u, 0%) 2px no-repeat; }
+  .dash { color: var(--lantern); font-weight: 700; }
+  .para.head { font-size: 40px; line-height: 1.3; }
+  .para.head b { color: var(--lantern); letter-spacing: .02em; }
+
+  /* ---------- slide câu hỏi ---------- */
+  .q::before { content: ""; position: absolute; inset: 0; background: radial-gradient(52% 46% at 62% 56%, rgba(2, 6, 16, .7), rgba(2, 6, 16, 0) 100%); }
+  .ghost { position: absolute; left: 70px; top: 50%; margin-top: -500px; height: 1000px; font: 700 980px/1 var(--serif); font-variant-numeric: lining-nums;
+    color: transparent; -webkit-text-stroke: 2px rgba(201, 211, 230, .32); pointer-events: none; }
+  .qtext { position: absolute; left: 640px; right: 150px; top: 50%; transform: translateY(-50%); margin: 0;
+    font: 600 56px/1.36 var(--serif); color: var(--moon); text-wrap: pretty; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
+  .qtext b { color: var(--lantern); font-weight: 700;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, .6), calc(var(--ca, 0) * -1px) 0 rgba(255, 60, 110, calc(var(--ca, 0) * .05)), calc(var(--ca, 0) * 1px) 0 rgba(60, 220, 255, calc(var(--ca, 0) * .05)); }
+  .qtext.short { font-size: 66px; }
+
+  /* ---------- bìa ---------- */
+  .cv { position: absolute; left: 150px; top: 238px; width: 1200px; }
+  .cv-han { font: 900 66px/1 var(--han); color: var(--lantern); letter-spacing: .34em; text-shadow: 0 0 30px rgba(255, 184, 92, .45); }
+  .cv-title { margin: 30px 0 0 -8px; font: 700 184px/.95 var(--serif); color: var(--moon); letter-spacing: -.01em; white-space: nowrap;
+    text-shadow: 0 0 46px rgba(246, 239, 220, .28),
+      calc(var(--ca, 0) * -1px) 0 rgba(255, 60, 110, calc(var(--ca, 0) * .06)), calc(var(--ca, 0) * 1px) 0 rgba(60, 220, 255, calc(var(--ca, 0) * .06)); }
+  .cv-title .wd { display: inline-block; white-space: nowrap; }
+  .cv-title .ch { display: inline-block; }
+  .cv-rule { width: 560px; height: 2px; margin: 34px 0 30px; background: linear-gradient(90deg, var(--lantern), rgba(201, 211, 230, .5) 60%, transparent); transform-origin: 0 50%; }
+  .cv-author { margin: 0; font: 600 34px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--silver); }
+  .cv-epi { margin: 34px 0 0; font: italic 500 40px/1.4 var(--serif); color: #d9e0ee; }
+  .cv-chips { display: flex; gap: 16px; margin-top: 40px; }
+  .cv-chips span { font: 600 24px/1 var(--sans); letter-spacing: .12em; color: var(--moon); padding: 14px 24px; border-radius: 999px;
+    border: 1px solid rgba(255, 184, 92, .55); background: rgba(255, 184, 92, .1); }
+  .han-cols { position: absolute; right: 70px; top: 80px; height: 400px; writing-mode: vertical-rl; font: 500 40px/1.45 var(--han); letter-spacing: .3em;
+    color: rgba(246, 239, 220, .2); }
+  .han-cols span { display: block; }
+
+  /* ---------- kết ---------- */
+  .end-sub { position: absolute; left: 0; right: 0; top: 716px; margin: 0; text-align: center; font: italic 500 50px/1 var(--serif); letter-spacing: .14em; color: var(--silver); }
+  .end-han { position: absolute; right: 150px; top: 150px; writing-mode: vertical-rl; font: 900 76px/1 var(--han); letter-spacing: .16em; color: var(--moon);
+    text-shadow: 0 0 34px rgba(246, 239, 220, .35); }
+  .end-pa { position: absolute; right: 262px; top: 166px; margin: 0; writing-mode: vertical-rl; font: italic 500 34px/1 var(--serif); letter-spacing: .06em; color: var(--amber); }
+  .end-credit { position: absolute; left: 0; right: 0; bottom: 92px; margin: 0; text-align: center; font: 500 22px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: rgba(201, 211, 230, .72); }
+
+  /* ---------- lớp hiệu ứng ---------- */
+  #portal { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; visibility: hidden; pointer-events: none; }
+  .flare { position: absolute; left: 0; top: 0; width: 1700px; height: 8px; margin: -4px 0 0 -850px; z-index: 8; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(170, 200, 255, .55) 30%, rgba(255, 252, 240, 1) 50%, rgba(170, 200, 255, .55) 70%, transparent); filter: blur(1.5px); mix-blend-mode: screen; }
+  .leak { position: absolute; top: -360px; left: 0; width: 620px; height: 1800px; z-index: 30; pointer-events: none; opacity: 0; mix-blend-mode: screen; rotate: 20deg; filter: blur(36px);
+    background: linear-gradient(90deg, transparent, rgba(255, 120, 70, .45) 22%, rgba(255, 196, 120, .8) 48%, rgba(255, 90, 130, .4) 72%, transparent); }
+  .flash { position: absolute; inset: 0; z-index: 31; background: #fff8ea; opacity: 0; pointer-events: none; }
+  .grain { position: absolute; inset: -60px; z-index: 32; pointer-events: none; opacity: .09; mix-blend-mode: overlay; animation: grain .5s steps(4) infinite; background-size: 256px 256px; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 18px); } 50% { transform: translate(22px, -26px); } 75% { transform: translate(-14px, -10px); } 100% { transform: translate(0, 0); } }
+  .vig { position: absolute; inset: 0; z-index: 33; pointer-events: none; background: radial-gradient(120% 95% at 50% 46%, transparent 58%, rgba(0, 0, 0, .55)); }
+
+  /* ---------- điều khiển ---------- */
+  .hud { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 40; display: flex; align-items: center; gap: 22px; padding: 0 44px;
+    opacity: 0; transition: opacity .4s; background: linear-gradient(transparent, rgba(2, 5, 13, .55)); }
+  .hud.show { opacity: 1; }
+  .hud .bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(201, 211, 230, .16); overflow: hidden; }
+  .hud .bar i { display: block; height: 100%; width: 0; background: var(--lantern); transition: width .7s cubic-bezier(.2, .7, .2, 1); }
+  .hud .ct { font: 600 22px/1 var(--sans); letter-spacing: .1em; color: var(--silver); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+  .hud button { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(201, 211, 230, .25); background: rgba(5, 11, 26, .6); color: var(--moon);
+    display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .hud button:hover { border-color: var(--lantern); color: var(--lantern); }
+  .hud button:focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
+  .hud svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hint { position: absolute; left: 50%; bottom: 112px; z-index: 41; transform: translateX(-50%); font: 500 24px/1 var(--sans); color: var(--silver); letter-spacing: .04em;
+    padding: 16px 28px; border-radius: 999px; background: rgba(5, 11, 26, .7); border: 1px solid rgba(201, 211, 230, .2); opacity: 0; pointer-events: none; white-space: nowrap; }
+  .still .hud, .still .hint { display: none; }
+</style>
+
+<div class="vp" id="vp"><div class="stage" id="stage">
+  <div class="cam" id="cam">
+    <canvas id="sea" width="1280" height="720" aria-hidden="true"></canvas>
+
+    <svg id="ship" viewBox="0 0 400 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="lg"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".28" stop-color="#ffb85c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="shipG">
+        <g stroke="#7d8fb4" stroke-opacity=".35" stroke-width="1.2" fill="none">
+          <path d="M196 34 L396 196 M196 34 L4 184 M308 78 L396 196 M40 104 L4 184"/>
+        </g>
+        <g stroke="#03070f" stroke-linecap="round">
+          <path d="M196 214 V34" stroke-width="5"/><path d="M300 214 L308 78" stroke-width="4"/><path d="M40 188 V104" stroke-width="3.5"/>
+        </g>
+        <g fill="#050b19" stroke="#02050c" stroke-width="2">
+          <path d="M150 46 L248 38 Q264 120 258 204 L142 208 Q133 124 150 46 Z"/>
+          <path d="M262 86 L336 80 Q346 146 340 206 L266 208 Q257 146 262 86 Z"/>
+          <path d="M14 114 L72 108 Q80 150 76 186 L18 188 Q10 150 14 114 Z"/>
+        </g>
+        <g fill="none" stroke="#1c2945" stroke-opacity=".9" stroke-width="2">
+          <path d="M147 74 Q200 66 252 70 M144 102 Q200 94 255 98 M143 130 Q200 122 257 126 M142 158 Q200 150 258 154 M142 184 Q200 176 258 180"/>
+          <path d="M261 112 Q300 106 339 110 M261 138 Q300 132 341 136 M262 164 Q300 158 341 162 M263 188 Q300 182 341 186"/>
+          <path d="M13 136 Q44 130 74 134 M13 160 Q44 154 76 158"/>
+        </g>
+        <path d="M150 46 L248 38 M262 86 L336 80 M14 114 L72 108" fill="none" stroke="#c9d3e6" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M196 34 L224 40 L196 47 Z" fill="#c2413b" opacity=".85"/>
+        <path d="M4 184 L58 188 L64 214 L330 214 L396 196 L378 228 C350 250 300 262 210 262 L120 262 C70 262 30 250 14 234 Z" fill="#02050c"/>
+        <path d="M64 214 L330 214 L396 196" fill="none" stroke="#8fa3c8" stroke-opacity=".28" stroke-width="1.5"/>
+        <g id="lamps">
+          <g transform="translate(12 196)"><circle r="20" fill="url(#lg)"/><circle r="3.6" fill="#fff1d6"/></g>
+          <g transform="translate(118 206)"><circle r="16" fill="url(#lg)"/><circle r="3" fill="#fff1d6"/></g>
+          <g transform="translate(232 206)"><circle r="16" fill="url(#lg)"/><circle r="3" fill="#fff1d6"/></g>
+          <g transform="translate(386 204)"><circle r="20" fill="url(#lg)"/><circle r="3.6" fill="#fff1d6"/></g>
+          <g transform="translate(196 58)"><circle r="14" fill="url(#lg)"/><circle r="2.8" fill="#fff1d6"/></g>
+        </g>
+      </g>
+    </svg>
+
+    <canvas id="glints" width="960" height="540" aria-hidden="true"></canvas>
+    <div class="flare" id="flare" aria-hidden="true"></div>
+
+    <!-- 1 · Bìa -->
+    <section class="slide cover" data-kind="cover" aria-label="Bìa">
+      <div class="han-cols" lang="zh-Hant" aria-hidden="true"><span>西洋少婦衣如雪</span><span>獨憑郎肩坐清月</span><span>卻望南船燈火明</span><span>把袂喃喃向郎說</span><span>一碗醍醐手懶持</span><span>夜寒無那海風吹</span><span>翻身更倩郎扶起</span><span>豈識南人有別離</span></div>
+      <div class="cv">
+        <div class="cv-han" lang="zh-Hant">洋婦行</div>
+        <h1 class="cv-title" id="title">Dương phụ hành</h1>
+        <div class="cv-rule"></div>
+        <p class="cv-author">Cao Bá Quát</p>
+        <p class="cv-epi">Tây Dương thiếu phụ y như tuyết,<br>Độc bằng lang kiên toạ thanh nguyệt.</p>
+        <div class="cv-chips"><span>Câu 4</span><span>Câu 5</span><span>Câu 6</span></div>
+      </div>
+    </section>
+
+    <!-- 2 · Câu 4 -->
+    <section class="slide q" data-kind="q" data-num="4">
+      <div class="ghost" aria-hidden="true">4</div>
+      <p class="qtext"><b>Câu 4 :</b> Hình tượng người thiếu phụ phương Tây trong bài thơ được tái hiện qua cái nhìn của một nhà Nho đồng thời cũng là một nhà thơ phương Đông. Hãy phân tích những cảm xúc, thái độ được tác giả bộc lộ từ các điểm nhìn đó.</p>
+    </section>
+
+    <!-- 3 · Câu 4: điểm nhìn nhà Nho -->
+    <section class="slide content left dense" data-kind="c">
+      <div class="panel"><p class="para"><span class="dash">- </span>Ở điểm nhìn của nhà Nho phương Đông: Tác giả quan sát người thiếu phụ Tây dương với thái độ điềm tĩnh, khách quan; nhận ra sự khác biệt về đời sống, phong tục, đặc biệt là cảnh vợ chồng công khai sum vầy, đối lập với số phận chia li của người Nam.</p><p class="para"><span class="dash">-</span>Quan sát khách quan, nhận ra sự khác biệt văn hóa qua vẻ ngoài khác lạ (<i>"Tây Dương thiếu phụ y như tuyết"</i>  áo trắng như tuyết) và những cử chỉ âu yếm công khai vốn xa lạ với lễ giáo phương Đông như tựa vai chồng dưới trăng (<i>"Độc bằng lang kiên toạ thanh nguyệt"</i>), kéo áo thì thầm (<i>"Bả duệ nam nam hướng lang thuyết"</i>), nũng nịu đòi chồng đỡ dậy (<i>"Phiên thân cánh thiến lang phù khởi"</i>).</p></div>
+    </section>
+
+    <!-- 4 · Câu 4: điểm nhìn nhà thơ -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para"><span class="dash">- </span>Ở điểm nhìn của nhà thơ: Cảnh sinh hoạt âu yếm của người thiếu phụ gợi lên niềm xót xa, cảm thương cho thân phận người chinh phu phương Đông phải chịu cảnh biệt li; đồng thời bộc lộ nỗi buồn nhân thế trước bất công của chiến tranh và xã hội.</p><p class="para"><span class="dash">-</span><b>Điểm nhìn của nhà thơ:</b> Từ cảnh sum vầy bên chén sữa giữa đêm gió biển lạnh (<i>"Nhất uyển đề hồ thủ lãn trì / Dạ hàn vô ná hải phong xuy"</i>), tác giả chạnh lòng xót xa cho cảnh chia lìa của người phương Nam qua câu kết đầy cảm thán (<i>"Khởi thức Nam nhân hữu biệt ly!"</i>).</p></div>
+    </section>
+
+    <!-- 5 · Câu 5 -->
+    <section class="slide q" data-kind="q" data-num="5">
+      <div class="ghost" aria-hidden="true">5</div>
+      <p class="qtext"><b>Câu 5:</b> Phân tích tâm trạng nhân vật trữ tình trong câu thơ kết và những ý tứ được mở ra từ câu thơ này?</p>
+    </section>
+
+    <!-- 6 · Câu 5: tâm trạng + dẫn chứng -->
+    <section class="slide content left" data-kind="c">
+      <div class="panel"><p class="para"><span class="dash">- </span>Tâm trạng của nhân trạng nhân vật trữ tình trong câu thơ kết chính là nỗi nhớ khi xa quê, xa gia đình. Thể hiện tính nhân văn, một góc nhìn mới rất hiện đại, ông như được mở mang đầu óc sau chuyến đi đó.</p><p class="para"><span class="dash">-</span><b>Dẫn chứng:</b> <i>"Khởi thức Nam nhân hữu biệt ly!"</i> (Biết chăng có người Nam đang chịu cảnh biệt ly!).</p></div>
+    </section>
+
+    <!-- 7 · Câu 5: ý nghĩa -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para head"><b>Ý nghĩa:</b></p><p class="para"><span class="dash">-</span>Cụm từ <i>"Nam nhân"</i> và <i>"biệt ly"</i> bộc lộ nỗi nhớ quê hương, gia đình của kẻ xa xứ khi chứng kiến hạnh phúc đoàn tụ của đôi vợ chồng phương Tây.</p><p class="para"><span class="dash">-</span>Việc đối chiếu hai cảnh ngộ cho thấy góc nhìn nhân văn, cởi mở: nhà thơ không bài xích văn hóa lạ mà biết soi chiếu để thấu hiểu giá trị của tình cảm gia đình.</p></div>
+    </section>
+
+    <!-- 8 · Câu 6 -->
+    <section class="slide q" data-kind="q" data-num="6">
+      <div class="ghost" aria-hidden="true">6</div>
+      <p class="qtext short"><b>Câu 6:</b> Đọc bài thơ, bạn cảm nhận được điều gì về tư tưởng, tâm hồn tác giả?</p>
+    </section>
+
+    <!-- 9 · Câu 6: tâm hồn, tư tưởng -->
+    <section class="slide content left" data-kind="c">
+      <div class="panel"><p class="para"><span class="dash">- </span>Qua bài thơ, người đọc thấy được tâm hồn đa sầu, đa cảm và những suy nghĩ tiến bộ của nhà thơ. Tác giả thể hiện tâm hồn phóng khoáng, thấu hiểu và mong muốn có một gia đình ấm no, hạnh phúc, tác giả cũng được khai sáng hơn sau chuyến đi này, mở ra một góc nhìn thoáng hơn, tiến bộ hơn.</p></div>
+    </section>
+
+    <!-- 10 · Câu 6: hai ý chính -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para"><span class="dash">-</span><b>Tâm hồn nhạy cảm, tinh tế:</b> Thể hiện qua cách nắm bắt những chi tiết giàu cảm xúc như <i>"y như tuyết"</i>, <i>"toạ thanh nguyệt"</i>, <i>"hải phong xuy"</i> và tiếng thở dài ở cuối bài.</p><p class="para"><b>Tư tưởng phóng khoáng, tiến bộ:</b> Qua cách miêu tả tự nhiên, trân trọng cử chỉ thân mật của đôi vợ chồng trẻ (<i>"bằng lang kiên"</i>, <i>"bả duệ nam nam"</i>, <i>"thiến lang phù khởi"</i>), bộc lộ khao khát hạnh phúc sum họp và tầm nhìn cởi mở sau chuyến đi.</p></div>
+    </section>
+
+    <!-- 11 · Kết -->
+    <section class="slide end" data-kind="end" aria-label="Cảm ơn">
+      <h2 class="sr">Cảm ơn đã lắng nghe</h2>
+      <p class="end-sub" aria-hidden="true">đã lắng nghe</p>
+      <div class="end-han" lang="zh-Hant" aria-hidden="true">豈識南人有別離</div>
+      <p class="end-pa">Khởi thức Nam nhân hữu biệt ly!</p>
+      <p class="end-credit">Dương phụ hành · Cao Bá Quát</p>
+    </section>
+
+    <canvas id="dust" width="1920" height="1080" aria-hidden="true"></canvas>
+  </div>
+
+  <canvas id="portal" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <div class="leak" id="leak" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="grain" id="grain" aria-hidden="true"></div>
+  <div class="vig" aria-hidden="true"></div>
+
+  <div class="hint" id="hint">Bấm → hoặc chạm màn hình để chuyển · F: toàn màn hình</div>
+  <div class="hud" id="hud">
+    <button type="button" id="bPrev" aria-label="Slide trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="bNext" aria-label="Slide sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="ct" id="count">01 / 11</span>
+    <button type="button" id="bFs" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* CatBui: chữ (hoặc hình) vỡ thành hạt cát bị gió cuốn, và hạt bay về ghép thành chữ.
+ * Vẽ bằng WebGL (gl.POINTS), mọi chuyển động tính trong vertex shader nên nhẹ, chạy được hàng chục nghìn hạt.
+ *   const cb = new CatBui(canvas);                       // canvas 1920×1080 (hoặc nhỏ hơn, toạ độ vẫn theo 1920×1080)
+ *   const set = cb.fromText('HOÀ TAN', { font: '400 300px Anton', x: 960, y: 540, color: '#fff' });
+ *   cb.draw([{ set, u: 0 }]);   // u = 0: nguyên vẹn · u = 1: đã bay hết
+ */
+(function () {
+  const VS = `
+    attribute vec2 home; attribute vec4 rnd; attribute vec3 col;
+    uniform float u; uniform vec2 res; uniform float ps; uniform vec2 wind;
+    varying vec4 vCol;
+    void main() {
+      // hạt bên trái bay trước (gió thổi từ trái sang): trễ theo x + một chút ngẫu nhiên
+      float delay = (home.x / res.x) * 0.55 + rnd.x * 0.25;
+      float t = clamp((u * 1.8 - delay) / 0.9, 0.0, 1.0);
+      float e = t * t;                                   // nhanh dần như bị gió cuốn
+      vec2 dir = normalize(wind + vec2(rnd.y - 0.5, rnd.z - 0.8) * 1.4);
+      float dist = (300.0 + rnd.w * 900.0) * e;
+      float swirl = sin(t * 6.2831 * (0.5 + rnd.y) + rnd.z * 6.2831) * 40.0 * t;
+      vec2 p = home + dir * dist + vec2(-dir.y, dir.x) * swirl;
+      vec2 clip = (p / res) * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      gl_PointSize = ps * (1.0 - 0.5 * t);
+      vCol = vec4(col, 1.0 - smoothstep(0.55, 1.0, t));
+    }`;
+  const FS = `
+    precision mediump float; varying vec4 vCol;
+    void main() { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; gl_FragColor = vCol; }`;
+
+  class CatBui {
+    constructor(canvas, opts = {}) {
+      this.canvas = canvas;
+      this.W = opts.W || 1920; this.H = opts.H || 1080; this.step = opts.step || 3;
+      const gl = canvas.getContext('webgl', { premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
+      if (!gl) throw new Error('Trình duyệt không hỗ trợ WebGL');
+      this.gl = gl;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
+      this.p = p;
+      this.loc = { home: gl.getAttribLocation(p, 'home'), rnd: gl.getAttribLocation(p, 'rnd'), col: gl.getAttribLocation(p, 'col'),
+        u: gl.getUniformLocation(p, 'u'), res: gl.getUniformLocation(p, 'res'), ps: gl.getUniformLocation(p, 'ps'), wind: gl.getUniformLocation(p, 'wind') };
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    // lấy mẫu điểm ảnh từ một hàm vẽ 2D → bộ hạt
+    fromDraw(paint) {
+      const c = document.createElement('canvas'); c.width = this.W; c.height = this.H;
+      const g = c.getContext('2d'); paint(g, this.W, this.H);
+      const d = g.getImageData(0, 0, this.W, this.H).data, s = this.step;
+      const home = [], rnd = [], col = [];
+      for (let y = 0; y < this.H; y += s) for (let x = 0; x < this.W; x += s) {
+        const i = (y * this.W + x) * 4;
+        if (d[i + 3] < 128) continue;
+        home.push(x, y); rnd.push(Math.random(), Math.random(), Math.random(), Math.random()); col.push(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+      }
+      const gl = this.gl, mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
+      return { n: home.length / 2, home: mk(home), rnd: mk(rnd), col: mk(col) };
+    }
+    fromText(text, o = {}) {
+      return this.fromDraw((g, W) => {
+        g.font = o.font || '400 300px sans-serif'; g.textAlign = o.align || 'center'; g.textBaseline = 'middle';
+        if (o.gradient) { const gr = g.createLinearGradient(0, o.y - 160, 0, o.y + 160); o.gradient.forEach(([s, c]) => gr.addColorStop(s, c)); g.fillStyle = gr; }
+        else g.fillStyle = o.color || '#fff';
+        (Array.isArray(text) ? text : [text]).forEach((line, k) => g.fillText(line, o.x ?? W / 2, (o.y ?? 540) + k * (o.lh || 0)));
+      });
+    }
+    draw(items, wind = [1, -0.35]) {
+      const gl = this.gl, L = this.loc;
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(this.p);
+      gl.uniform2f(L.res, this.W, this.H);
+      gl.uniform1f(L.ps, (this.step + 0.6) * (this.canvas.width / this.W));
+      gl.uniform2f(L.wind, wind[0], wind[1]);
+      for (const { set, u } of items) {
+        if (!set || u >= 1) continue;
+        gl.uniform1f(L.u, u);
+        gl.bindBuffer(gl.ARRAY_BUFFER, set.home); gl.enableVertexAttribArray(L.home); gl.vertexAttribPointer(L.home, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, set.rnd); gl.enableVertexAttribArray(L.rnd); gl.vertexAttribPointer(L.rnd, 4, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, set.col); gl.enableVertexAttribArray(L.col); gl.vertexAttribPointer(L.col, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.POINTS, 0, set.n);
+      }
+    }
+  }
+  window.CatBui = CatBui;
+})();
+
+</script>
+<script>
+/* Dương phụ hành · bộ slide "Đêm trăng trên biển".
+ * - Nền: shader WebGL vẽ trời sao, trăng, biển có vệt trăng lấp lánh, sương chân trời.
+ * - Thuyền SVG có đèn lồng ("Nam thuyền đăng hoả minh"), đèn soi xuống nước (tính trong shader).
+ * - Mỗi slide khai báo một "góc máy" trong CAM; chuyển slide = tween trạng thái thế giới W.
+ * - Chữ của Doc được tách theo từ (span nội tuyến) để hiện dần, không đổi một kí tự nào.
+ */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const stage = $('#stage'), cam = $('#cam'), slides = $$('.slide'), N = slides.length;
+  const STILL = new URLSearchParams(location.search).has('still');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (STILL) stage.classList.add('still');
+  gsap.ticker.lagSmoothing(0);
+
+  function fit() { stage.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+  addEventListener('resize', fit); fit();
+
+  /* ---------------- thế giới & góc máy ---------------- */
+  // hor: độ cao đường chân trời (0 = đáy, 1 = đỉnh khung) · mx: trăng theo chiều ngang · ma: trăng cao hơn chân trời bao nhiêu · mr: bán kính trăng
+  // warm: ánh đèn lồng · shipX/shipS/shipV: vị trí, cỡ, độ hiện của thuyền · shipY: mớn nước nằm dưới chân trời bao nhiêu
+  const W = { hor: .36, mx: .64, ma: .40, mr: .075, warm: .35, expo: 1, flash: 0, flS: 0, shipX: 1560, shipS: .78, shipV: 1, shipY: .035 };
+  const C = (o) => Object.assign({ hor: .34, ma: .42, mr: .07, warm: .3, shipS: .8, shipV: 1, shipY: .035 }, o);
+  const CAM = [
+    C({ hor: .36, mx: .64, ma: .40, mr: .075, warm: .35, shipX: 1560, shipS: .78 }),       // 1 bìa
+    C({ hor: .30, mx: .50, ma: .50, mr: .066, warm: .2, shipX: 400, shipS: .56 }),         // 2 câu 4
+    C({ mx: .80, warm: .05, shipX: 1580 }),                                                  // 3 nhà Nho: lạnh, tĩnh
+    C({ mx: .20, warm: 1, shipX: 350 }),                                                     // 4 nhà thơ: đèn lồng ấm
+    C({ hor: .30, mx: .50, ma: .50, mr: .066, warm: .45, shipX: 420, shipS: .56 }),        // 5 câu 5
+    C({ mx: .79, warm: .6, shipX: 1580 }),                                                   // 6
+    C({ mx: .21, warm: .45, shipX: 340 }),                                                   // 7
+    C({ hor: .30, mx: .50, ma: .50, mr: .066, warm: .3, shipX: 400, shipS: .56 }),         // 8 câu 6
+    C({ mx: .80, warm: .3, shipX: 1580 }),                                                   // 9
+    C({ mx: .20, warm: .75, shipX: 350 }),                                                   // 10
+    C({ hor: .20, mx: .50, ma: .50, mr: .11, warm: .55, shipX: 250, shipS: .5 }),          // 11 kết: ngẩng lên trăng, thuyền đi xa
+  ];
+
+  /* ---------------- shader biển đêm ---------------- */
+  const seaC = $('#sea');
+  let gl = null; const U = {};
+  const FS = `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes;
+uniform float uTime, uHor, uWarm, uExpo, uFlash;
+uniform vec3 uMoon, uShip;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }
+void main(){
+  float asp = uRes.x / uRes.y;
+  vec2 uv = vUv;
+  vec2 p = vec2(uv.x * asp, uv.y);
+  float h = uv.y - uHor;
+  vec2 moon = vec2(uMoon.x * asp, uHor + uMoon.y);
+  float mr = uMoon.z;
+  float moonUp = smoothstep(-mr, mr * 0.6, uMoon.y);
+  float md = length(p - moon);
+  vec3 skyHor = mix(vec3(0.105, 0.145, 0.255), vec3(0.27, 0.17, 0.11), uWarm * 0.55);
+  vec3 col;
+  if (h > 0.0) {
+    col = mix(skyHor, vec3(0.032, 0.066, 0.15), smoothstep(0.0, 0.24, h));
+    col = mix(col, vec3(0.008, 0.016, 0.05), smoothstep(0.2, 0.85, h));
+    float cl = fbm(vec2(p.x * 1.3 + uTime * 0.01, h * 4.2 + 3.1));
+    float cloud = smoothstep(0.5, 0.78, cl) * smoothstep(0.0, 0.07, h) * (1.0 - smoothstep(0.32, 0.62, h));
+    vec3 cc = mix(vec3(0.09, 0.12, 0.2), vec3(0.62, 0.62, 0.6), exp(-md * 3.5) * moonUp);
+    col = mix(col, cc, cloud * 0.5);
+    float starMask = smoothstep(0.03, 0.22, h) * (1.0 - cloud) * (1.0 - exp(-md * 2.5) * 0.85);
+    vec2 sp = vec2(p.x, h) * 95.0; vec2 id = floor(sp), f = fract(sp) - 0.5; float r = hash(id);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5;
+    float star = step(0.975, r) * smoothstep(0.2, 0.0, length(f - o * 0.55));
+    col += star * (0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.7 + r * 3.0) + r * 70.0))) * starMask * vec3(0.85, 0.92, 1.0);
+    vec2 sp2 = vec2(p.x, h) * 24.0; vec2 id2 = floor(sp2), f2 = fract(sp2) - 0.5; float r2 = hash(id2 + 11.0);
+    float d2 = length(f2 - (vec2(hash(id2 + 1.7), hash(id2 + 5.3)) - 0.5) * 0.6);
+    float big = step(0.93, r2) * (smoothstep(0.06, 0.0, d2) + 0.25 * smoothstep(0.25, 0.0, d2));
+    col += big * (0.5 + 0.5 * sin(uTime * 1.7 + r2 * 40.0)) * starMask * vec3(1.0, 0.95, 0.85);
+  } else {
+    float d = -h;
+    float depth = 0.055 / (d + 0.003);
+    vec2 wp = vec2((p.x - asp * 0.5) * depth, depth * 2.0);
+    float t = uTime;
+    float w1 = fbm(wp * vec2(0.8, 1.0) + vec2(t * 0.04, t * 0.16));
+    float w2 = fbm(wp * vec2(2.1, 2.6) + vec2(-t * 0.06, t * 0.3));
+    float wave = w1 * 0.55 + w2 * 0.45;
+    col = mix(vec3(0.008, 0.026, 0.062), vec3(0.06, 0.095, 0.18), exp(-d * 6.0));
+    col += vec3(0.05, 0.085, 0.15) * (wave - 0.45) * 1.5;
+    col += vec3(0.1, 0.14, 0.22) * smoothstep(0.56, 0.74, wave) * exp(-d * 3.0) * 0.45;
+    float dx = p.x - moon.x;
+    float spread = 0.02 + d * 0.62 + mr * 0.55;
+    float lane = exp(-dx * dx / (spread * spread));
+    float sn = noise(wp * vec2(5.0, 6.0) + vec2(0.0, t * 0.8));
+    float glit = smoothstep(0.5, 0.76, wave + 0.36 * (sn - 0.5));
+    float shim = 0.55 + 0.45 * sin(t * 2.6 + hash(floor(wp * vec2(9.0, 14.0))) * 50.0);
+    col += vec3(1.0, 0.93, 0.78) * lane * (0.1 + glit * (1.25 + 0.9 * shim)) * moonUp * (0.5 + 0.5 * exp(-d * 2.2));
+    col += vec3(0.22, 0.25, 0.32) * exp(-dx * dx / (spread * spread * 5.0)) * exp(-d * 7.0) * 0.35 * moonUp;
+    float sx = uShip.x * asp, ldx = p.x - sx, below = uShip.y - uv.y;
+    float lr = exp(-ldx * ldx / (0.0006 + below * 0.004)) * smoothstep(0.0, 0.004, below) * exp(-below * 16.0);
+    col += vec3(1.0, 0.6, 0.24) * lr * (0.25 + glit * 1.8 + 0.3 * w2) * uShip.z * (0.5 + uWarm * 0.9);
+    col = mix(col, skyHor * 1.05, exp(-d * 75.0) * 0.85);
+  }
+  float inSky = smoothstep(-0.001, 0.003, h);
+  float disc = (1.0 - smoothstep(mr - 0.0025, mr + 0.0015, md)) * inSky;
+  if (disc > 0.0) {
+    float mar = fbm((p - moon) / mr * 2.2 + 4.0);
+    vec3 mc = mix(vec3(1.0, 0.975, 0.9), vec3(0.78, 0.78, 0.76), smoothstep(0.48, 0.72, mar) * 0.75);
+    mc *= 0.9 + 0.1 * (1.0 - smoothstep(0.0, mr, md));
+    col = mix(col, mc, disc);
+  }
+  float halo = exp(-md / mr * 0.9) * 0.22 + exp(-md * 7.0) * 0.28;
+  col += vec3(0.95, 0.9, 0.78) * halo * (1.0 - disc) * moonUp;
+  vec2 q = uv - 0.5;
+  col *= 1.0 - dot(q, q) * 0.75;
+  col = mix(col, vec3(1.0, 0.97, 0.92), uFlash);
+  col *= uExpo;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+  try {
+    gl = seaC.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    if (gl) {
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }'));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ['uRes', 'uTime', 'uHor', 'uMoon', 'uWarm', 'uExpo', 'uFlash', 'uShip'].forEach((n) => (U[n] = gl.getUniformLocation(pr, n)));
+    }
+  } catch (e) { console.warn('Không dựng được nền WebGL:', e); gl = null; }
+  if (!gl) seaC.style.display = 'none';   // máy không có WebGL: còn nền chuyển màu CSS của .stage
+
+  /* hạt nhiễu phim (film grain): tạo một lần, lặp lại */
+  (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), im = g.createImageData(256, 256);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0); $('#grain').style.backgroundImage = `url(${c.toDataURL()})`;
+  })();
+
+  /* ---------------- hạt sáng, sao băng, bụi bung ---------------- */
+  const G = (() => {
+    const c = $('#glints'), g = c.getContext('2d');
+    const sprite = (rgb) => { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.22, `rgba(${rgb},.75)`); gr.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return s; };
+    const SIL = sprite('200,220,255'), AMB = sprite('255,184,92');
+    const mk = (init) => ({ x: Math.random() * 960, y: init ? Math.random() * 540 : 548, vx: (Math.random() - .5) * 6, vy: -(3 + Math.random() * 9),
+      s: 1.2 + Math.random() * 3.2, a: .12 + Math.random() * .45, ph: Math.random() * 6.3, sp: Math.random() < .3 ? AMB : SIL });
+    const amb = Array.from({ length: 70 }, () => mk(true)), parts = [], streaks = [];
+    let last = 0;
+    const api = {
+      burst(x, y, n = 60, amber = true, speed = 520, w = 0) {
+        for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = speed * (.25 + Math.random() * .75) / 2;
+          parts.push({ x: (x + (Math.random() - .5) * w) / 2, y: y / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, life: 1, d: .7 + Math.random() * .9, s: 1.4 + Math.random() * 3.4, sp: amber && Math.random() < .7 ? AMB : SIL }); }
+      },
+      shoot(x, y, ang = 2.7, len = 300, dur = 1) { streaks.push({ x: x / 2, y: y / 2, dx: Math.cos(ang), dy: Math.sin(ang), v: 520, l: len / 2, life: 0, dur }); },
+      draw(t) {
+        let dt = t - last; last = t; if (!(dt > 0) || dt > .1) dt = .016;
+        g.clearRect(0, 0, 960, 540); g.globalCompositeOperation = 'lighter';
+        for (const p of amb) {
+          p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < -12 || p.x < -12 || p.x > 972) Object.assign(p, mk(false));
+          const a = p.a * (.55 + .45 * Math.sin(t * 2.1 + p.ph)) * W.expo; if (a < .01) continue;
+          g.globalAlpha = a; g.drawImage(p.sp, p.x - p.s * 2, p.y - p.s * 2, p.s * 4, p.s * 4);
+        }
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i]; p.life -= dt / p.d; if (p.life <= 0) { parts.splice(i, 1); continue; }
+          p.vx *= .965; p.vy = p.vy * .965 + 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          const s = p.s * (.6 + p.life); g.globalAlpha = Math.min(1, p.life * 1.4); g.drawImage(p.sp, p.x - s * 2, p.y - s * 2, s * 4, s * 4);
+        }
+        for (let i = streaks.length - 1; i >= 0; i--) {
+          const k = streaks[i]; k.life += dt; const u = k.life / k.dur; if (u >= 1) { streaks.splice(i, 1); continue; }
+          const hx = k.x + k.dx * k.v * k.life, hy = k.y + k.dy * k.v * k.life, tx = hx - k.dx * k.l, ty = hy - k.dy * k.l;
+          const gr = g.createLinearGradient(hx, hy, tx, ty); gr.addColorStop(0, `rgba(255,255,255,${Math.sin(u * Math.PI)})`); gr.addColorStop(1, 'rgba(180,200,255,0)');
+          g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = 1.6; g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke();
+        }
+        g.globalAlpha = 1;
+      },
+    };
+    return api;
+  })();
+
+  /* ---------------- chữ "Cảm ơn" bằng hạt (kết) ---------------- */
+  const dustC = $('#dust'), D = { u: 1, set: null, cb: null };
+  function buildDust() {
+    if (D.set || !window.CatBui) return;
+    try {
+      D.cb = new CatBui(dustC, { step: 3 });
+      D.set = D.cb.fromText('Cảm ơn', { font: '700 260px "Cormorant Garamond", Georgia, serif', x: 960, y: 560, gradient: [[0, '#fff8e8'], [.5, '#f6efdc'], [1, '#ffb85c']] });
+    } catch (e) { console.warn('Không dựng được chữ hạt:', e); }
+  }
+
+  /* ---------------- khung hình ---------------- */
+  const ship = $('#ship'), shipG = $('#shipG'), lamps = $('#lamps'), flare = $('#flare');
+  function frame() {
+    const t = gsap.ticker.time;
+    const s = W.shipS, yw = (1 - (W.hor - W.shipY)) * 1080;
+    ship.style.transform = `translate(${(W.shipX - 200 * s).toFixed(1)}px,${(yw - 262 * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
+    ship.style.opacity = (W.shipV * W.expo).toFixed(3);
+    shipG.setAttribute('transform', `translate(0 ${(Math.sin(t * 1.3) * 2.2).toFixed(2)}) rotate(${(Math.sin(t * .9) * 1.4).toFixed(2)} 200 262)`);
+    const fl = .74 + .12 * Math.sin(t * 11.3) + .1 * Math.sin(t * 6.7 + 1.3) + .04 * Math.sin(t * 23.1);
+    lamps.setAttribute('opacity', (Math.min(1, .55 + .45 * W.warm) * fl).toFixed(3));
+    flare.style.transform = `translate(${(W.mx * 1920).toFixed(1)}px,${((1 - (W.hor + W.ma)) * 1080).toFixed(1)}px) scaleX(${W.flS.toFixed(3)})`;
+    if (gl) {
+      gl.viewport(0, 0, seaC.width, seaC.height);
+      gl.uniform2f(U.uRes, seaC.width, seaC.height); gl.uniform1f(U.uTime, t);
+      gl.uniform1f(U.uHor, W.hor); gl.uniform3f(U.uMoon, W.mx, W.ma, W.mr);
+      gl.uniform1f(U.uWarm, W.warm); gl.uniform1f(U.uExpo, W.expo); gl.uniform1f(U.uFlash, W.flash);
+      gl.uniform3f(U.uShip, W.shipX / 1920, W.hor - W.shipY, W.shipV);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    if (D.set && D.u < 1) D.cb.draw([{ set: D.set, u: D.u }], [.15, -1]);
+    if (P.on) drawPortal();
+    G.draw(t);
+  }
+
+  /* ---------------- chuẩn bị chữ ---------------- */
+  function splitWords(root) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
+    while (tw.nextNode()) ns.push(tw.currentNode);
+    ns.forEach((n) => {
+      const f = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach((p) => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) f.append(p);
+        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; f.append(s); }
+      });
+      n.replaceWith(f);
+    });
+  }
+  const title = $('#title');
+  function prepText() {
+    $$('.para, .qtext, .cv-epi').forEach(splitWords);
+    const tt = title.textContent;
+    title.setAttribute('aria-label', tt);
+    title.innerHTML = tt.split(' ').map((w) => `<span class="wd" aria-hidden="true">${[...w].map((c) => `<span class="ch">${c}</span>`).join('')}</span>`).join(' ');
+  }
+
+  /* ---------------- cổng chữ số (phóng xuyên qua) ---------------- */
+  // vẽ bằng canvas 2D: phủ nền tối rồi khoét chữ số (destination-out); phóng to quanh một điểm nằm trong nét chữ
+  const portal = $('#portal'), pg = portal.getContext('2d'), glyphs = {};
+  const PFONT = '700 980px "Cormorant Garamond", Georgia, serif';
+  const P = { on: 0, num: '4', base: 540, s: 1, r: 0, ox: 960, oy: 540, dash: 1 };   // dash: 1 = viền chưa vẽ, 0 = vẽ xong
+  function drawPortal() {
+    pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, 1920, 1080);
+    const gp = glyphs[P.num]; if (!gp) return;
+    pg.translate(P.ox, P.oy); pg.rotate(P.r * Math.PI / 180); pg.scale(P.s, P.s); pg.translate(-P.ox, -P.oy);
+    pg.drawImage(gp.img, 0, 0);
+    if (P.dash < 1 && P.s < 3) {
+      pg.font = PFONT; pg.textAlign = 'center'; pg.textBaseline = 'alphabetic';
+      pg.setLineDash([4200, 4200]); pg.lineDashOffset = 4200 * P.dash; pg.lineWidth = 3 / P.s; pg.strokeStyle = 'rgba(246,239,220,.9)';
+      pg.strokeText(P.num, 960, P.base); pg.setLineDash([]);
+    }
+  }
+  function glyph(num) {
+    if (glyphs[num]) return glyphs[num];
+    // tấm phủ tối có khoét chữ số, vẽ sẵn một lần; khi phóng to chỉ việc vẽ lại ảnh này (nhẹ)
+    const img = document.createElement('canvas'); img.width = 1920; img.height = 1080; const ig = img.getContext('2d');
+    ig.font = PFONT; ig.textAlign = 'center'; ig.textBaseline = 'alphabetic';
+    const m = ig.measureText(num), base = 540 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    const gr = ig.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, '#040916'); gr.addColorStop(1, '#0a1630');
+    ig.fillStyle = gr; ig.fillRect(0, 0, 1920, 1080);
+    ig.globalCompositeOperation = 'destination-out'; ig.fillStyle = '#000'; ig.fillText(num, 960, base);
+    // tìm điểm nét dày nhất: phân tích trên ảnh 1/4 kích thước cho nhanh
+    const Q = 4, w = 480, h = 270, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.font = '700 245px "Cormorant Garamond", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#fff'; g.fillText(num, 240, base / Q);
+    const d = g.getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 128;
+    const hr = new Uint16Array(w * h), vr = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++) { let x = 0; while (x < w) { if (!on(x, y)) { x++; continue; } let e = x; while (e < w && on(e, y)) e++; for (let k = x; k < e; k++) hr[y * w + k] = e - x; x = e; } }
+    for (let x = 0; x < w; x++) { let y = 0; while (y < h) { if (!on(x, y)) { y++; continue; } let e = y; while (e < h && on(x, e)) e++; for (let k = y; k < e; k++) vr[k * w + x] = e - y; y = e; } }
+    let best = { s: 0, x: 240, y: 135 };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.min(hr[y * w + x], vr[y * w + x]); if (v > best.s) best = { s: v, x, y }; }
+    return (glyphs[num] = { base, img, x: best.x * Q, y: best.y * Q, s: best.s * Q });
+  }
+  function portalIn(tl, at, num) {
+    const gp = glyph(num);
+    const zoom = Math.min(60, Math.max(14, Math.ceil(2400 / Math.max(20, gp.s))));
+    P.num = num; P.base = gp.base;
+    tl.set(P, { on: 1, s: 1.35, r: -5, ox: 960, oy: 540, dash: 1 }, at)
+      .set(portal, { visibility: 'visible', opacity: 0 }, at)
+      .to(portal, { opacity: 1, duration: .35, ease: 'power1.out' }, at)
+      .to(P, { s: 1, r: 0, duration: 1.0, ease: 'expo.out' }, at)
+      .to(P, { dash: 0, duration: 1.2, ease: 'power2.inOut' }, at + .05)
+      .set(P, { ox: gp.x, oy: gp.y }, at + 1.15)
+      .to(P, { s: zoom, duration: .8, ease: 'power4.in' }, at + 1.15)
+      .set(portal, { visibility: 'hidden' }, at + 1.95)
+      .set(P, { on: 0 }, at + 1.95);
+    return at + 1.95;
+  }
+
+  /* ---------------- hiệu ứng dùng chung ---------------- */
+  const flashEl = $('#flash'), leak = $('#leak'), hint = $('#hint');
+  function flashAt(tl, at, peak = .5) {
+    tl.fromTo(flashEl, { opacity: 0 }, { opacity: peak, duration: .07, ease: 'power1.in', immediateRender: false }, at)
+      .to(flashEl, { opacity: 0, duration: .7, ease: 'power2.out' }, at + .07);
+  }
+  function shake(tl, at, amp = 16, n = 8) {
+    tl.fromTo(cam, { scale: 1.045 }, { scale: 1, duration: .8, ease: 'expo.out', immediateRender: false }, at);
+    for (let i = 0; i < n; i++) { const k = 1 - i / n; tl.to(cam, { x: (Math.random() * 2 - 1) * amp * k, y: (Math.random() * 2 - 1) * amp * .7 * k, duration: .045, ease: 'none' }, at + i * .045); }
+    tl.to(cam, { x: 0, y: 0, duration: .08 }, at + n * .045);
+  }
+  function leakSweep(tl, at, dur = 2.4) {
+    tl.fromTo(leak, { x: -900, opacity: 0 }, { x: 2300, duration: dur, ease: 'power1.inOut', immediateRender: false }, at)
+      .to(leak, { opacity: .6, duration: dur / 2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, at);
+  }
+  function wordsIn(tl, root, at, amount) {
+    const ws = $$('.w', root); if (!ws.length) return at;
+    const a = amount ?? Math.min(1.5, ws.length * .02);
+    tl.fromTo(ws, { opacity: 0, top: 26, filter: 'blur(10px)' }, { opacity: 1, top: 0, filter: 'blur(0px)', duration: .6, ease: 'power3.out', stagger: { amount: a }, clearProps: 'filter,top' }, at);
+    return at + a + .6;
+  }
+  const cam0 = (i) => Object.assign({}, CAM[i]);
+
+  /* ---------------- trạng thái "đã hiện xong" của từng slide ---------------- */
+  function settle(s) {
+    gsap.set($$('*', s), { clearProps: 'all' });
+    const qi = $$('.para i', s); if (qi.length) gsap.set(qi, { '--u': '100%' });
+    gsap.set(s, { visibility: 'visible' });
+  }
+  function hideAll(except) { slides.forEach((s) => { if (s !== except) gsap.set(s, { visibility: 'hidden' }); }); }
+
+  /* ---------------- vào slide ---------------- */
+  function enterCover(tl, s, at, full) {
+    const chs = $$('.ch', s), r = (sel) => $$(sel, s);
+    let t;
+    tl.set(s, { visibility: 'visible' }, at);
+    if (full) {
+      Object.assign(W, cam0(0), { hor: -.75, expo: 0, shipX: 2300, shipV: 0, flS: 0 });
+      tl.to(W, { expo: 1, duration: 1.6, ease: 'power1.out' }, at)
+        .to(W, { hor: CAM[0].hor, duration: 3.0, ease: 'power3.inOut' }, at + .2)
+        .fromTo(W, { flS: 0 }, { flS: 1, duration: 1, ease: 'expo.out', immediateRender: false }, at + 2.25)
+        .fromTo(flare, { opacity: 0 }, { opacity: 1, duration: .2 }, at + 2.25)
+        .to(flare, { opacity: 0, duration: 1.3, ease: 'power2.in' }, at + 2.6);
+      flashAt(tl, at + 2.3, .22);
+      t = at + 2.45;
+    } else {
+      tl.to(W, Object.assign(cam0(0), { duration: 1.3, ease: 'power3.inOut' }), at);
+      t = at + .1;
+    }
+    tl.to(W, { shipX: CAM[0].shipX, shipV: 1, duration: full ? 4 : 1.3, ease: 'power2.out' }, full ? at + 2.4 : at);
+    tl.fromTo(r('.cv-han'), { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .9, ease: 'power2.inOut' }, t);
+    tl.fromTo(chs, { opacity: 0, scale: 2.8, y: -30, filter: 'blur(18px)' }, { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: .75, ease: 'expo.out', stagger: .055, clearProps: 'filter' }, t + .35);
+    const land = t + .35 + .055 * (chs.length - 1) + .28;
+    tl.fromTo(title, { '--ca': 22 }, { '--ca': 0, duration: .9, ease: 'power3.out' }, land);
+    shake(tl, land, 14, 7); flashAt(tl, land, .26);
+    tl.call(() => { const b = title.getBoundingClientRect(), st = stage.getBoundingClientRect(), k = st.width / 1920; G.burst((b.left - st.left + b.width / 2) / k, (b.top - st.top + b.height / 2) / k, 90, true, 620, b.width / k); }, null, land);
+    tl.fromTo(r('.cv-rule'), { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'expo.inOut' }, land + .1)
+      .fromTo(r('.cv-author'), { opacity: 0, letterSpacing: '1.1em' }, { opacity: 1, letterSpacing: '.32em', duration: 1.2, ease: 'expo.out' }, land + .2);
+    wordsIn(tl, r('.cv-epi')[0], land + .45, .9);
+    tl.fromTo(r('.cv-chips span'), { opacity: 0, y: 26, scale: .7 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: 'back.out(2.2)', stagger: .1 }, land + 1.1)
+      .fromTo(r('.han-cols span'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power2.inOut', stagger: .12 }, land + .3);
+    leakSweep(tl, land + .5);
+    tl.data.block = land + 1.4;
+  }
+
+  function enterQ(tl, s, at, i, dir) {
+    let t = at + .1;
+    tl.to(W, Object.assign(cam0(i), { duration: 1.9, ease: 'power3.inOut' }), at);
+    if (dir > 0) {
+      t = portalIn(tl, at, s.dataset.num);
+      flashAt(tl, t - .1, .5); shake(tl, t - .05, 18, 8);
+      tl.call(() => G.burst(960, 540, 110, true, 900), null, t - .05);
+    }
+    tl.set(s, { visibility: 'visible' }, t - .08);
+    tl.fromTo($('.ghost', s), { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: 1.3, ease: 'expo.out' }, t - .08);
+    const e = wordsIn(tl, s, t + .05, 1.0);
+    const b = $('.qtext b', s);
+    if (b) tl.fromTo(b, { '--ca': 18 }, { '--ca': 0, duration: .8, ease: 'power3.out' }, t + .1);
+    tl.data.block = e - .2;
+  }
+
+  function enterContent(tl, s, at, i) {
+    const p = $('.panel', s), side = s.classList.contains('right') ? 1 : -1;
+    tl.to(W, Object.assign(cam0(i), { duration: 1.5, ease: 'power3.inOut' }), at - .25);
+    tl.set(s, { visibility: 'visible' }, at);
+    tl.fromTo(p, { opacity: 0, x: side * 220, rotationY: -side * 18, transformPerspective: 1800 }, { opacity: 1, x: 0, rotationY: 0, duration: 1.05, ease: 'expo.out' }, at)
+      .fromTo(p, { '--g': '-110%' }, { '--g': '110%', duration: 1.4, ease: 'power2.inOut' }, at + .2)
+      .fromTo(p, { '--top': 0 }, { '--top': .6, duration: 1, ease: 'power2.out' }, at + .3);
+    const e = wordsIn(tl, s, at + .3);
+    const qs = $$('.para i', s), bs = $$('.para b', s);
+    if (qs.length) tl.fromTo(qs, { '--u': '0%' }, { '--u': '100%', duration: .55, ease: 'power2.inOut', stagger: .14 }, e - .35);
+    if (bs.length) tl.fromTo(bs, { '--gl': 0 }, { '--gl': 1, duration: .35, yoyo: true, repeat: 1, ease: 'sine.inOut', stagger: .1, immediateRender: false }, e - .45);
+    tl.call(() => { const r = p.getBoundingClientRect(), st = stage.getBoundingClientRect(), k = st.width / 1920; G.burst((r.left - st.left) / k + (side < 0 ? r.width / k : 0), (r.top - st.top) / k + 40, 26, true, 380); }, null, at + .5);
+    tl.data.block = e - .3;
+  }
+
+  function enterEnd(tl, s, at, i) {
+    const r = (sel) => $$(sel, s);
+    buildDust();
+    tl.to(W, Object.assign(cam0(i), { duration: 3.0, ease: 'power2.inOut' }), at - .2);
+    tl.set(s, { visibility: 'visible' }, at);
+    tl.set(dustC, { visibility: 'visible' }, at + .3)
+      .fromTo(D, { u: 1 }, { u: 0, duration: 2.6, ease: 'power2.out', immediateRender: false }, at + .3);
+    const land = at + 2.6;
+    flashAt(tl, land, .2); shake(tl, land, 8, 6);
+    tl.call(() => G.burst(960, 560, 120, true, 700, 700), null, land);
+    tl.fromTo(r('.end-sub'), { opacity: 0, letterSpacing: '.6em', filter: 'blur(10px)' }, { opacity: 1, letterSpacing: '.14em', filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', clearProps: 'filter' }, land + .1)
+      .fromTo(r('.end-han'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power2.inOut' }, at + 1.6)
+      .fromTo(r('.end-pa'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power2.inOut' }, at + 2.1)
+      .fromTo(r('.end-credit'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, land + .5);
+    leakSweep(tl, land + .3, 2.8);
+    [[1500, 120, 2.75], [1100, 70, 2.8], [700, 160, 2.6]].forEach(([x, y, a], k) => tl.call(() => G.shoot(x, y, a, 320, 1.1), null, at + 1.4 + k * 1.3));
+    tl.data.block = land + .4;
+  }
+
+  /* ---------------- rời slide ---------------- */
+  function exitSlide(tl, s, dir) {
+    const k = s.dataset.kind, ws = $$('.w', s);
+    if (ws.length) tl.to(ws, { opacity: 0, top: -22, filter: 'blur(8px)', duration: .32, ease: 'power2.in', stagger: { amount: .2 } }, 0);
+    const p = $('.panel', s);
+    if (p) tl.to(p, { opacity: 0, x: (s.classList.contains('right') ? 1 : -1) * 140, duration: .45, ease: 'power2.in' }, .12);
+    const gh = $('.ghost', s);
+    if (gh) tl.to(gh, { opacity: 0, scale: 1.25, duration: .45, ease: 'power2.in' }, 0);
+    if (k === 'cover') tl.to($$('.cv-han, .cv-title, .cv-rule, .cv-author, .cv-chips, .han-cols', s), { opacity: 0, y: -30, duration: .45, stagger: .04, ease: 'power2.in' }, 0);
+    if (k === 'end') {
+      tl.to(D, { u: 1, duration: .9, ease: 'power2.in' }, 0).set(dustC, { visibility: 'hidden' }, .9)
+        .to($$('.end-sub, .end-han, .end-pa, .end-credit', s), { opacity: 0, duration: .4 }, 0);
+    }
+    tl.set(s, { visibility: 'hidden' }, k === 'end' ? .9 : .6);
+    return k === 'end' ? .7 : .45;
+  }
+
+  /* ---------------- điều hướng ---------------- */
+  let cur = -1, tl = null;
+  function go(i, dir = 1, instant = false) {
+    if (i < 0 || i >= N || i === cur) return;
+    const from = cur >= 0 ? slides[cur] : null, to = slides[i];
+    cur = i; hud();
+    if (tl) { tl.progress(1); tl.kill(); tl = null; }
+    gsap.set(portal, { visibility: 'hidden' }); P.on = 0;
+    if (instant || STILL) {
+      hideAll(to);
+      Object.assign(W, cam0(i), { expo: 1, flS: 0 });
+      gsap.set(cam, { clearProps: 'all' }); gsap.set([flashEl, leak, flare], { opacity: 0 });
+      settle(to);
+      if (to.dataset.kind === 'end') { buildDust(); D.u = 0; gsap.set(dustC, { visibility: 'visible' }); } else { D.u = 1; gsap.set(dustC, { visibility: 'hidden' }); }
+      return;
+    }
+    tl = gsap.timeline({ onComplete: () => { tl = null; } });
+    tl.data = { block: 0 };
+    const at = from ? exitSlide(tl, from, dir) : 0;
+    const k = to.dataset.kind;
+    if (dir < 0 || RM) {
+      // lùi lại: hiện ngay trạng thái đầy đủ, chỉ mờ dần vào
+      settle(to); gsap.set(to, { visibility: 'hidden' });
+      tl.to(W, Object.assign(cam0(i), { duration: 1.1, ease: 'power2.inOut' }), 0).set(to, { visibility: 'visible' }, at);
+      const parts = $$('.panel, .ghost, .qtext, .cv, .han-cols, .end-sub, .end-han, .end-pa, .end-credit', to);
+      tl.fromTo(parts, { opacity: 0 }, { opacity: 1, duration: .5, ease: 'power1.out', stagger: .05 }, at);
+      if (k === 'end') { buildDust(); tl.set(dustC, { visibility: 'visible' }, at).fromTo(D, { u: 1 }, { u: 0, duration: 1.2, ease: 'power2.out', immediateRender: false }, at); }
+      tl.data.block = at + .3;
+      return;
+    }
+    if (k === 'cover') enterCover(tl, to, at, false);
+    else if (k === 'q') enterQ(tl, to, at, i, dir);
+    else if (k === 'c') enterContent(tl, to, at, i);
+    else enterEnd(tl, to, at, i);
+  }
+  function nav(d) {
+    hideHint();
+    if (tl && tl.isActive() && tl.time() < tl.data.block) { tl.progress(1); return; }   // bấm khi đang chạy hiệu ứng: hiện xong ngay
+    go(cur + d, d);
+  }
+  function intro() {
+    hideAll(); cur = 0; hud();
+    tl = gsap.timeline({ onComplete: () => { tl = null; } }); tl.data = { block: 0 };
+    enterCover(tl, slides[0], 0, true);
+    gsap.to(hint, { opacity: 1, duration: .6, delay: 7.2 });
+    gsap.to(hint, { opacity: 0, duration: .6, delay: 12 });
+  }
+  function replay() {
+    const i = cur; if (tl) { tl.progress(1); tl.kill(); tl = null; }
+    gsap.set(slides[i], { visibility: 'hidden' }); cur = -1;
+    if (i === 0) intro(); else go(i, 1);
+  }
+  function hideHint() { gsap.killTweensOf(hint); gsap.to(hint, { opacity: 0, duration: .3 }); }
+
+  /* ---------------- thanh điều khiển ---------------- */
+  const hudEl = $('#hud'), barFill = $('#barFill'), count = $('#count');
+  const pad = (n) => String(n).padStart(2, '0');
+  function hud() { barFill.style.width = `${(cur / (N - 1)) * 100}%`; count.textContent = `${pad(cur + 1)} / ${pad(N)}`; }
+  let hudT = 0;
+  function pokeHud() { hudEl.classList.add('show'); clearTimeout(hudT); hudT = setTimeout(() => hudEl.classList.remove('show'), 2600); }
+  addEventListener('mousemove', pokeHud);
+  function fullscreen() {
+    const d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const e = d.documentElement; (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e); }
+  }
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bFs').addEventListener('click', fullscreen);
+  hudEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+  hudEl.addEventListener('pointerup', (e) => e.stopPropagation());
+
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    const k = e.key, onBtn = e.target.tagName === 'BUTTON';
+    if (['ArrowRight', 'PageDown', 'ArrowDown'].includes(k) || (!onBtn && (k === ' ' || k === 'Enter'))) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); go(0, -1); }
+    else if (k === 'End') { e.preventDefault(); go(N - 1, 1); }
+    else if (k === 'f' || k === 'F') fullscreen();
+    else if (k === 'r' || k === 'R') replay();
+  });
+  const vp = $('#vp'); let down = null;
+  vp.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  vp.addEventListener('pointerup', (e) => {
+    if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { nav(dx < 0 ? 1 : -1); return; }
+    const r = stage.getBoundingClientRect();
+    nav((e.clientX - r.left) / r.width < .3 ? -1 : 1);
+  });
+
+  /* ---------------- khởi động ---------------- */
+  async function boot() {
+    const fontsReady = document.fonts ? Promise.all([
+      document.fonts.load('700 100px "Cormorant Garamond"', 'Cảm ơn 456'),
+      document.fonts.load('italic 600 40px "Cormorant Garamond"', 'ạ'),
+      document.fonts.load('400 33px "Be Vietnam Pro"', 'ạ'),
+      document.fonts.load('900 60px "Noto Serif TC"', '洋婦行'),
+    ]).then(() => document.fonts.ready) : Promise.resolve();
+    await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 3500))]);
+    prepText();
+    ['4', '5', '6'].forEach(glyph);
+    gsap.ticker.add(frame);
+    const h = parseInt(location.hash.slice(1), 10) - 1;
+    if (STILL || (h > 0 && h < N)) go(h >= 0 && h < N ? h : 0, 1, true);
+    else intro();
+    window.__deck = { go, nav, replay, n: N, get cur() { return cur; }, get busy() { return !!(tl && tl.isActive()); }, get tl() { return tl; }, ready: true };
+  }
+  boot();
+})();
+
+</script>

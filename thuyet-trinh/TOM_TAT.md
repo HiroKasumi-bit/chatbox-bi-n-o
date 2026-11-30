@@ -53,7 +53,16 @@ Cập nhật: 28/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` c
 - Mỗi hiệu ứng là `demos/NN-ten.html` chạy trên khung chung `lib/stage.js` (sân khấu 1920×1080, chạm/vuốt, phát lại, tự chạy, bảng "Cách làm"). Danh mục ở `effects.js`.
 - Người dùng có thể nói "dùng hiệu ứng #04" khi làm bài mới.
 
+## 7. "Dương phụ hành" (Cao Bá Quát) · Câu 4–6 · slide HTML "Đêm trăng trên biển"
+- Link: (xem tin nhắn bàn giao, ghi lại ở đây khi có) · thư mục `thuyet-trinh/duong-phu-hanh/` → `Duong_phu_hanh_offline.zip`, `Duong_phu_hanh_slides.pdf` (11 trang), `nguon/`.
+- Nội dung = Google Doc `1qCPC3m_v5TPyf1lIebjFb-9rpMtFargoWcmc50AQcWg` (Câu 4, 5, 6), **giữ nguyên từng chữ**. Sửa duy nhất (người dùng đồng ý): "Tác giả thể tâm hồn" → "Tác giả thể **hiện** tâm hồn".
+- Đã báo người dùng, chưa sửa (chờ quyết): đoạn Câu 5 có "Tâm trạng của **nhân trạng** nhân vật trữ tình" (thừa chữ "nhân trạng"); Câu 4 có `"Tây Dương thiếu phụ y như tuyết"  áo trắng như tuyết` = câu thơ phiên âm (đúng, đã đối chiếu Thi viện) + lời giải nghĩa, chỉ thiếu dấu nối.
+- Người dùng muốn thêm slide bìa + slide kết "cực nhiều hiệu ứng kiểu TikTok", phong cách "Đêm trăng trên biển".
+- Cách dựng: `nguon/build_content.py` (Doc HTML → `content.json`) → `build_html.py` (ráp vào `deck.src.html` → `deck.html` offline + `duong_phu_hanh.html` online) → `qa.js` (so chữ từng kí tự với content.json, chụp ảnh) → `package.py <thư mục ảnh still>` (PDF + zip). Font offline: `get_fonts.py`.
+- Kỹ thuật: shader WebGL biển đêm (trăng, sao, vệt trăng, đèn lồng soi nước), thuyền SVG, góc máy từng slide trong mảng `CAM` của `app.js`; cổng chữ số 4/5/6 vẽ bằng canvas 2D rồi phóng xuyên qua; chữ hiện từng từ (span nội tuyến, không đổi kí tự); "Cảm ơn" ghép từ hạt (`lib/cat-bui.js`).
+
 ## Bài học kỹ thuật (để không lặp lỗi)
+- Mặt nạ SVG phóng to hàng chục lần rất nặng (máy không có card đồ hoạ treo luôn) → vẽ bằng canvas 2D (`destination-out`).
 - Trang đăng online tự thêm `img{max-width:100%}` → ảnh trong khung phóng to bị méo. Phải đặt `max-width:none` cho ảnh đó, và khi chạy thử thì chèn quy tắc này vào trang để kiểm tra giống bản online.
 - GSAP: bật `gsap.ticker.lagSmoothing(0)` để hiệu ứng kết thúc đúng giờ trên máy yếu.
 - Kiểm tra: dùng Playwright bấm qua từng nhịp, chụp màn hình, ghép thành bảng xem nhanh (`qa.js`, `sheet.py`, `ovcheck.js`, `pdfcap.js`).

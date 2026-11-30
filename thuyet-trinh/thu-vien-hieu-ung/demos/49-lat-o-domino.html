@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#49 Lật ô domino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #7fdcff; --letterbox: #000; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: #000; font-family: var(--body); color: #fff; }
+  .s img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .s::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.65), transparent 42%); }
+  .cap { position: absolute; left: 110px; bottom: 100px; z-index: 2; width: 1100px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 700 86px/1 var(--display); margin: 14px 0 10px; letter-spacing: -.02em; }
+  .p { font: 400 30px/1.45 var(--body); margin: 0; }
+  .tiles { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(9, 1fr); perspective: 1400px; visibility: hidden; }
+  .tile { position: relative; transform-style: preserve-3d; }
+  .tile i { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background-size: 1920px 1080px; background-repeat: no-repeat; }
+  .tile i.b { transform: rotateY(180deg); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s" data-img="saturn"><img src="../img/nasa/saturn.jpg" alt="Sao Thổ"><div class="cap"><div class="k fx">Cassini · 2009</div><h1 class="h fx">Sao Thổ</h1><p class="p fx">Chạm vào bất kì đâu: các ô lật như sóng lan ra từ đúng chỗ bạn chạm.</p></div></section>
+  <section class="s" data-img="jupiter"><img src="../img/nasa/jupiter.jpg" alt="Sao Mộc"><div class="cap"><div class="k fx">Hubble · 2014</div><h2 class="h fx">Sao Mộc</h2><p class="p fx">Hành tinh lớn nhất Hệ Mặt Trời.</p></div></section>
+  <section class="s" data-img="earth"><img src="../img/nasa/earth.jpg" alt="Trái Đất"><div class="cap"><div class="k fx">Apollo 17 · 1972</div><h2 class="h fx">Trái Đất</h2><p class="p fx">Ảnh "Viên bi xanh" nổi tiếng.</p></div></section>
+  <section class="s" data-img="crab"><img src="../img/nasa/crab.jpg" alt="Tinh vân Con Cua"><div class="cap"><div class="k fx">Hubble</div><h2 class="h fx">Tinh vân Con Cua</h2><p class="p fx">Tàn tích siêu tân tinh năm 1054.</p></div></section>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#49 · Lật ô domino</h2>
+  <p>Màn hình chia thành 16 × 9 = 144 ô vuông. Mỗi ô là một tấm thẻ hai mặt: mặt trước là mảnh của ảnh cũ, mặt sau là mảnh của ảnh mới. Các ô lần lượt lật theo làn sóng lan ra từ đúng chỗ người xem chạm (bấm phím thì lan từ giữa).</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Mỗi mặt là một <code>i</code> có <code>background-image</code> cả bức ảnh, <code>background-size: 1920px 1080px</code> và <code>background-position</code> âm đúng toạ độ ô, nên ghép lại thành ảnh nguyên vẹn.</li>
+    <li>Ô có <code>transform-style: preserve-3d</code>, mặt sau xoay sẵn 180°, cả hai <code>backface-visibility: hidden</code>.</li>
+    <li>GSAP stagger dạng lưới: <code>stagger: { grid: [9, 16], from: chỉ số ô được chạm, amount: 0.9 }</code>, mỗi ô <code>rotationY: 0 → 180</code>, 0,7 s <code>power2.inOut</code>.</li>
+    <li>Xong thì giấu lớp ô, hiện slide thật ở dưới (cùng ảnh nên không thấy chỗ nối).</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>GSAP stagger lưới (grid stagger), hiệu ứng bảng lật kiểu sân bay, Codrops Grid Loading Effects.</li>
+    <li>Ảnh NASA (phạm vi công cộng).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const COLS = 16, ROWS = 9, TW = 1920 / COLS, TH = 1080 / ROWS;
+  const box = document.getElementById('tiles');
+  const tiles = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = document.createElement('div'); t.className = 'tile';
+    t.innerHTML = `<i class="f" style="background-position:${-c * TW}px ${-r * TH}px"></i><i class="b" style="background-position:${-c * TW}px ${-r * TH}px"></i>`;
+    box.append(t); tiles.push(t);
+  }
+  const fronts = tiles.map((t) => t.firstChild), backs = tiles.map((t) => t.lastChild);
+  let tap = null;
+  addEventListener('pointerdown', (e) => { const r = Stage.el.getBoundingClientRect(); tap = { x: (e.clientX - r.left) / Stage.scale, y: (e.clientY - r.top) / Stage.scale }; });
+  addEventListener('keydown', () => { tap = null; });
+  function flipTo(from, to) {
+    const a = `url(../img/nasa/${from.dataset.img}.jpg)`, b = `url(../img/nasa/${to.dataset.img}.jpg)`;
+    fronts.forEach((f) => (f.style.backgroundImage = a)); backs.forEach((k) => (k.style.backgroundImage = b));
+    const p = tap && tap.x >= 0 && tap.x <= 1920 ? tap : { x: 960, y: 540 };
+    const idx = Math.min(ROWS - 1, Math.floor(p.y / TH)) * COLS + Math.min(COLS - 1, Math.floor(p.x / TW));
+    gsap.set(tiles, { rotationY: 0 }); gsap.set(box, { visibility: 'visible' });
+    return gsap.timeline({ onComplete: () => gsap.set(box, { visibility: 'hidden' }) })
+      .set(from.querySelectorAll('.fx'), { autoAlpha: 0 }, 0)
+      .to(tiles, { rotationY: 180, duration: 0.7, ease: 'power2.inOut', stagger: { grid: [ROWS, COLS], from: idx, amount: 0.9 } }, 0)
+      .set(from, { autoAlpha: 0 }, 0.05)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 1.4);
+  }
+  Stage.init({
+    id: '49',
+    name: 'Lật ô domino',
+    transition: flipTo,
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

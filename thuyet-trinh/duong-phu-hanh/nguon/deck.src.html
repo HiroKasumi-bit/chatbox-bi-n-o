@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dương phụ hành</title>
+<!--FONTS-->
+<style>
+  :root {
+    color-scheme: dark;
+    --night: #050b1a; --sea: #0b1d3a; --moon: #f6efdc; --silver: #c9d3e6; --lantern: #ffb85c; --amber: #ffd08a; --ink: #e9edf6;
+    --serif: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+    --sans: "Be Vietnam Pro", system-ui, sans-serif;
+    --han: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+  html, body { margin: 0; height: 100%; background: #02050d; overflow: hidden; }
+  .vp { position: fixed; inset: 0; overflow: hidden; background: #02050d; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); overflow: hidden;
+    background: linear-gradient(#030817 0%, #0a1733 55%, #0b1d3a 64%, #050b1a 100%); font-family: var(--sans); color: var(--ink); cursor: default; }
+  .cam { position: absolute; inset: 0; }
+  #sea, #glints, #dust { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+  #glints { pointer-events: none; mix-blend-mode: screen; z-index: 6; }
+  #dust { pointer-events: none; z-index: 7; visibility: hidden; }
+  #ship { position: absolute; left: 0; top: 0; width: 400px; height: 300px; transform-origin: 0 0; z-index: 2; overflow: visible; }
+  .slide { position: absolute; inset: 0; visibility: hidden; z-index: 5; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* chữ tách từng từ để hiện dần: span nội tuyến nên xuống dòng y như chữ gốc */
+  .w { position: relative; }
+
+  /* ---------- slide nội dung ---------- */
+  .content { display: flex; align-items: center; padding: 0 110px; }
+  .content.right { justify-content: flex-end; }
+  .panel { position: relative; width: 1080px; padding: 62px 72px 66px; border-radius: 30px; overflow: hidden;
+    background: rgba(4, 10, 24, .68); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid rgba(201, 211, 230, .16); box-shadow: 0 40px 120px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  .panel::before { content: ""; position: absolute; inset: -30% -10%; pointer-events: none;
+    background: linear-gradient(105deg, transparent 42%, rgba(246, 239, 220, .13) 50%, transparent 58%); transform: translateX(var(--g, -110%)); }
+  .panel::after { content: ""; position: absolute; left: 72px; right: 72px; top: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 184, 92, .7), transparent); opacity: var(--top, .6); }
+  .para { position: relative; margin: 0; font: 400 33px/1.56 var(--sans); color: var(--ink); }
+  .para + .para { margin-top: 26px; }
+  .dense .para { font-size: 31.5px; line-height: 1.55; }
+  .dense .para + .para { margin-top: 22px; }
+  .para b { font-weight: 700; color: var(--moon); text-shadow: 0 0 calc(var(--gl, 0) * 26px) rgba(255, 184, 92, calc(var(--gl, 0) * .85)); }
+  .para i { font: italic 600 1.2em/1 var(--serif); color: var(--amber); padding-bottom: 4px;
+    background: linear-gradient(var(--lantern), var(--lantern)) 0 100% / var(--u, 0%) 2px no-repeat; }
+  .dash { color: var(--lantern); font-weight: 700; }
+  .para.head { font-size: 40px; line-height: 1.3; }
+  .para.head b { color: var(--lantern); letter-spacing: .02em; }
+
+  /* ---------- slide câu hỏi ---------- */
+  .q::before { content: ""; position: absolute; inset: 0; background: radial-gradient(52% 46% at 62% 56%, rgba(2, 6, 16, .7), rgba(2, 6, 16, 0) 100%); }
+  .ghost { position: absolute; left: 70px; top: 50%; margin-top: -500px; height: 1000px; font: 700 980px/1 var(--serif); font-variant-numeric: lining-nums;
+    color: transparent; -webkit-text-stroke: 2px rgba(201, 211, 230, .32); pointer-events: none; }
+  .qtext { position: absolute; left: 640px; right: 150px; top: 50%; transform: translateY(-50%); margin: 0;
+    font: 600 56px/1.36 var(--serif); color: var(--moon); text-wrap: pretty; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
+  .qtext b { color: var(--lantern); font-weight: 700;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, .6), calc(var(--ca, 0) * -1px) 0 rgba(255, 60, 110, calc(var(--ca, 0) * .05)), calc(var(--ca, 0) * 1px) 0 rgba(60, 220, 255, calc(var(--ca, 0) * .05)); }
+  .qtext.short { font-size: 66px; }
+
+  /* ---------- bìa ---------- */
+  .cv { position: absolute; left: 150px; top: 238px; width: 1200px; }
+  .cv-han { font: 900 66px/1 var(--han); color: var(--lantern); letter-spacing: .34em; text-shadow: 0 0 30px rgba(255, 184, 92, .45); }
+  .cv-title { margin: 30px 0 0 -8px; font: 700 184px/.95 var(--serif); color: var(--moon); letter-spacing: -.01em; white-space: nowrap;
+    text-shadow: 0 0 46px rgba(246, 239, 220, .28),
+      calc(var(--ca, 0) * -1px) 0 rgba(255, 60, 110, calc(var(--ca, 0) * .06)), calc(var(--ca, 0) * 1px) 0 rgba(60, 220, 255, calc(var(--ca, 0) * .06)); }
+  .cv-title .wd { display: inline-block; white-space: nowrap; }
+  .cv-title .ch { display: inline-block; }
+  .cv-rule { width: 560px; height: 2px; margin: 34px 0 30px; background: linear-gradient(90deg, var(--lantern), rgba(201, 211, 230, .5) 60%, transparent); transform-origin: 0 50%; }
+  .cv-author { margin: 0; font: 600 34px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--silver); }
+  .cv-epi { margin: 34px 0 0; font: italic 500 40px/1.4 var(--serif); color: #d9e0ee; }
+  .cv-chips { display: flex; gap: 16px; margin-top: 40px; }
+  .cv-chips span { font: 600 24px/1 var(--sans); letter-spacing: .12em; color: var(--moon); padding: 14px 24px; border-radius: 999px;
+    border: 1px solid rgba(255, 184, 92, .55); background: rgba(255, 184, 92, .1); }
+  .han-cols { position: absolute; right: 70px; top: 80px; height: 400px; writing-mode: vertical-rl; font: 500 40px/1.45 var(--han); letter-spacing: .3em;
+    color: rgba(246, 239, 220, .2); }
+  .han-cols span { display: block; }
+
+  /* ---------- kết ---------- */
+  .end-sub { position: absolute; left: 0; right: 0; top: 716px; margin: 0; text-align: center; font: italic 500 50px/1 var(--serif); letter-spacing: .14em; color: var(--silver); }
+  .end-han { position: absolute; right: 150px; top: 150px; writing-mode: vertical-rl; font: 900 76px/1 var(--han); letter-spacing: .16em; color: var(--moon);
+    text-shadow: 0 0 34px rgba(246, 239, 220, .35); }
+  .end-pa { position: absolute; right: 262px; top: 166px; margin: 0; writing-mode: vertical-rl; font: italic 500 34px/1 var(--serif); letter-spacing: .06em; color: var(--amber); }
+  .end-credit { position: absolute; left: 0; right: 0; bottom: 92px; margin: 0; text-align: center; font: 500 22px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: rgba(201, 211, 230, .72); }
+
+  /* ---------- lớp hiệu ứng ---------- */
+  #portal { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 20; visibility: hidden; pointer-events: none; }
+  .flare { position: absolute; left: 0; top: 0; width: 1700px; height: 8px; margin: -4px 0 0 -850px; z-index: 8; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(170, 200, 255, .55) 30%, rgba(255, 252, 240, 1) 50%, rgba(170, 200, 255, .55) 70%, transparent); filter: blur(1.5px); mix-blend-mode: screen; }
+  .leak { position: absolute; top: -360px; left: 0; width: 620px; height: 1800px; z-index: 30; pointer-events: none; opacity: 0; mix-blend-mode: screen; rotate: 20deg; filter: blur(36px);
+    background: linear-gradient(90deg, transparent, rgba(255, 120, 70, .45) 22%, rgba(255, 196, 120, .8) 48%, rgba(255, 90, 130, .4) 72%, transparent); }
+  .flash { position: absolute; inset: 0; z-index: 31; background: #fff8ea; opacity: 0; pointer-events: none; }
+  .grain { position: absolute; inset: -60px; z-index: 32; pointer-events: none; opacity: .09; mix-blend-mode: overlay; animation: grain .5s steps(4) infinite; background-size: 256px 256px; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 18px); } 50% { transform: translate(22px, -26px); } 75% { transform: translate(-14px, -10px); } 100% { transform: translate(0, 0); } }
+  .vig { position: absolute; inset: 0; z-index: 33; pointer-events: none; background: radial-gradient(120% 95% at 50% 46%, transparent 58%, rgba(0, 0, 0, .55)); }
+
+  /* ---------- điều khiển ---------- */
+  .hud { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 40; display: flex; align-items: center; gap: 22px; padding: 0 44px;
+    opacity: 0; transition: opacity .4s; background: linear-gradient(transparent, rgba(2, 5, 13, .55)); }
+  .hud.show { opacity: 1; }
+  .hud .bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(201, 211, 230, .16); overflow: hidden; }
+  .hud .bar i { display: block; height: 100%; width: 0; background: var(--lantern); transition: width .7s cubic-bezier(.2, .7, .2, 1); }
+  .hud .ct { font: 600 22px/1 var(--sans); letter-spacing: .1em; color: var(--silver); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+  .hud button { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(201, 211, 230, .25); background: rgba(5, 11, 26, .6); color: var(--moon);
+    display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .hud button:hover { border-color: var(--lantern); color: var(--lantern); }
+  .hud button:focus-visible { outline: 3px solid var(--lantern); outline-offset: 3px; }
+  .hud svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hint { position: absolute; left: 50%; bottom: 112px; z-index: 41; transform: translateX(-50%); font: 500 24px/1 var(--sans); color: var(--silver); letter-spacing: .04em;
+    padding: 16px 28px; border-radius: 999px; background: rgba(5, 11, 26, .7); border: 1px solid rgba(201, 211, 230, .2); opacity: 0; pointer-events: none; white-space: nowrap; }
+  .still .hud, .still .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="vp" id="vp"><div class="stage" id="stage">
+  <div class="cam" id="cam">
+    <canvas id="sea" width="1280" height="720" aria-hidden="true"></canvas>
+
+    <svg id="ship" viewBox="0 0 400 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="lg"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".28" stop-color="#ffb85c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="shipG">
+        <g stroke="#7d8fb4" stroke-opacity=".35" stroke-width="1.2" fill="none">
+          <path d="M196 34 L396 196 M196 34 L4 184 M308 78 L396 196 M40 104 L4 184"/>
+        </g>
+        <g stroke="#03070f" stroke-linecap="round">
+          <path d="M196 214 V34" stroke-width="5"/><path d="M300 214 L308 78" stroke-width="4"/><path d="M40 188 V104" stroke-width="3.5"/>
+        </g>
+        <g fill="#050b19" stroke="#02050c" stroke-width="2">
+          <path d="M150 46 L248 38 Q264 120 258 204 L142 208 Q133 124 150 46 Z"/>
+          <path d="M262 86 L336 80 Q346 146 340 206 L266 208 Q257 146 262 86 Z"/>
+          <path d="M14 114 L72 108 Q80 150 76 186 L18 188 Q10 150 14 114 Z"/>
+        </g>
+        <g fill="none" stroke="#1c2945" stroke-opacity=".9" stroke-width="2">
+          <path d="M147 74 Q200 66 252 70 M144 102 Q200 94 255 98 M143 130 Q200 122 257 126 M142 158 Q200 150 258 154 M142 184 Q200 176 258 180"/>
+          <path d="M261 112 Q300 106 339 110 M261 138 Q300 132 341 136 M262 164 Q300 158 341 162 M263 188 Q300 182 341 186"/>
+          <path d="M13 136 Q44 130 74 134 M13 160 Q44 154 76 158"/>
+        </g>
+        <path d="M150 46 L248 38 M262 86 L336 80 M14 114 L72 108" fill="none" stroke="#c9d3e6" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M196 34 L224 40 L196 47 Z" fill="#c2413b" opacity=".85"/>
+        <path d="M4 184 L58 188 L64 214 L330 214 L396 196 L378 228 C350 250 300 262 210 262 L120 262 C70 262 30 250 14 234 Z" fill="#02050c"/>
+        <path d="M64 214 L330 214 L396 196" fill="none" stroke="#8fa3c8" stroke-opacity=".28" stroke-width="1.5"/>
+        <g id="lamps">
+          <g transform="translate(12 196)"><circle r="20" fill="url(#lg)"/><circle r="3.6" fill="#fff1d6"/></g>
+          <g transform="translate(118 206)"><circle r="16" fill="url(#lg)"/><circle r="3" fill="#fff1d6"/></g>
+          <g transform="translate(232 206)"><circle r="16" fill="url(#lg)"/><circle r="3" fill="#fff1d6"/></g>
+          <g transform="translate(386 204)"><circle r="20" fill="url(#lg)"/><circle r="3.6" fill="#fff1d6"/></g>
+          <g transform="translate(196 58)"><circle r="14" fill="url(#lg)"/><circle r="2.8" fill="#fff1d6"/></g>
+        </g>
+      </g>
+    </svg>
+
+    <canvas id="glints" width="960" height="540" aria-hidden="true"></canvas>
+    <div class="flare" id="flare" aria-hidden="true"></div>
+
+    <!-- 1 · Bìa -->
+    <section class="slide cover" data-kind="cover" aria-label="Bìa">
+      <div class="han-cols" lang="zh-Hant" aria-hidden="true"><span>西洋少婦衣如雪</span><span>獨憑郎肩坐清月</span><span>卻望南船燈火明</span><span>把袂喃喃向郎說</span><span>一碗醍醐手懶持</span><span>夜寒無那海風吹</span><span>翻身更倩郎扶起</span><span>豈識南人有別離</span></div>
+      <div class="cv">
+        <div class="cv-han" lang="zh-Hant">洋婦行</div>
+        <h1 class="cv-title" id="title">Dương phụ hành</h1>
+        <div class="cv-rule"></div>
+        <p class="cv-author">Cao Bá Quát</p>
+        <p class="cv-epi">Tây Dương thiếu phụ y như tuyết,<br>Độc bằng lang kiên toạ thanh nguyệt.</p>
+        <div class="cv-chips"><span>Câu 4</span><span>Câu 5</span><span>Câu 6</span></div>
+      </div>
+    </section>
+
+    <!-- 2 · Câu 4 -->
+    <section class="slide q" data-kind="q" data-num="4">
+      <div class="ghost" aria-hidden="true">4</div>
+      <p class="qtext">{{P0}}</p>
+    </section>
+
+    <!-- 3 · Câu 4: điểm nhìn nhà Nho -->
+    <section class="slide content left dense" data-kind="c">
+      <div class="panel"><p class="para">{{P1}}</p><p class="para">{{P2}}</p></div>
+    </section>
+
+    <!-- 4 · Câu 4: điểm nhìn nhà thơ -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para">{{P3}}</p><p class="para">{{P4}}</p></div>
+    </section>
+
+    <!-- 5 · Câu 5 -->
+    <section class="slide q" data-kind="q" data-num="5">
+      <div class="ghost" aria-hidden="true">5</div>
+      <p class="qtext">{{P5}}</p>
+    </section>
+
+    <!-- 6 · Câu 5: tâm trạng + dẫn chứng -->
+    <section class="slide content left" data-kind="c">
+      <div class="panel"><p class="para">{{P6}}</p><p class="para">{{P7}}</p></div>
+    </section>
+
+    <!-- 7 · Câu 5: ý nghĩa -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para head">{{P8}}</p><p class="para">{{P9}}</p><p class="para">{{P10}}</p></div>
+    </section>
+
+    <!-- 8 · Câu 6 -->
+    <section class="slide q" data-kind="q" data-num="6">
+      <div class="ghost" aria-hidden="true">6</div>
+      <p class="qtext short">{{P11}}</p>
+    </section>
+
+    <!-- 9 · Câu 6: tâm hồn, tư tưởng -->
+    <section class="slide content left" data-kind="c">
+      <div class="panel"><p class="para">{{P12}}</p></div>
+    </section>
+
+    <!-- 10 · Câu 6: hai ý chính -->
+    <section class="slide content right" data-kind="c">
+      <div class="panel"><p class="para">{{P13}}</p><p class="para">{{P14}}</p></div>
+    </section>
+
+    <!-- 11 · Kết -->
+    <section class="slide end" data-kind="end" aria-label="Cảm ơn">
+      <h2 class="sr">Cảm ơn đã lắng nghe</h2>
+      <p class="end-sub" aria-hidden="true">đã lắng nghe</p>
+      <div class="end-han" lang="zh-Hant" aria-hidden="true">豈識南人有別離</div>
+      <p class="end-pa">Khởi thức Nam nhân hữu biệt ly!</p>
+      <p class="end-credit">Dương phụ hành · Cao Bá Quát</p>
+    </section>
+
+    <canvas id="dust" width="1920" height="1080" aria-hidden="true"></canvas>
+  </div>
+
+  <canvas id="portal" width="1920" height="1080" aria-hidden="true"></canvas>
+
+  <div class="leak" id="leak" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="grain" id="grain" aria-hidden="true"></div>
+  <div class="vig" aria-hidden="true"></div>
+
+  <div class="hint" id="hint">Bấm → hoặc chạm màn hình để chuyển · F: toàn màn hình</div>
+  <div class="hud" id="hud">
+    <button type="button" id="bPrev" aria-label="Slide trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="bNext" aria-label="Slide sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="ct" id="count">01 / 11</span>
+    <button type="button" id="bFs" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="lib/cat-bui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
