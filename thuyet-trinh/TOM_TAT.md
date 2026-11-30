@@ -57,16 +57,21 @@ Cập nhật: 28/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` c
 - Link: https://claude.ai/artifact/6GjHrjPMB8EWjZTZG6RzUf · thư mục `thuyet-trinh/duong-phu-hanh/` → `Duong_phu_hanh_offline.zip`, `Duong_phu_hanh_slides.pdf` (11 trang), `nguon/`.
 - Nội dung = Google Doc `1qCPC3m_v5TPyf1lIebjFb-9rpMtFargoWcmc50AQcWg` (Câu 4, 5, 6), **giữ nguyên từng chữ**. Sửa duy nhất (người dùng đồng ý): "Tác giả thể tâm hồn" → "Tác giả thể **hiện** tâm hồn".
 - Đã báo người dùng, chưa sửa (chờ quyết): đoạn Câu 5 có "Tâm trạng của **nhân trạng** nhân vật trữ tình" (thừa chữ "nhân trạng"); Câu 4 có `"Tây Dương thiếu phụ y như tuyết"  áo trắng như tuyết` = câu thơ phiên âm (đúng, đã đối chiếu Thi viện) + lời giải nghĩa, chỉ thiếu dấu nối.
-- Người dùng muốn thêm slide bìa + slide kết "cực nhiều hiệu ứng kiểu TikTok", phong cách "Đêm trăng trên biển".
-- Cách dựng: `nguon/build_content.py` (Doc HTML → `content.json`) → `build_html.py` (ráp vào `deck.src.html` → `deck.html` offline + `duong_phu_hanh.html` online) → `qa.js` (so chữ từng kí tự với content.json, chụp ảnh tĩnh) + `qa_live.js` (chụp hiệu ứng quay chậm 10 lần; máy chủ không có card đồ hoạ thì đừng dừng đồng hồ GSAP, sẽ treo) → `package.py <thư mục ảnh still>` (PDF + zip). Font offline: `get_fonts.py`.
-- Kỹ thuật: shader WebGL biển đêm (trăng, sao, vệt trăng, đèn lồng soi nước), thuyền SVG, góc máy từng slide trong mảng `CAM` của `app.js`; cổng chữ số 4/5/6 vẽ bằng canvas 2D rồi phóng xuyên qua; chữ hiện từng từ (span nội tuyến, không đổi kí tự); "Cảm ơn" ghép từ hạt (`lib/cat-bui.js`).
+- Bản 1 (30/11): shader biển tự vẽ, thuyền SVG, hạt sáng, ô kính → người dùng chê "AI slop" (điểm sáng khó chịu, biển/thuyền/trăng giả, ô kính vuông, hiệu ứng nổ), lùi slide hay bị lố.
+- **Bản 2 (1/12, đang dùng):** theo yêu cầu "ảnh chụp thật, bầu trời thật đẹp vĩ đại", chữ không khung (nền tối mờ dần), số câu hiện mờ → rõ, bỏ nổ/loé/rung/tách màu, học hiệu ứng từ video TikTok:
+  - Ảnh thật Wikimedia Commons (tác giả + giấy phép trong `nguon/img/NGUON.md`, ghi ở slide cuối): Milky Way ×2 (Oliver Griebl), biển Andaman đêm trăng (Vyacheslav Argenberg), trăng trên biển (Wolfgang Weber), thuyền Hạ Long (aschaf, chỉnh thành đêm), thuyền buồm tách nền (Bernard Gagnon), mặt trăng (Gregory H. Revera).
+  - Hiệu ứng học từ TikTok (@jacobppt, @lourrutia.ppt, @webloved, @ux.edward, @chunbuns): ảnh tràn màn hình thu thành nửa khung (crop morph), chữ tiêu đề nằm sau cánh buồm, số câu lăn 4→5→6, phóng ra từ giữa mặt trăng ở slide kết, ảnh trôi chậm (Ken Burns), mặt nước gợn (shader).
+  - Điều hướng: bấm chuột/chạm ở đâu cũng là SANG slide (như PowerPoint); lùi = ←, chuột phải, vuốt phải, nút ◀ (nút không giữ tiêu điểm → hết lỗi "lùi lố" do Space/Enter kích hoạt lại nút ◀); giữ phím không chạy liên tục.
+- Cách dựng: `nguon/build_content.py` (Doc HTML → `content.json`) → `prep_img.py` (ảnh `img/goc/` → `img/*.jpg`, tách nền thuyền bằng rembg, `img/photos.js` data URI để WebGL đọc được cả khi mở file offline) → `build_html.py` (→ `deck.html` offline + `duong_phu_hanh.html` online; khi đăng online phải gửi kèm `img/photos.js` qua `files`) → `qa.js <dir> still` (so chữ 15/15, chụp tĩnh) + `qa_live.js <dir> 1 11 0.12 6` (quay chậm hiệu ứng) → `package.py <dir ảnh still>` (PDF + zip). Font offline: `get_fonts.py`.
+- Cách xem video TikTok (không cần skill): `pip install yt-dlp`, tìm link `tiktok.com/@user/video/<id>` bằng WebSearch (allowed_domains tiktok.com), tải từng video, `ffmpeg ... tile` để xem khung hình.
 
 ## Bài học kỹ thuật (để không lặp lỗi)
 - Mặt nạ SVG phóng to hàng chục lần rất nặng (máy không có card đồ hoạ treo luôn) → vẽ bằng canvas 2D (`destination-out`).
 - Trang đăng online tự thêm `img{max-width:100%}` → ảnh trong khung phóng to bị méo. Phải đặt `max-width:none` cho ảnh đó, và khi chạy thử thì chèn quy tắc này vào trang để kiểm tra giống bản online.
 - GSAP: bật `gsap.ticker.lagSmoothing(0)` để hiệu ứng kết thúc đúng giờ trên máy yếu.
 - Kiểm tra: dùng Playwright bấm qua từng nhịp, chụp màn hình, ghép thành bảng xem nhanh (`qa.js`, `sheet.py`, `ovcheck.js`, `pdfcap.js`).
-- Wikimedia Commons: tải qua `Special:FilePath/<tên file>?width=900` với User-Agent riêng, hay bị giới hạn 429 → chờ rồi thử lại; lấy tác giả/giấy phép bằng một lệnh API gộp. Openverse không vào được. TikTok không đọc được (người dùng gửi file mp4 thay thế).
+- Wikimedia Commons: chỉ xin ảnh thu nhỏ ở cỡ chuẩn (`Special:FilePath/<tên>?width=1920`, 960, 1280…); xin ảnh gốc hoặc cỡ lạ (2560) sẽ bị chặn "Too many requests" → chờ rồi thử lại; lấy tác giả/giấy phép bằng một lệnh API gộp. Openverse không vào được. TikTok: tải được từng video bằng yt-dlp (trang hashtag thì không).
+- WebGL không đọc được ảnh `file://` (bản offline) → nhúng ảnh dạng data URI trong một file .js.
 - Link Claude Docs của người dùng phải được chia sẻ mới đọc được; nếu không, nhờ dán nội dung.
 - pptxgenjs không cài sẵn toàn cục: `npm install pptxgenjs react-icons react react-dom sharp` trong thư mục làm việc.
 - Thư mục scratchpad bị xoá khi phiên kết thúc → mọi thứ cần giữ phải đưa vào repo và push.

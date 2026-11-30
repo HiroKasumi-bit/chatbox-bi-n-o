@@ -11,6 +11,11 @@ const fs = require('fs');
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(m.type(), m.text()); });
   await p.goto(`http://localhost:8803/deck.html?ts=${process.argv[5] || 0.1}#${from}`);
   await p.waitForFunction(() => window.__deck && window.__deck.ready);
+  if (from === 1) {   // quay chậm đoạn mở đầu
+    await p.evaluate(() => gsap.globalTimeline.timeScale(0.15));
+    for (let k = 0; k < 8; k++) { await p.screenshot({ path: `${out}/t01_${k}.png` }); console.log('mở đầu ảnh', k, await p.evaluate(() => window.__deck.tl ? window.__deck.tl.time().toFixed(2) : 'xong')); }
+    await p.evaluate(() => gsap.globalTimeline.timeScale(1));
+  }
   await p.waitForTimeout(800);
   for (let i = from; i < to; i++) {
     const T = Date.now();

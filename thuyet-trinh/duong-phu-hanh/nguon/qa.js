@@ -19,13 +19,13 @@ const fs = require('fs');
     if (got.length !== want.length) { console.log('SỐ ĐOẠN KHÁC', got.length, want.length); bad++; }
     want.forEach((w, i) => { if (got[i] !== w) { bad++; console.log('KHÁC đoạn', i, '\n  doc :', JSON.stringify(w), '\n  web :', JSON.stringify(got[i])); } });
     console.log(bad ? `CHỮ: ${bad} đoạn khác` : `CHỮ: ${want.length}/${want.length} đoạn khớp từng kí tự`);
-    console.log('font:', await p.evaluate(() => ['700 100px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '400 33px "Be Vietnam Pro"', '900 60px "Noto Serif TC"'].map((f) => document.fonts.check(f, 'ạ洋')).join(' ')));
+    console.log('font:', await p.evaluate(() => ['600 100px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '400 33px "Be Vietnam Pro"', '700 60px "Noto Serif TC"'].map((f) => document.fonts.check(f, 'ạ洋')).join(' ')));
     // chữ có tràn khỏi khung không
     const n = await p.evaluate(() => window.__deck.n);
     for (let i = 0; i < n; i++) {
       await p.evaluate((i) => window.__deck.go(i, 1, true), i);
       await p.waitForTimeout(i === n - 1 ? 1500 : 700);
-      const ov = await p.evaluate(() => { const s = [...document.querySelectorAll('.slide')].find((x) => getComputedStyle(x).visibility === 'visible'); const r = []; s.querySelectorAll('.panel, .qtext, .cv, .end-han, .end-pa').forEach((e) => { const b = e.getBoundingClientRect(); if (b.top < 0 || b.bottom > 1080 || b.left < 0 || b.right > 1920) r.push(e.className + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round).join(',')); }); return r; });
+      const ov = await p.evaluate(() => { const s = [...document.querySelectorAll('.slide')].find((x) => getComputedStyle(x).visibility === 'visible'); const r = []; s.querySelectorAll('.para, .qtext, .cv-title, .cv-epi, .end-title, .end-han, .end-pa, .end-credit').forEach((e) => { const b = e.getBoundingClientRect(); if (b.top < 0 || b.bottom > 1080 || b.left < 0 || b.right > 1920) r.push(e.className + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round).join(',')); }); return r; });
       if (ov.length) console.log('TRÀN slide', i + 1, ov);
       await p.screenshot({ path: `${out}/s${String(i + 1).padStart(2, '0')}.png` });
     }

@@ -33,6 +33,18 @@ Mỗi hiệu ứng có một demo chạy được trong `demos/`. Danh mục n�
 - **Trạng thái nghỉ phải đẹp và đầy đủ.** Dùng `gsap.from()` / `fromTo()` cho phần vào, để CSS giữ trạng thái cuối. Khi nhảy thẳng tới slide (nút Phát lại, chụp ảnh đại diện) mọi thứ vẫn hiện đủ.
 - **Tôn trọng `prefers-reduced-motion`:** khung tự đổi sang mờ chéo (crossfade) 0,45 s.
 
+### Bài học từ người dùng (1/12/2026): tránh kiểu "AI slop"
+Người dùng chê bộ "Dương phụ hành" bản 1 là "AI slop": hạt sáng bay lơ lửng, biển/trăng/thuyền tự vẽ trông giả, ô kính mờ vuông chứa chữ, hiệu ứng "nổ" (loé trắng, rung, tách màu đỏ-xanh, bụi bung). Cách sửa được khen hơn:
+- **Ảnh chụp thật** (Wikimedia Commons, NASA, ESO) thay cho cảnh vẽ bằng mã. Chỉ thêm chuyển động rất nhẹ: trôi chậm (Ken Burns 3–4 % trong 16 s), mặt nước gợn trong shader.
+- **Chữ đặt thẳng trên nền tối** (nửa màn hình tối, hoặc lớp phủ tối mờ dần), không bọc trong ô/khung kính.
+- **Học hiệu ứng từ video TikTok về slide** (tải bằng yt-dlp từng link `tiktok.com/@user/video/<id>`, tách khung bằng ffmpeg): những kiểu "thật" và được xem nhiều là
+  - ảnh tràn màn hình thu lại thành nửa khung, chữ hiện ở nửa còn lại (PowerPoint crop + Morph, @jacobppt);
+  - chữ tiêu đề nằm sau vật thể tách nền (Machu Picchu, nhà hát Opera – @jacobppt);
+  - số chương lăn dọc như đồng hồ đo (@lourrutia.ppt);
+  - phóng vào một chi tiết rồi chi tiết thành cảnh mới (@webloved);
+  - nền ảnh phóng chậm trong khi thẻ trượt vào (Figma Smart Animate, @ux.edward).
+- **Bấm chuột ở đâu cũng là sang slide** (như PowerPoint). Đừng chia "nửa trái = lùi": người trình bày hay bấm vào chữ bên trái rồi bị lùi. Nút trên thanh điều khiển phải không giữ tiêu điểm (`pointerdown` → `preventDefault`, `click` → `blur()`), nếu không bấm dấu cách sau đó sẽ kích hoạt lại nút ◀.
+
 ### Chữ tiếng Việt
 Font Google có bộ kí tự tiếng Việt (đã kiểm ngày 28/11/2026):
 

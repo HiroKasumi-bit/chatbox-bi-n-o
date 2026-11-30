@@ -338,13 +338,21 @@
   font-weight: 500;
   font-display: swap;
   src: url(f37.woff2) format('woff2');
-  unicode-range: U+4e00, U+4eba, U+5029, U+5225, U+5357, U+537b, U+5411, U+5439, U+5583, U+5750, U+591c, U+5982, U+5a66, U+5bd2, U+5c11, U+6191, U+61f6, U+624b, U+6276, U+628a, U+6301, U+660e, U+66f4, U+6708-6709, U+671b, U+6d0b, U+6d77, U+6e05, U+706b, U+7121, U+71c8, U+7368, U+7897, U+7ffb, U+80a9, U+8239, U+884c, U+8863, U+8882, U+897f, U+8aaa, U+8b58, U+8c48, U+8d77, U+8eab, U+90a3, U+90ce, U+918d, U+9190, U+96e2, U+96ea, U+98a8;
+  unicode-range: U+4eba, U+5225, U+5357, U+5a66, U+6709, U+6d0b, U+884c, U+8b58, U+8c48, U+96e2;
+}
+@font-face {
+  font-family: 'Noto Serif TC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(f38.woff2) format('woff2');
+  unicode-range: U+4eba, U+5225, U+5357, U+5a66, U+6709, U+6d0b, U+884c, U+8b58, U+8c48, U+96e2;
 }
 @font-face {
   font-family: 'Noto Serif TC';
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url(f38.woff2) format('woff2');
-  unicode-range: U+4e00, U+4eba, U+5029, U+5225, U+5357, U+537b, U+5411, U+5439, U+5583, U+5750, U+591c, U+5982, U+5a66, U+5bd2, U+5c11, U+6191, U+61f6, U+624b, U+6276, U+628a, U+6301, U+660e, U+66f4, U+6708-6709, U+671b, U+6d0b, U+6d77, U+6e05, U+706b, U+7121, U+71c8, U+7368, U+7897, U+7ffb, U+80a9, U+8239, U+884c, U+8863, U+8882, U+897f, U+8aaa, U+8b58, U+8c48, U+8d77, U+8eab, U+90a3, U+90ce, U+918d, U+9190, U+96e2, U+96ea, U+98a8;
+  src: url(f39.woff2) format('woff2');
+  unicode-range: U+4eba, U+5225, U+5357, U+5a66, U+6709, U+6d0b, U+884c, U+8b58, U+8c48, U+96e2;
 }
