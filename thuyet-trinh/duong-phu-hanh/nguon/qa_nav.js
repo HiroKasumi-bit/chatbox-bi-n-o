@@ -21,6 +21,12 @@ const { chromium } = require('playwright');
   await p.mouse.click(1400, 450); await settle(); await check('bấm chuột phía phải', 6);
   await p.mouse.click(800, 450, { button: 'right' }); await settle(); await check('chuột phải (lùi)', 5);
   await p.keyboard.down('ArrowRight'); for (let k = 0; k < 6; k++) await p.keyboard.down('ArrowRight'); await p.keyboard.up('ArrowRight'); await settle(); await check('giữ phím → (chỉ sang 1 slide)', 6);
+  // bấm khi hiệu ứng đã qua mốc "chữ hiện xong" nhưng chưa kết thúc hẳn (đúng chỗ gây lỗi cũ)
+  await p.keyboard.press('ArrowRight');
+  await p.waitForFunction(() => { const t = window.__deck.tl; return !t || t.time() > t.data.block; }, null, { polling: 50, timeout: 20000 });
+  const stillRunning = await p.evaluate(() => !!window.__deck.tl);
+  await p.keyboard.press('ArrowRight'); await settle(); await check(`bấm → khi hiệu ứng đang ở đoạn cuối (${stillRunning ? 'vẫn đang chạy' : 'đã xong'})`, 8);
+  await p.keyboard.press('ArrowLeft'); await settle(); await p.keyboard.press('ArrowLeft'); await settle(); await check('lùi 2 lần', 6);
   await p.keyboard.press('Home'); await settle(); await check('Home', 1);
   await p.keyboard.press('ArrowLeft'); await settle(); await check('← ở slide đầu (đứng yên)', 1);
   await p.keyboard.press('End'); await settle(); await check('End', 11);

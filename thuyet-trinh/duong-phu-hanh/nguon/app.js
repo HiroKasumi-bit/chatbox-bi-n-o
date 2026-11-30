@@ -345,15 +345,18 @@ void main() {
   }
 
   let cur = -1, tl = null;
+  // Dừng hiệu ứng đang chạy (cho hiện xong ngay). Cất tham chiếu trước khi progress(1): onComplete sẽ gán tl = null,
+  // nếu gọi kill() trên biến đã thành null thì lỗi → số slide đã đổi mà hình chưa đổi → lần bấm sau nhảy 2 slide (lỗi "lùi lố" cũ).
+  function stopTl() { const t = tl; tl = null; if (t) { t.progress(1); t.kill(); } }
+  function newTl() { const t = gsap.timeline({ onComplete: () => { if (tl === t) tl = null; startDrift(); } }); t.data = { block: 0 }; return t; }
   function go(i, dir = 1, instant = false) {
     if (i < 0 || i >= N || i === cur) return;
     const from = cur, to = slides[i], c = SC[i];
     cur = i; hud();
-    if (tl) { tl.progress(1); tl.kill(); tl = null; }
+    stopTl();
     if (drift) { drift.kill(); drift = null; }
     if (instant || STILL) { applyInstant(i); startDrift(); return; }
-    tl = gsap.timeline({ onComplete: () => { tl = null; startDrift(); } });
-    tl.data = { block: 0 };
+    tl = newTl();
     const A = from >= 0 ? numTarget(from) : null, T = numTarget(i);
     if (from >= 0) textOut(tl, slides[from]);
     if (from === 0) tl.to(SHIP, { a: 0, x: 1330, duration: .6, ease: 'power2.in' }, 0);
@@ -382,20 +385,20 @@ void main() {
   }
   function nav(d) {
     hideHint();
-    if (tl && tl.isActive() && tl.time() < tl.data.block) { tl.progress(1); return; }   // đang chạy: cho hiện xong ngay
+    if (tl && tl.time() < tl.data.block) { stopTl(); return; }   // đang chạy: cho hiện xong ngay
     go(cur + d, d);
   }
   function intro() {
     slides.forEach((s) => gsap.set(s, { visibility: 'hidden' }));
     if (RM) { applyInstant(0); cur = 0; hud(); return; }
     cur = 0; hud();
-    tl = gsap.timeline({ onComplete: () => { tl = null; startDrift(); } }); tl.data = { block: 0 };
+    tl = newTl();
     numSet(null); Object.values(scr).forEach((el) => gsap.set(el, { opacity: 0 }));
     enterCover(tl, slides[0], 0, true);
     gsap.to(hint, { opacity: 1, duration: .6, delay: 6 });
     gsap.to(hint, { opacity: 0, duration: .6, delay: 11 });
   }
-  function replay() { const i = cur; if (tl) { tl.progress(1); tl.kill(); tl = null; } if (i === 0) intro(); else { cur = i - 1; go(i, 1); } }
+  function replay() { const i = cur; stopTl(); if (i === 0) intro(); else { cur = i - 1; go(i, 1); } }
 
   /* ---------------- điều khiển ----------------
    * Bấm chuột / chạm ở BẤT KÌ đâu = sang slide (như PowerPoint). Lùi: phím ←, vuốt sang phải, hoặc nút ◀.
