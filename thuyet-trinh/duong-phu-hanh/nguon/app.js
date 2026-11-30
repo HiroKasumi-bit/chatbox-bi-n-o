@@ -256,6 +256,7 @@ void main() {
           .to(num, { filter: 'blur(5px)', duration: .35 * d, yoyo: true, repeat: 1, ease: 'sine.inOut' }, at + .5 * d);
       }
     }
+    if (A && A.s < 1) tl.to(rule, { scaleX: 0, duration: .3 * d, ease: 'power2.in' }, at);   // gạch cũ thu lại, không bị bỏ lại khi số di chuyển
     if (T.s < 1) tl.fromTo(rule, { x: T.x + 4, y: T.y + NH * T.s + 16, scaleX: 0, opacity: 1 }, { scaleX: 1, duration: .8 * d, ease: 'expo.out', immediateRender: false }, at + .7 * d);
     else tl.to(rule, { opacity: 0, duration: .3 }, at);
   }
