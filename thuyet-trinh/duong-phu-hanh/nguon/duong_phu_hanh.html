@@ -795,7 +795,9 @@ void main(){
     go(cur + d, d);
   }
   function intro() {
-    hideAll(); cur = 0; hud();
+    hideAll();
+    if (RM) { cur = -1; go(0, -1); return; }   // người dùng bật "giảm chuyển động": hiện bìa nhẹ nhàng, không rung, không loé
+    cur = 0; hud();
     tl = gsap.timeline({ onComplete: () => { tl = null; } }); tl.data = { block: 0 };
     enterCover(tl, slides[0], 0, true);
     gsap.to(hint, { opacity: 1, duration: .6, delay: 7.2 });

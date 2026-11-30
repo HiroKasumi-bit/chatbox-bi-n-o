@@ -54,11 +54,11 @@ Cập nhật: 28/11/2026. Mọi thứ nằm trên nhánh `ccr-32dbab14-4ki8g2` c
 - Người dùng có thể nói "dùng hiệu ứng #04" khi làm bài mới.
 
 ## 7. "Dương phụ hành" (Cao Bá Quát) · Câu 4–6 · slide HTML "Đêm trăng trên biển"
-- Link: (xem tin nhắn bàn giao, ghi lại ở đây khi có) · thư mục `thuyet-trinh/duong-phu-hanh/` → `Duong_phu_hanh_offline.zip`, `Duong_phu_hanh_slides.pdf` (11 trang), `nguon/`.
+- Link: https://claude.ai/artifact/6GjHrjPMB8EWjZTZG6RzUf · thư mục `thuyet-trinh/duong-phu-hanh/` → `Duong_phu_hanh_offline.zip`, `Duong_phu_hanh_slides.pdf` (11 trang), `nguon/`.
 - Nội dung = Google Doc `1qCPC3m_v5TPyf1lIebjFb-9rpMtFargoWcmc50AQcWg` (Câu 4, 5, 6), **giữ nguyên từng chữ**. Sửa duy nhất (người dùng đồng ý): "Tác giả thể tâm hồn" → "Tác giả thể **hiện** tâm hồn".
 - Đã báo người dùng, chưa sửa (chờ quyết): đoạn Câu 5 có "Tâm trạng của **nhân trạng** nhân vật trữ tình" (thừa chữ "nhân trạng"); Câu 4 có `"Tây Dương thiếu phụ y như tuyết"  áo trắng như tuyết` = câu thơ phiên âm (đúng, đã đối chiếu Thi viện) + lời giải nghĩa, chỉ thiếu dấu nối.
 - Người dùng muốn thêm slide bìa + slide kết "cực nhiều hiệu ứng kiểu TikTok", phong cách "Đêm trăng trên biển".
-- Cách dựng: `nguon/build_content.py` (Doc HTML → `content.json`) → `build_html.py` (ráp vào `deck.src.html` → `deck.html` offline + `duong_phu_hanh.html` online) → `qa.js` (so chữ từng kí tự với content.json, chụp ảnh) → `package.py <thư mục ảnh still>` (PDF + zip). Font offline: `get_fonts.py`.
+- Cách dựng: `nguon/build_content.py` (Doc HTML → `content.json`) → `build_html.py` (ráp vào `deck.src.html` → `deck.html` offline + `duong_phu_hanh.html` online) → `qa.js` (so chữ từng kí tự với content.json, chụp ảnh tĩnh) + `qa_live.js` (chụp hiệu ứng quay chậm 10 lần; máy chủ không có card đồ hoạ thì đừng dừng đồng hồ GSAP, sẽ treo) → `package.py <thư mục ảnh still>` (PDF + zip). Font offline: `get_fonts.py`.
 - Kỹ thuật: shader WebGL biển đêm (trăng, sao, vệt trăng, đèn lồng soi nước), thuyền SVG, góc máy từng slide trong mảng `CAM` của `app.js`; cổng chữ số 4/5/6 vẽ bằng canvas 2D rồi phóng xuyên qua; chữ hiện từng từ (span nội tuyến, không đổi kí tự); "Cảm ơn" ghép từ hạt (`lib/cat-bui.js`).
 
 ## Bài học kỹ thuật (để không lặp lỗi)
