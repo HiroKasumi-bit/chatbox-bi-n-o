@@ -9,12 +9,12 @@ const fs = require('fs');
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on('pageerror', (e) => console.log('PAGEERR', e.message));
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(m.type(), m.text()); });
-  await p.goto(`http://localhost:8803/deck.html?ts=${process.argv[5] || 0.1}#${from}`);
+  await p.goto(`http://localhost:8803/deck.html?ts=${process.argv[5] || 0.1}#${from}`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__deck && window.__deck.ready);
   if (from === 1) {   // quay chậm đoạn mở đầu
-    await p.evaluate(() => gsap.globalTimeline.timeScale(0.15));
+    await p.evaluate(() => { gsap.globalTimeline.timeScale(0.15); });
     for (let k = 0; k < 8; k++) { await p.screenshot({ path: `${out}/t01_${k}.png` }); console.log('mở đầu ảnh', k, await p.evaluate(() => window.__deck.tl ? window.__deck.tl.time().toFixed(2) : 'xong')); }
-    await p.evaluate(() => gsap.globalTimeline.timeScale(1));
+    await p.evaluate(() => { gsap.globalTimeline.timeScale(1); });
   }
   await p.waitForTimeout(800);
   for (let i = from; i < to; i++) {
