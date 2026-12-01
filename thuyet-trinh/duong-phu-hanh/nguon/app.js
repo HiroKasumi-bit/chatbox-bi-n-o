@@ -77,7 +77,7 @@
       frames: [
         { id: 'A', ph: 'lastevening', F: [0, 0, .44, .5], P: [.6, .62], Q: [.5, .5], s: 1.3, cap: { l: 4, a: 'lastevening' } },
         { id: 'C', ph: 'wind', F: [0, .5, .44, 1], P: [.42, .72], Q: [.5, .5], s: 1.3, cap: { l: 5, a: 'wind' }, in: 'wipeU' }],
-      tour: [{ q: 1, id: 'C', ph: 'halong', P: [.69, .55], s: 1.7, cap: { l: 7, a: 'halong' } }],
+      tour: [{ q: 1, id: 'C', ph: 'halong', P: [.69, .55], s: 1.7, cap: { l: 7, a: 'halong' } }], uq: [0],
       num: { d: 0, big: false } },
     { // 5 câu 5: người trên bờ trông theo con tàu dưới trăng
       frames: [{ id: 'D', ph: 'landing', F: QF, P: [.3, .62], Q: [.5, .55], s: 1, cap: { l: 7, a: 'landing' }, in: 'rise' }],
@@ -90,7 +90,7 @@
       frames: [
         { id: 'E', ph: 'lastevening', F: [0, 0, .219, 1], P: [.71, .55], Q: [.5, .5], s: 1, cap: { a: 'lastevening' }, small: true, in: 'slideD' },
         { id: 'F', ph: 'halong', F: [.223, 0, .44, 1], P: [.69, .55], Q: [.5, .5], s: 1, cap: { l: 2, a: 'halong' }, small: true, in: 'slideU' }],
-      num: { d: 1, big: false } },
+      uq: [0, 1], num: { d: 1, big: false } },
     { // 8 câu 6: chuyến đi mở mang tầm mắt (Hạ Châu)
       frames: [{ id: 'G', ph: 'singapore', F: QF, P: [.5, .56], Q: [.5, .5], s: 1, cap: { a: 'singapore' }, in: 'develop' }],
       num: { d: 2, big: true } },
@@ -243,8 +243,12 @@
     numSet(numTarget(i));
     slides.forEach((s, k) => gsap.set(s, { visibility: k === i ? 'visible' : 'hidden', opacity: 1 }));
     settleSlide(slides[i]);
+    const m = marked(i); $$('.para i', slides[i]).forEach((el, q) => gsap.set(el, { '--u': m.has(q) ? '100%' : '0%' }));
   }
   function settleSlide(s) { gsap.set($$('*', s), { clearProps: 'opacity,top,transform,filter,clipPath' }); gsap.set(s, { visibility: 'visible' }); }
+  // câu trích được gạch chân khi hình minh hoạ tương ứng xuất hiện
+  function marked(i) { const c = SC[i], m = new Set(c.uq || []); (c.tour || []).forEach((t) => t.q !== undefined && m.add(t.q)); c.frames.forEach((x) => x.q !== undefined && m.add(x.q)); return m; }
+  function underline(tl, s, q, at) { const el = $$('.para i', s)[q]; if (el) tl.fromTo(el, { '--u': '0%' }, { '--u': '100%', duration: .8, ease: 'power2.inOut', immediateRender: false }, at); }
   function capSwap(tl, f, c, small, at) {
     tl.to(f.st, { capOp: 0, duration: .25 }, at).call(() => setCap(f, c, small), null, at + .26).to(f.st, { capOp: 1, duration: .45 }, at + .3);
   }
@@ -265,10 +269,10 @@
     f.el.style.background = sp.bg || ''; setCap(f, sp.cap, sp.small);
     const F = T.F, cap = () => tl.to(s, { capOp: 1, duration: .6 }, at + .9);
     if (kind === 'rise') { tl.fromTo(s.F, { 1: F[1] + .08, 3: F[3] + .08 }, { 1: F[1], 3: F[3], duration: 1.2, ease: 'expo.out', immediateRender: false }, at).to(s, { op: 1, duration: .6 }, at).fromTo(s, { s: T.s * 1.15 }, { s: T.s, duration: 1.8, ease: 'expo.out', immediateRender: false }, at); }
-    else if (kind === 'wipeU') { s.op = 1; tl.fromTo(s.F, { 1: F[3] }, { 1: F[1], duration: 1.25, ease: 'expo.inOut', immediateRender: false }, at); }
+    else if (kind === 'wipeU') { tl.set(s, { op: 1 }, at).fromTo(s.F, { 1: F[3] }, { 1: F[1], duration: 1.25, ease: 'expo.inOut', immediateRender: false }, at); }
     else if (kind === 'slideD' || kind === 'slideU') {
-      const dy = kind === 'slideD' ? -1 : 1; s.op = 1;
-      tl.fromTo(s.F, { 1: F[1] + dy, 3: F[3] + dy }, { 1: F[1], 3: F[3], duration: 1.35, ease: 'expo.inOut', immediateRender: false }, at)
+      const dy = kind === 'slideD' ? -1 : 1;
+      tl.set(s, { op: 1 }, at).fromTo(s.F, { 1: F[1] + dy, 3: F[3] + dy }, { 1: F[1], 3: F[3], duration: 1.35, ease: 'expo.inOut', immediateRender: false }, at)
         .fromTo(s, { cy: T.cy - dy * .12 }, { cy: T.cy, duration: 1.6, ease: 'expo.out', immediateRender: false }, at);   // ruột trượt ngược chiều khung
     } else if (kind === 'develop') { tl.set(s, { op: 1, flt: 'brightness(2.2) contrast(0.2)' }, at).to(s, { flt: 'brightness(1) contrast(1)', duration: 2.6, ease: 'power2.out' }, at + .1)
       .call(() => { s.flt = 'none'; }, null, at + 2.75); }
@@ -334,16 +338,25 @@
     tl.set(to, { visibility: 'visible' }, .9);
     const L = linesIn(tl, to, k === 'q' ? 1.3 : 1.15, k === 'q' ? .09 : .065);
     // ô chi tiết xuất hiện đúng lúc câu trích tương ứng hiện ra
-    c.frames.forEach((x) => { if (x.q !== undefined) enter(tl, mkFrame(x.id), x, (L.qt[x.q] ?? L.end) - .1); });
-    // tour: lia tới chi tiết theo câu trích / dòng
+    let tp = -1e9, last = 0;
+    c.frames.forEach((x) => {
+      if (x.q === undefined) return;
+      const when = Math.max((L.qt[x.q] ?? L.end) - .1, tp + .55); tp = when; last = when;
+      enter(tl, mkFrame(x.id), x, when); underline(tl, to, x.q, when + .25);
+    });
+    (c.uq || []).forEach((q) => underline(tl, to, q, (L.qt[q] ?? L.end) + .2));
+    // tour: lia tới chi tiết theo câu trích / dòng — mỗi bước cách nhau ít nhất 1,9 s để người xem kịp nhìn
+    tp = -1e9;
     (c.tour || []).forEach((t) => {
-      const f = FR[t.id], when = t.q !== undefined ? L.qt[t.q] : L.lt(t.ln);
-      if (!f || when === undefined) return;
+      const f = FR[t.id], base = t.q !== undefined ? L.qt[t.q] : L.lt(t.ln);
+      if (!f || base === undefined) return;
+      const when = Math.max(base, tp + 1.9); tp = when; last = when + 1.3;
       const T = stOf(Object.assign({}, f.spec || {}, { F: (specs[t.id] || f.spec).F, ph: t.ph, P: t.P, Q: t.Q, s: t.s }));
       morph(tl, f, T, when - .2, 1.5);
       capSwap(tl, f, t.cap, (specs[t.id] || {}).small, when);
+      if (t.q !== undefined) underline(tl, to, t.q, when + .1);
     });
-    tl.data.block = L.end - .3;
+    tl.data.block = Math.max(L.end - .3, last);
     if (k === 'cover') coverText(tl, to, .9);
   }
   function coverText(tl, s, at) {
