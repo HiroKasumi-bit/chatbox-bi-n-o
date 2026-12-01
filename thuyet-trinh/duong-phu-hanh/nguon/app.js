@@ -270,8 +270,10 @@
       const dy = kind === 'slideD' ? -1 : 1; s.op = 1;
       tl.fromTo(s.F, { 1: F[1] + dy, 3: F[3] + dy }, { 1: F[1], 3: F[3], duration: 1.35, ease: 'expo.inOut', immediateRender: false }, at)
         .fromTo(s, { cy: T.cy - dy * .12 }, { cy: T.cy, duration: 1.6, ease: 'expo.out', immediateRender: false }, at);   // ruột trượt ngược chiều khung
-    } else if (kind === 'develop') { tl.set(s, { op: 1, flt: 'brightness(2.2) contrast(0.2) blur(6px)' }, at).to(s, { flt: 'brightness(1) contrast(1) blur(0px)', duration: 2.6, ease: 'power2.out' }, at + .1); }
-    else if (kind === 'dawn') { tl.set(s, { op: 1, flt: 'brightness(0.1) saturate(0.3)' }, at).to(s, { flt: 'brightness(1) saturate(1)', duration: 3.2, ease: 'power1.inOut' }, at + .1); }
+    } else if (kind === 'develop') { tl.set(s, { op: 1, flt: 'brightness(2.2) contrast(0.2)' }, at).to(s, { flt: 'brightness(1) contrast(1)', duration: 2.6, ease: 'power2.out' }, at + .1)
+      .call(() => { s.flt = 'none'; }, null, at + 2.75); }
+    else if (kind === 'dawn') { tl.set(s, { op: 1, flt: 'brightness(0.1) saturate(0.3)' }, at).to(s, { flt: 'brightness(1) saturate(1)', duration: 3.2, ease: 'power1.inOut' }, at + .1)
+      .call(() => { s.flt = 'none'; }, null, at + 3.35); }
     else if (kind === 'zoomOut') { tl.to(s, { op: 1, duration: .5 }, at).fromTo(s, { s: T.s * 8 }, { s: T.s, duration: 3.4, ease: 'expo.out', immediateRender: false }, at); }
     else if (kind === 'pop') {
       const cx = (F[0] + F[2]) / 2, cy = (F[1] + F[3]) / 2, k = .82;
