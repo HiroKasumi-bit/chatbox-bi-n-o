@@ -416,7 +416,7 @@
     Object.values(FR).forEach((f) => { if (!sp[f.id]) killFrame(f); });
     Object.values(sp).forEach((x) => {
       const f = FR[x.id] || mkFrame(x.id);
-      f.spec = x; Object.assign(f.st, stOf(x), { ph2: null, mix: 0, op: 1, capOp: 1, flt: 'none' });
+      f.spec = x; Object.assign(f.st, stOf(x), { ph2: null, mix: 0, op: 1, capOp: 1, flt: 'none' }); f.plan = x.ph;
       f.el.style.background = x.bg || ''; setCap(f, x.cap, x.small);
     });
     Object.entries(scr).forEach(([k, el]) => gsap.set(el, { opacity: SC[i].scrim === k ? 1 : 0 }));
@@ -435,9 +435,10 @@
   }
   // biến hình một khung tới trạng thái T (cùng tranh: lia/phóng; khác tranh: hoà tan)
   function morph(tl, f, T, at, dur = 1.3, ease = 'expo.inOut') {
-    const s = f.st;
+    const s = f.st, from = f.plan || s.ph;
+    f.plan = T.ph;
     tl.to(s.F, { 0: T.F[0], 1: T.F[1], 2: T.F[2], 3: T.F[3], duration: dur, ease }, at);
-    if (T.ph === s.ph && !s.ph2) { tl.to(s, { cx: T.cx, cy: T.cy, s: T.s, duration: dur, ease }, at); return; }
+    if (T.ph === from) { tl.to(s, { cx: T.cx, cy: T.cy, s: T.s, duration: dur, ease }, at); return; }
     tl.call(() => { Object.assign(s, { ph2: T.ph, cx2: T.cx, cy2: T.cy, s2: T.s * 1.1, mix: 0 }); }, null, at)
       .to(s, { mix: 1, duration: dur * .8, ease: 'power1.inOut' }, at + dur * .1)
       .to(s, { s2: T.s, duration: dur, ease: 'power2.out' }, at + dur * .1)
@@ -446,7 +447,7 @@
   // khung mới xuất hiện theo kiểu riêng
   function enter(tl, f, sp, at) {
     const T = stOf(sp), s = f.st, kind = RM ? 'fade' : sp.in || 'fade';
-    Object.assign(s, T, { ph2: null, mix: 0, op: 0, capOp: 0, flt: 'none' }); f.spec = sp;
+    Object.assign(s, T, { ph2: null, mix: 0, op: 0, capOp: 0, flt: 'none' }); f.spec = sp; f.plan = T.ph;
     f.el.style.background = sp.bg || ''; setCap(f, sp.cap, sp.small);
     const F = T.F, cap = () => tl.to(s, { capOp: 1, duration: .6 }, at + .9);
     if (kind === 'rise') { tl.fromTo(s.F, { 1: F[1] + .08, 3: F[3] + .08 }, { 1: F[1], 3: F[3], duration: 1.2, ease: 'expo.out', immediateRender: false }, at).to(s, { op: 1, duration: .6 }, at).fromTo(s, { s: T.s * 1.15 }, { s: T.s, duration: 1.8, ease: 'expo.out', immediateRender: false }, at); }
@@ -490,6 +491,7 @@
     const from = cur, to = slides[i], c = SC[i];
     cur = i; hud();
     stopTl(); drifts.forEach((t) => t.kill()); drifts = [];
+    Object.values(FR).forEach((f) => { f.plan = f.st.ph; });
     if (instant || STILL) { applyInstant(i); startDrift(); return; }
     tl = newTl();
     const A = from >= 0 ? numTarget(from) : null, NT = numTarget(i);
