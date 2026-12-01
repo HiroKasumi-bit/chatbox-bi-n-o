@@ -24,8 +24,9 @@ os.makedirs(off)
 for d in ['vendor', 'fonts']:
     shutil.copytree(d, os.path.join(off, d))
 os.makedirs(os.path.join(off, 'img'))
-for f in ['photos.js', 'NGUON.md']:
-    shutil.copy(os.path.join('img', f), os.path.join(off, 'img', f))
+for f in sorted(os.listdir('img')):
+    if f.endswith('.jpg') or f == 'NGUON.md':
+        shutil.copy(os.path.join('img', f), os.path.join(off, 'img', f))
 shutil.copy('app.js', off)
 shutil.copy('deck.html', os.path.join(off, 'index.html'))
 shutil.copy(pdf, off)

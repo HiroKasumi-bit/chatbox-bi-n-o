@@ -1,9 +1,9 @@
 """Ráp nội dung Doc (content.json) vào khung deck.src.html.
 Ra 2 file:
-  deck.html              bản offline / chạy thử (font trong fonts/, ảnh trong img/photos.js)
+  deck.html              bản offline / chạy thử (font trong fonts/, hình trong img/)
   duong_phu_hanh.html    bản đăng online claude.ai: không có thẻ html/head/body, GSAP từ cdnjs, app.js nhúng thẳng;
-                         img/photos.js đăng kèm (tham số files khi publish)
-Cần chạy prep_img.py trước (tạo img/photos.js, img/credits.txt).
+                         các file img/*.jpg đăng kèm (tham số files khi publish)
+Cần chạy prep_img.py trước (tạo img/*.jpg, img/credits.txt).
 """
 import html, json, re, urllib.parse
 
@@ -34,7 +34,7 @@ body = online[online.index('<title>'):]
 body = body.replace('</head>\n<body>\n', '\n').replace('</body>\n</html>\n', '').replace('</body>\n</html>', '')
 body = body.replace('<script src="vendor/gsap.min.js"></script>', '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>')
 tag = '<script src="app.js"></script>'
-assert tag in body and '<script src="img/photos.js"></script>' in body
+assert tag in body
 body = body.replace(tag, '<script>\n' + open('app.js', encoding='utf-8').read() + '\n</script>')
 assert '<body' not in body and '</head>' not in body and '<html' not in body
 open('duong_phu_hanh.html', 'w', encoding='utf-8').write(body)

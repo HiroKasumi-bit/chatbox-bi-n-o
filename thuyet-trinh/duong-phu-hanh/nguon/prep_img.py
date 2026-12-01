@@ -1,73 +1,59 @@
-"""Chuẩn bị ảnh cho bộ slide (ảnh gốc tải từ Wikimedia Commons nằm ở img/goc/).
-   python3 prep_img.py
-Ra:
-  img/<tên>.jpg       ảnh nền đã thu về ≤1920 px
-  img/junk.png        thuyền buồm tách nền (rembg) và làm tối thành bóng đêm
-  img/photos.js       mọi ảnh dạng data URI (WebGL đọc được cả khi mở file offline file://)
-  img/NGUON.md        tác giả + giấy phép từng ảnh; credits.txt cho dòng ghi nguồn ở slide cuối
+"""Chuẩn bị hình cho bộ slide (bản 3: tranh thật thế kỷ 18–19 + ảnh chụp thật).
+Hình gốc tải từ Wikimedia Commons nằm ở img/goc/.   Chạy: python3 prep_img.py
+Ra: img/<tên>.jpg (≤1920 px), img/NGUON.md (tác giả, năm, giấy phép), img/credits.txt (dòng ghi nguồn ở slide cuối)
 """
-import base64, io, json, os
+import os
 from PIL import Image
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 G, O = 'img/goc', 'img'
 
+# tên trong slide: (tệp trên Commons, tác giả, tên tác phẩm, năm, giấy phép)
 SRC = {
-    'sky1': ('Milky Way (262681609).jpeg', 'Oliver Griebl', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0'),
-    'sky2': ('Milky Way Ii (262683213).jpeg', 'Oliver Griebl', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0'),
-    'moonsea': ('Andaman Sea at night, Moonset, Moonlight.jpg', 'Vyacheslav Argenberg', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0'),
-    'moonhalo': ('Moonlight Over The Sea (223535943).jpeg', 'Wolfgang Weber', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0'),
-    'halong': ('Halong Bay junk.jpg', 'aschaf', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0'),
-    'junk': ('Vietnam junk.jpg', 'Bernard Gagnon', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0'),
-    'moon': ('FullMoon2010.jpg', 'Gregory H. Revera', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0'),
+    'passing': ('Ivan Konstantinovich Aivazovsky - Passing Ship on a Moonlit Night.jpg', 'Ivan Aivazovsky', 'Passing Ship on a Moonlit Night', '1868', 'Public domain'),
+    'calcutta': ('Thegalleryofhmscalcutta james tissot 1876.jpg', 'James Tissot', 'The Gallery of HMS Calcutta (Portsmouth)', 'khoảng 1876', 'Public domain'),
+    'lastevening': ('James Tissot - The Last Evening.jpg', 'James Tissot', 'The Last Evening', '1873', 'Public domain'),
+    'redcliff': ('Night Excursion to the Red Cliff, by Huang Shen.jpg', 'Hoàng Thận (Huang Shen)', 'Đêm du Xích Bích (Night Excursion to the Red Cliff)', '1759', 'Public domain'),
+    'wind': ('Ivan Konstantinovich Aivazovsky - A Moonlit Night at Sea, 1885.jpg', 'Ivan Aivazovsky', 'A Moonlit Night at Sea', '1885', 'Public domain'),
+    'landing': ('Ivan Konstantinovich Aivazovsky - Moonlit Landing, 1895.jpg', 'Ivan Aivazovsky', 'Moonlit Landing', '1895', 'Public domain'),
+    'fire': ('Moonlit Night (Aivazovsky).jpg', 'Ivan Aivazovsky', 'Moonlit Night', 'thập niên 1850', 'Public domain'),
+    'singapore': ('Atlas pittoresque pl 134.jpg', 'Louis Le Breton (vẽ), Adolphe Bayot (vẽ người)', 'Rade de Sincapour – Atlas pittoresque, Voyage au pôle Sud et dans l\'Océanie, pl. 134', '1846', 'Public domain'),
+    'halong': ('Halong Bay junk.jpg', 'aschaf', 'Ảnh: thuyền buồm ở vịnh Hạ Long', '', 'CC BY 2.0'),
+    'moonsea': ('Andaman Sea at night, Moonset, Moonlight.jpg', 'Vyacheslav Argenberg', 'Ảnh: biển Andaman đêm trăng', '', 'CC BY 4.0'),
+    'moon': ('FullMoon2010.jpg', 'Gregory H. Revera', 'Ảnh: trăng tròn', '2010', 'CC BY-SA 3.0'),
 }
+LIC = {'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0',
+       'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0'}
 
 
-def save_jpg(im, path, q=84):
-    im.save(path, 'JPEG', quality=q, optimize=True, progressive=True)
-
-
-data = {}
-for k in ['sky1', 'sky2', 'moonsea', 'moonhalo', 'halong']:
-    im = Image.open(f'{G}/{k}.jpg').convert('RGB')
+def save(im, k, q=84):
     if im.width > 1920: im = im.resize((1920, round(im.height * 1920 / im.width)), Image.LANCZOS)
-    save_jpg(im, f'{O}/{k}.jpg')
+    im.save(f'{O}/{k}.jpg', 'JPEG', quality=q, optimize=True, progressive=True)
+
+
+for k in SRC:
+    if k == 'moon': continue
+    save(Image.open(f'{G}/{k}.jpg').convert('RGB'), k)
 
 # mặt trăng: cắt vuông quanh đĩa trăng, chừa nền đen
-try:
-    im = Image.open(f'{G}/moon.jpg').convert('RGB')
-except Exception:
-    print('CHƯA CÓ ẢNH TRĂNG – dùng tạm ảnh đen'); im = Image.new('RGB', (1400, 1400)); im.paste((200, 200, 190), (300, 300, 1100, 1100))
-g = im.convert('L').point(lambda v: 255 if v > 40 else 0)
-x0, y0, x1, y1 = g.getbbox()
+im = Image.open(f'{G}/moon.jpg').convert('RGB')
+x0, y0, x1, y1 = im.convert('L').point(lambda v: 255 if v > 40 else 0).getbbox()
 cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2 * 1.18
 box = [round(cx - r), round(cy - r), round(cx + r), round(cy + r)]
 sq = Image.new('RGB', (box[2] - box[0], box[3] - box[1]), (0, 0, 0)); sq.paste(im, (-box[0], -box[1]))
-sq = sq.resize((1400, 1400), Image.LANCZOS)
-save_jpg(sq, f'{O}/moon.jpg', 86)
+save(sq.resize((1400, 1400), Image.LANCZOS), 'moon', 86)
 
-# thuyền: tách nền → bóng tối (giữ chút vân buồm), cắt sát
-from rembg import remove, new_session
-cut = remove(Image.open(f'{G}/junk.jpg').convert('RGB'), session=new_session('isnet-general-use'))
-a = cut.getchannel('A').point(lambda v: 0 if v < 20 else v)
-cut.putalpha(a)
-cut = cut.crop(a.getbbox())
-rgb = cut.convert('RGB').point(lambda v: int(v * .14))
-dark = Image.merge('RGBA', (*[ch.point(lambda v, o=o: min(255, v + o)) for ch, o in zip(rgb.split(), (3, 6, 14))], cut.getchannel('A')))
-dark = dark.resize((640, round(dark.height * 640 / dark.width)), Image.LANCZOS)
-dark.save(f'{O}/junk.png', optimize=True)
-
-for k in ['sky1', 'sky2', 'moonsea', 'moonhalo', 'halong', 'moon']:
-    data[k] = 'data:image/jpeg;base64,' + base64.b64encode(open(f'{O}/{k}.jpg', 'rb').read()).decode()
-data['junk'] = 'data:image/png;base64,' + base64.b64encode(open(f'{O}/junk.png', 'rb').read()).decode()
-open(f'{O}/photos.js', 'w').write('window.PHOTOS = ' + json.dumps(data) + ';\n')
-
-md = ['# Nguồn ảnh (Wikimedia Commons)', '', 'Tất cả là ảnh chụp thật. Trong slide, ảnh được cắt khung, đổi kích thước và chỉnh màu (ảnh Hạ Long ban ngày được chỉnh thành cảnh đêm; thuyền buồm được tách nền và làm tối thành bóng).', '']
+md = ['# Nguồn hình (Wikimedia Commons)', '',
+      'Tranh thế kỷ 18–19 (phạm vi công cộng) và ảnh chụp thật (giấy phép Creative Commons). Trong slide, hình được cắt khung và phóng to từng chi tiết; ảnh Hạ Long được chỉnh màu thành cảnh đêm.', '']
 cred = []
-for k, (f, au, lic, lu) in SRC.items():
+for k, (f, au, ti, yr, lic) in SRC.items():
     page = 'https://commons.wikimedia.org/wiki/File:' + f.replace(' ', '_')
-    md.append(f'- `{k}`: [{f}]({page}) · tác giả **{au}** · giấy phép [{lic}]({lu})')
-    cred.append(f'{au} ({lic})')
+    lic_md = f'[{lic}]({LIC[lic]})' if lic in LIC else lic
+    md.append(f'- `{k}`: **{au}**, *{ti}*{", " + yr if yr else ""} · [{f}]({page}) · {lic_md}')
+    cred.append(f'{au}{" (" + lic + ")" if lic in LIC else ""}')
 open(f'{O}/NGUON.md', 'w').write('\n'.join(md) + '\n')
-open(f'{O}/credits.txt', 'w').write('Ảnh: ' + ' · '.join(cred) + ' — Wikimedia Commons; đã cắt và chỉnh màu.')
-print('photos.js', os.path.getsize(f'{O}/photos.js') // 1024, 'KB ·', 'junk', dark.size)
+seen = []
+for c in cred:
+    if c not in seen: seen.append(c)
+open(f'{O}/credits.txt', 'w').write('Hình: ' + ' · '.join(seen) + ' — tranh thuộc phạm vi công cộng, ảnh theo giấy phép ghi bên cạnh; nguồn Wikimedia Commons.')
+print('ok', sum(os.path.getsize(f'{O}/{k}.jpg') for k in SRC) // 1024, 'KB')
