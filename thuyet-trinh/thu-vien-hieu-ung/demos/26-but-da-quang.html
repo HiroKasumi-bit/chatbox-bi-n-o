@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#26 Bút dạ quang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;1,7..72,500&family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Trang vở: giấy kem, mực đen, bút dạ quang vàng – hồng – xanh, bút bi đỏ */
+  :root { --paper: #fbf7ee; --ink: #23201b; --yellow: rgba(255, 213, 0, .75); --pink: rgba(255, 105, 160, .55); --blue: rgba(80, 180, 255, .5); --red: #d0312d; --hud-accent: #d0312d; --letterbox: #e9e2d2; --hud-bg: rgba(35,32,27,.92);
+    --display: "Literata", Georgia, serif; --hand: "Dancing Script", cursive; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ink); background: var(--paper); }
+  .stage::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 79px, rgba(60,110,190,.13) 79px 81px); }
+  .stage::after { content: ""; position: absolute; top: 0; bottom: 0; left: 230px; width: 3px; background: rgba(208,49,45,.35); }
+  .poem { position: absolute; left: 300px; top: 230px; z-index: 2; }
+  .poem .t { font: 700 26px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin-bottom: 26px; }
+  .poem p { margin: 0; font: 500 64px/1.6 var(--display); white-space: nowrap; }
+  .poem .by { font: 500 italic 34px/1.4 var(--display); margin-top: 18px; color: #5a5348; }
+  mark { color: inherit; background-color: transparent; background-repeat: no-repeat; background-size: 0% 100%; padding: 0 .08em; margin: 0 -.08em; border-radius: .2em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    background-image: linear-gradient(100deg, transparent 0.5%, var(--c) 2.5%, var(--c) 96%, transparent 99%); }
+  mark.y { --c: var(--yellow); } mark.p { --c: var(--pink); } mark.b { --c: var(--blue); }
+  #ink { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; overflow: visible; }
+  #ink path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .s { z-index: 4; pointer-events: none; }
+  .note { position: absolute; left: 1290px; width: 560px; font: 700 50px/1.15 var(--hand); color: var(--red); transform: rotate(-3deg); }
+  .note small { display: block; font: 500 26px/1.4 var(--body); color: #5a5348; margin-top: 10px; transform: rotate(3deg); }
+  .head { position: absolute; left: 300px; top: 110px; font: 700 24px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #6d6458; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <div class="poem" id="poem">
+    <div class="t">Bánh trôi nước</div>
+    <p>Thân em vừa <mark class="y" data-step="1">trắng</mark> lại vừa <mark class="y" data-step="1">tròn</mark>,</p>
+    <p><mark class="p" data-step="2" id="bay">Bảy nổi ba chìm</mark> với nước non.</p>
+    <p>Rắn nát mặc dầu tay kẻ nặn,</p>
+    <p>Mà em vẫn giữ <span id="son">tấm lòng son</span>.</p>
+    <div class="by">Hồ Xuân Hương</div>
+  </div>
+  <svg id="ink" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+
+  <section class="s"><div class="head fx">Ngữ văn 7 · Đọc hiểu thơ</div><div class="note fx" style="top:300px">Đọc kĩ,<br>tìm từ khoá<small>Mỗi lần chuyển slide, bút dạ quang và bút đỏ đánh dấu thêm một ý.</small></div></section>
+  <section class="s"><div class="head fx">Ý 1 · Vẻ đẹp</div><div class="note fx" style="top:300px">Vẻ đẹp<br>trắng trong, tròn đầy<small>Hình ảnh chiếc bánh cũng là vẻ đẹp của người phụ nữ.</small></div></section>
+  <section class="s"><div class="head fx">Ý 2 · Thân phận</div><div class="note fx" style="top:420px">Thân phận<br>chìm nổi<small>Thành ngữ "bảy nổi ba chìm" nói về cuộc đời lênh đênh, vất vả.</small></div></section>
+  <section class="s"><div class="head fx">Ý 3 · Phẩm chất</div><div class="note fx" style="top:600px">Tấm lòng son<br>không đổi<small>Dù hoàn cảnh ra sao vẫn giữ được phẩm chất trong sáng, thuỷ chung.</small></div></section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#26 · Bút dạ quang và bút đỏ</h2>
+  <p>Bài thơ đứng yên, mỗi lần chuyển slide là một lần "chấm bài": bút dạ quang tô từ khoá, bút đỏ gạch chân hoặc khoanh tròn, lời phê viết tay hiện ở lề. Hợp cho slide phân tích văn bản, giải bài tập, chỉ ra ý chính.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Tô dạ quang: thẻ <code>mark</code> có nền <code>linear-gradient(100deg, …)</code> (đầu cuối hơi nhạt như mực bút), tween <code>backgroundSize: "0% 100%" → "100% 100%"</code>. <code>box-decoration-break: clone</code> để tô đẹp cả khi chữ xuống dòng.</li>
+    <li>Gạch chân, khoanh tròn: đo khung chữ bằng <code>getBoundingClientRect()</code>, chia cho tỉ lệ co của sân khấu, rồi sinh đường SVG tay vẽ (elip hơi lệch, vẽ quá điểm đầu một chút) và cho DrawSVG vẽ.</li>
+    <li>Bài thơ nằm ngoài các slide (lớp dùng chung). Slide chỉ chứa lời phê. Đi tiếp thì đánh dấu thêm, lùi lại thì xoá dấu của bước đó.</li>
+    <li>Lời phê dùng font viết tay Dancing Script (có tiếng Việt), nghiêng −3°.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu đánh dấu tay của thư viện Rough Notation và mẹo tô dạ quang bằng gradient CSS phổ biến trên CodePen.</li>
+    <li>Nội dung: bài thơ "Bánh trôi nước" (Hồ Xuân Hương), SGK Ngữ văn 7.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(DrawSVGPlugin);
+  const ink = document.getElementById('ink');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // khung chữ theo toạ độ sân khấu
+  function box(el) {
+    const s = Stage.el.getBoundingClientRect(), r = el.getBoundingClientRect(), k = Stage.scale;
+    return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
+  }
+  function pathEl(d, step) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.dataset.step = step; ink.append(p); return p; }
+  // đường gạch chân lượn nhẹ
+  function underline(el, step) {
+    const b = box(el), y = b.y + b.h * 0.92, n = 6, seg = b.w / n;
+    let d = `M${b.x - 6},${y}`; for (let i = 1; i <= n; i++) d += ` Q${b.x + seg * (i - 0.5)},${y + (i % 2 ? 9 : -9)} ${b.x + seg * i + (i === n ? 10 : 0)},${y}`;
+    return pathEl(d, step);
+  }
+  // vòng khoanh tay vẽ: elip lệch, đi hơn một vòng
+  function circle(el, step) {
+    const b = box(el), cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2 + 34, ry = b.h / 2 + 10;
+    let d = ''; const N = 46;
+    for (let i = 0; i <= N; i++) { const a = -2.6 + (i / N) * 7.0, wob = 1 + 0.05 * Math.sin(i * 1.7); const x = cx + Math.cos(a) * rx * wob, y = cy + Math.sin(a) * ry * wob - i * 0.25; d += (i ? ' L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); }
+    return pathEl(d, step);
+  }
+
+  let made = false;
+  function build() {
+    if (made) return; made = true;
+    underline(document.getElementById('bay'), 2);
+    circle(document.getElementById('son'), 3);
+    gsap.set(ink.querySelectorAll('path'), { drawSVG: '0%' });
+  }
+  function mark(step, on) {
+    const tl = gsap.timeline();
+    const marks = [...document.querySelectorAll(`mark[data-step="${step}"]`)];
+    const paths = [...ink.querySelectorAll(`path[data-step="${step}"]`)];
+    if (on) {
+      marks.forEach((m, i) => tl.to(m, { backgroundSize: '100% 100%', duration: 0.55, ease: 'power2.inOut' }, i * 0.35));
+      paths.forEach((p) => tl.fromTo(p, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.9, ease: 'power1.inOut' }, marks.length ? 0.45 : 0));
+    } else {
+      tl.to(marks, { backgroundSize: '0% 100%', duration: 0.35, ease: 'power2.in' }, 0).to(paths, { drawSVG: '0%', duration: 0.35, ease: 'power2.in' }, 0);
+    }
+    return tl;
+  }
+
+  document.fonts.ready.then(() => {
+    Stage.init({
+      id: '26',
+      name: 'Bút dạ quang',
+      loop: false,
+      transition(from, to, dir, info) {
+        build();
+        const tl = gsap.timeline()
+          .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -14, duration: 0.3, ease: 'power2.in' }, 0)
+          .fromTo(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, dir > 0 ? 0.9 : 0.4);
+        if (dir > 0) tl.add(mark(info.toIndex, true), 0.2);
+        else tl.add(mark(info.fromIndex, false), 0);
+        return tl;
+      },
+      settle(slide, i) {
+        build();
+        for (let k = 1; k <= 3; k++) {
+          gsap.set(document.querySelectorAll(`mark[data-step="${k}"]`), { backgroundSize: k <= i ? '100% 100%' : '0% 100%' });
+          gsap.set(ink.querySelectorAll(`path[data-step="${k}"]`), { drawSVG: k <= i ? '100%' : '0%' });
+        }
+      },
+      intro: (s) => gsap.timeline().from('#poem p, #poem .t, #poem .by', { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.12 }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, duration: 0.6 }, 0.6),
+    });
+    window.__ready = 1;
+  });
+</script>
+</body>
+</html>

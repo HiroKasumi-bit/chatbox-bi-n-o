@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#47 Con lắc đơn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --paper: #f4f1ea; --ink: #1c2230; --blue: #2457d6; --red: #c8342a; --grid: rgba(28,34,48,.08); --hud-accent: #2457d6; --letterbox: #e3ded2; --hud-bg: rgba(28,34,48,.92);
+    --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ink); background: linear-gradient(var(--grid) 2px, transparent 2px) 0 0 / 60px 60px, linear-gradient(90deg, var(--grid) 2px, transparent 2px) 0 0 / 60px 60px, var(--paper); }
+  #sim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .s { pointer-events: none; }
+  .panel { position: absolute; left: 100px; top: 100px; width: 760px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+  .h { font: 700 80px/1 var(--display); margin: 14px 0 18px; letter-spacing: -.02em; }
+  .p { font: 400 30px/1.45 var(--body); margin: 0 0 24px; }
+  .ctl { pointer-events: auto; display: grid; gap: 22px; margin-top: 10px; background: #fff; border: 2px solid rgba(28,34,48,.12); border-radius: 20px; padding: 26px 30px; }
+  .ctl label { display: grid; grid-template-columns: 220px 1fr 140px; align-items: center; gap: 18px; font: 600 28px/1 var(--body); }
+  .ctl output { font: 700 30px/1 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { width: 100%; height: 40px; accent-color: var(--blue); }
+  .read { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+  .read div { background: #fff; border: 2px solid rgba(28,34,48,.12); border-radius: 18px; padding: 20px 24px; }
+  .read small { display: block; font: 600 22px/1.2 var(--body); color: #5b6375; }
+  .read b { display: block; font: 700 54px/1.1 var(--mono); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .read .t b { color: var(--red); } .read .m b { color: var(--blue); }
+  .eq { font: 700 44px/1 var(--mono); color: var(--red); margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="sim" width="1920" height="1080" aria-label="Mô phỏng con lắc đơn dao động"></canvas>
+  <section class="s"><div class="panel">
+    <div class="k fx">Vật lí 12 · Dao động cơ</div><h1 class="h fx">Con lắc đơn</h1>
+    <p class="fx">Kéo hai thanh trượt để đổi chiều dài dây và góc thả. Máy đo chu kì thật của mô phỏng và so với công thức.</p>
+    <div class="ctl fx">
+      <label for="len">Chiều dài l <input id="len" type="range" min="0.2" max="2" step="0.05" value="1"><output id="lenv">1,00 m</output></label>
+      <label for="amp">Góc thả α₀ <input id="amp" type="range" min="5" max="60" step="1" value="10"><output id="ampv">10°</output></label>
+    </div>
+    <div class="read fx"><div class="m"><small>T đo được</small><b id="tm">–</b></div><div class="t"><small>T = 2π√(l/g)</small><b id="tt">–</b></div></div>
+  </div></section>
+  <section class="s"><div class="panel">
+    <div class="k fx">Kết luận</div><h2 class="h fx">Chu kì của con lắc</h2>
+    <p class="fx">Với góc lệch nhỏ, chu kì dao động <b>chỉ phụ thuộc chiều dài dây</b> và gia tốc trọng trường, không phụ thuộc khối lượng quả nặng.</p>
+    <div class="eq fx">T = 2π √(l / g)</div>
+    <p class="fx" style="margin-top:24px">Thử lại ở slide trước: góc thả càng lớn (trên khoảng 20°), chu kì đo được càng lệch khỏi công thức vì công thức chỉ đúng cho dao động nhỏ.</p>
+  </div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#47 · Mô phỏng con lắc đơn</h2>
+  <p>Một mô phỏng vật lí thật đặt ngay trong slide: con lắc dao động theo phương trình chuyển động, có vệt đồ thị li độ theo thời gian, hai thanh trượt chỉnh chiều dài và góc thả, máy đo chu kì so với công thức.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Giải phương trình <code>θ'' = −(g/l)·sin θ</code> bằng phương pháp Runge–Kutta bậc 4, bước 1/240 s (4 bước mỗi khung hình), nên đúng cả với góc lớn.</li>
+    <li>Đo chu kì: ghi lại thời điểm con lắc đi qua vị trí cân bằng theo cùng một chiều; hiệu hai lần liên tiếp là T.</li>
+    <li>Tỉ lệ vẽ: 1 m = 400 px. g = 9,8 m/s².</li>
+    <li>Đồ thị li độ: mảng 600 điểm gần nhất, vẽ bằng canvas, trục thời gian chạy sang trái.</li>
+    <li>Thanh trượt chặn sự kiện chạm để không bị chuyển slide; phím mũi tên khi đang chọn thanh trượt chỉ đổi giá trị.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Ý tưởng mô phỏng của PhET (Đại học Colorado) và các mô phỏng vật lí trên web.</li>
+    <li>Nội dung: SGK Vật lí 12, con lắc đơn.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const g = 9.8, PX = 400, PIV = { x: 1350, y: 140 };
+  const cv = document.getElementById('sim'), cx = cv.getContext('2d');
+  const len = document.getElementById('len'), amp = document.getElementById('amp');
+  const st = { l: 1, th: 10 * Math.PI / 180, w: 0, t: 0, lastCross: null, T: null, hist: [] };
+  const fmt = (v, d = 2) => v.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  function reset() {
+    st.l = +len.value; st.th = (+amp.value) * Math.PI / 180; st.w = 0; st.t = 0; st.lastCross = null; st.T = null; st.hist = [];
+    document.getElementById('lenv').textContent = fmt(st.l) + ' m';
+    document.getElementById('ampv').textContent = amp.value + '°';
+    document.getElementById('tt').textContent = fmt(2 * Math.PI * Math.sqrt(st.l / g)) + ' s';
+    document.getElementById('tm').textContent = '–';
+  }
+  [len, amp].forEach((el) => {
+    ['pointerdown', 'pointerup'].forEach((t) => el.addEventListener(t, (e) => e.stopPropagation()));
+    el.addEventListener('input', reset);
+  });
+  const acc = (th) => -(g / st.l) * Math.sin(th);
+  function step(dt) {
+    const k1t = st.w, k1w = acc(st.th);
+    const k2t = st.w + k1w * dt / 2, k2w = acc(st.th + k1t * dt / 2);
+    const k3t = st.w + k2w * dt / 2, k3w = acc(st.th + k2t * dt / 2);
+    const k4t = st.w + k3w * dt, k4w = acc(st.th + k3t * dt);
+    const prev = st.th;
+    st.th += (k1t + 2 * k2t + 2 * k3t + k4t) * dt / 6;
+    st.w += (k1w + 2 * k2w + 2 * k3w + k4w) * dt / 6;
+    st.t += dt;
+    if (prev < 0 && st.th >= 0) {   // qua vị trí cân bằng theo chiều dương
+      const tc = st.t - dt * st.th / (st.th - prev);
+      if (st.lastCross !== null) { st.T = tc - st.lastCross; document.getElementById('tm').textContent = fmt(st.T) + ' s'; }
+      st.lastCross = tc;
+    }
+  }
+  function draw() {
+    cx.clearRect(0, 0, 1920, 1080);
+    const bx = PIV.x + Math.sin(st.th) * st.l * PX, by = PIV.y + Math.cos(st.th) * st.l * PX;
+    // giá treo
+    cx.fillStyle = '#1c2230'; cx.fillRect(PIV.x - 160, PIV.y - 16, 320, 16);
+    // đường thẳng đứng (vị trí cân bằng)
+    cx.setLineDash([10, 12]); cx.strokeStyle = 'rgba(28,34,48,.35)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(PIV.x, PIV.y); cx.lineTo(PIV.x, PIV.y + st.l * PX + 60); cx.stroke(); cx.setLineDash([]);
+    // dây và quả nặng
+    cx.strokeStyle = '#1c2230'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(PIV.x, PIV.y); cx.lineTo(bx, by); cx.stroke();
+    const gr = cx.createRadialGradient(bx - 14, by - 14, 4, bx, by, 40); gr.addColorStop(0, '#ff8d7e'); gr.addColorStop(1, '#b3271d');
+    cx.fillStyle = gr; cx.beginPath(); cx.arc(bx, by, 38, 0, 6.283); cx.fill();
+    // đồ thị li độ góc theo thời gian
+    const GX = 100, GY = 960, GW = 760, GH = 120;
+    cx.fillStyle = '#fff'; cx.fillRect(GX, GY - GH / 2 - 20, GW, GH + 40);
+    cx.strokeStyle = 'rgba(28,34,48,.25)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(GX, GY); cx.lineTo(GX + GW, GY); cx.stroke();
+    cx.strokeStyle = '#2457d6'; cx.lineWidth = 3; cx.beginPath();
+    st.hist.forEach((v, i) => { const x = GX + GW - (st.hist.length - i) * (GW / 600), y = GY - v / (Math.PI / 3) * (GH / 2); i ? cx.lineTo(x, y) : cx.moveTo(x, y); });
+    cx.stroke();
+    cx.fillStyle = '#5b6375'; cx.font = '600 22px "Be Vietnam Pro", sans-serif'; cx.fillText('Li độ góc theo thời gian', GX + 12, GY - GH / 2 - 26);
+  }
+  reset();
+  gsap.ticker.add((time, dms) => {
+    const dt = Math.min(0.05, dms / 1000), n = 4;
+    for (let i = 0; i < n; i++) step(dt / n);
+    st.hist.push(st.th); if (st.hist.length > 600) st.hist.shift();
+    draw();
+  });
+  Stage.init({
+    id: '47',
+    name: 'Con lắc đơn',
+    transition(from, to) {
+      return gsap.timeline()
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, x: -40, duration: 0.4, ease: 'power2.in', stagger: 0.04 }, 0)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.35);
+    },
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

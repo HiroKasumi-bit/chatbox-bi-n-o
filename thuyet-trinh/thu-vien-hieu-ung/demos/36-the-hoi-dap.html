@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#36 Thẻ hỏi đáp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffcf3f; --letterbox: #0f1b2d; --display: "Lexend", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #fff; background: radial-gradient(1400px 900px at 50% 20%, #1d3a66, #0f1b2d 70%); }
+  .top { position: absolute; left: 110px; top: 90px; right: 110px; display: flex; justify-content: space-between; align-items: baseline; }
+  .top h1 { font: 800 64px/1 var(--display); margin: 0; }
+  .top .k { font: 700 22px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--hud-accent); }
+  .tip { position: absolute; left: 110px; top: 178px; font: 400 28px/1.4 var(--body); color: rgba(255,255,255,.75); }
+  .deck { position: absolute; left: 110px; right: 110px; top: 260px; bottom: 110px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; perspective: 1800px; }
+  .card { position: relative; cursor: pointer; transform-style: preserve-3d; pointer-events: auto; }
+  .card:focus-visible { outline: 4px solid var(--hud-accent); outline-offset: 6px; border-radius: 30px; }
+  .face { position: absolute; inset: 0; border-radius: 30px; padding: 40px 34px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .front { background: #f6f2e8; color: #14203a; }
+  .back { background: var(--c); color: #fff; transform: rotateY(180deg); }
+  .n { font: 800 90px/1 var(--display); color: var(--c); }
+  .q { font: 700 38px/1.3 var(--body); }
+  .hint { font: 600 22px/1 var(--mono); letter-spacing: .1em; color: rgba(20,32,58,.55); text-transform: uppercase; }
+  .a { font: 800 80px/1.05 var(--display); }
+  .why { font: 400 28px/1.4 var(--body); color: rgba(255,255,255,.92); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s">
+    <div class="top"><h1 class="fx">Đố nhanh: Hoá học</h1><div class="k fx">KHTN 8 · Hoá 10</div></div>
+    <div class="tip fx">Chạm vào một thẻ để lật xem đáp án. Chạm ra ngoài thẻ để sang slide tiếp.</div>
+    <div class="deck">
+      <div class="card" tabindex="0" style="--c:#e2552f"><div class="face front"><div class="n">1</div><div class="q">Kí hiệu hoá học của sodium là gì?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">Na</div><div class="why">Lấy từ tên Latin natrium.</div></div></div>
+      <div class="card" tabindex="0" style="--c:#2f7de1"><div class="face front"><div class="n">2</div><div class="q">Công thức hoá học của nước?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">H₂O</div><div class="why">2 nguyên tử H liên kết với 1 nguyên tử O.</div></div></div>
+      <div class="card" tabindex="0" style="--c:#c2307a"><div class="face front"><div class="n">3</div><div class="q">Dung dịch nào làm quỳ tím hoá đỏ?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">Acid</div><div class="why">Base làm quỳ tím hoá xanh.</div></div></div>
+      <div class="card" tabindex="0" style="--c:#13906f"><div class="face front"><div class="n">4</div><div class="q">pH của nước nguyên chất ở 25 °C?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">7</div><div class="why">Môi trường trung tính.</div></div></div>
+    </div>
+  </section>
+  <section class="s">
+    <div class="top"><h1 class="fx">Đố nhanh: Vật lí</h1><div class="k fx">KHTN 6–8</div></div>
+    <div class="tip fx">Chạm vào một thẻ để lật xem đáp án.</div>
+    <div class="deck">
+      <div class="card" tabindex="0" style="--c:#7a4fd6"><div class="face front"><div class="n">1</div><div class="q">Đơn vị đo áp suất trong hệ SI?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">Pa</div><div class="why">pascal: 1 Pa = 1 N/m².</div></div></div>
+      <div class="card" tabindex="0" style="--c:#d98a12"><div class="face front"><div class="n">2</div><div class="q">Công thức tính khối lượng riêng?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">D = m/V</div><div class="why">Khối lượng chia cho thể tích.</div></div></div>
+      <div class="card" tabindex="0" style="--c:#2f7de1"><div class="face front"><div class="n">3</div><div class="q">Âm có truyền được trong chân không?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">Không</div><div class="why">Âm cần môi trường rắn, lỏng hoặc khí.</div></div></div>
+      <div class="card" tabindex="0" style="--c:#e2552f"><div class="face front"><div class="n">4</div><div class="q">Ánh sáng truyền nhanh nhất trong môi trường nào?</div><div class="hint">Chạm để lật</div></div><div class="face back"><div class="a">Chân không</div><div class="why">Khoảng 300 000 km/s.</div></div></div>
+    </div>
+  </section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#36 · Thẻ hỏi đáp lật được</h2>
+  <p>Bốn thẻ câu hỏi được chia ra như chia bài. Người thuyết trình (hoặc học sinh) chạm vào thẻ nào thì thẻ đó lật lại, mặt sau là đáp án và giải thích ngắn. Chạm ra ngoài thẻ thì sang slide tiếp. Dùng cho phần khởi động, củng cố, trò chơi.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Mỗi thẻ có hai mặt <code>.front</code> và <code>.back</code> chồng lên nhau, <code>backface-visibility: hidden</code>; mặt sau xoay sẵn 180°. Lật = GSAP <code>rotationY: 0 → 180</code> (0,8 s <code>back.out(1.3)</code>), cha có <code>perspective</code>.</li>
+    <li>Không đặt CSS <code>transition: transform</code> trên phần tử mà GSAP cũng điều khiển: hai bên tranh nhau và tween bị dừng giữa chừng (thẻ kẹt ở trạng thái lưng chừng).</li>
+    <li>Chạm vào thẻ thì chặn sự kiện lan lên khung slide (<code>stopPropagation</code> cho cả <code>pointerdown</code> và <code>pointerup</code>), nên không bị chuyển slide nhầm.</li>
+    <li>Thẻ nhận phím Enter hoặc dấu cách khi đang được chọn (có <code>tabindex</code>), dùng được với bàn phím, bút trình chiếu.</li>
+    <li>Chia bài: các thẻ bay từ một chồng ở dưới giữa màn hình ra chỗ của mình, xoay nhẹ rồi thẳng lại, cách nhau 0,08 s. Rời slide thì các thẻ bay lên khỏi màn hình.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu thẻ ghi nhớ (flashcard) và hiệu ứng lật thẻ 3D bằng CSS. Ý tưởng trò chơi "Hỏi xoay đáp xoáy" trong bộ slide Bài 28 Lipid.</li>
+    <li>Nội dung: KHTN 6–8, Hoá học 10.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  // lật thẻ bằng GSAP (không dùng CSS transition trên transform: nó tranh quyền với GSAP và làm tween bị dừng giữa chừng)
+  const flip = (c, to) => { const on = to ?? !c.classList.contains('flip'); c.classList.toggle('flip', on); gsap.to(c, { rotationY: on ? 180 : 0, duration: 0.8, ease: 'back.out(1.3)' }); };
+  document.querySelectorAll('.card').forEach((c) => {
+    const stop = (e) => e.stopPropagation();
+    c.addEventListener('pointerdown', stop);
+    c.addEventListener('pointerup', (e) => { e.stopPropagation(); flip(c); });
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(c); } });
+  });
+  function deal(s) {
+    return gsap.timeline()
+      .from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power3.out', stagger: 0.06 }, 0)
+      .from(s.querySelectorAll('.card'), { y: 700, x: (i) => (1.5 - i) * 420, rotation: (i) => (i - 1.5) * 8, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.15);
+  }
+  Stage.init({
+    id: '36',
+    name: 'Thẻ hỏi đáp',
+    transition(from, to) {
+      to.querySelectorAll('.card').forEach((c) => { c.classList.remove('flip'); gsap.set(c, { rotationY: 0 }); });
+      return gsap.timeline()
+        .to(from.querySelectorAll('.card'), { y: -900, rotation: (i) => (i - 1.5) * 10, duration: 0.6, ease: 'power2.in', stagger: 0.05 }, 0)
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, duration: 0.3 }, 0)
+        .set(from, { autoAlpha: 0 }, 0.8)
+        .add(deal(to), 0.7);
+    },
+    cleanup(slide) { gsap.set([slide, ...slide.querySelectorAll('.card, .fx')], { clearProps: 'transform,opacity,visibility' }); slide.querySelectorAll('.card').forEach((c) => c.classList.remove('flip')); },
+    intro: deal,
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

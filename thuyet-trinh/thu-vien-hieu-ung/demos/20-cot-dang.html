@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#20 Cột dâng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;900&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffd23f; --letterbox: #0e0e10; --display: "Inter Tight", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); background: #0e0e10; color: #fff; }
+  .inner { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .col { position: relative; padding: 120px 34px 80px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; border-right: 1px solid rgba(255,255,255,.12); }
+  .col:last-child { border-right: 0; }
+  .num { font: 700 26px/1 var(--mono); opacity: .7; }
+  .sense { font: 900 64px/1 var(--display); letter-spacing: -.02em; }
+  .organ { font: 500 30px/1.3 var(--body); opacity: .85; }
+  .title { position: absolute; left: 120px; top: 120px; z-index: 2; }
+  .title .k { font: 700 24px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--hud-accent); }
+  .title h1 { font: 900 170px/0.92 var(--display); margin: 20px 0 0; letter-spacing: -.035em; }
+  .title p { font: 400 36px/1.45 var(--body); margin: 26px 0 0; max-width: 1100px; }
+  .p1 { background: #3d2c8d; } .p2 { background: #1b7f79; } .p3 { background: #e2783f; } .p4 { background: #c2365a; } .p5 { background: #2f5fb3; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s"><div class="inner">
+    <div class="col p1"></div><div class="col p2"></div><div class="col p3"></div><div class="col p4"></div><div class="col p5"></div>
+    <div class="title"><div class="k fx">Khoa học tự nhiên · Cơ thể người</div><h1 class="fx">Năm giác quan</h1><p class="fx">Năm cột, năm giác quan. Cột giữa dâng lên trước, các cột hai bên theo sau.</p></div>
+  </div></section>
+
+  <section class="s"><div class="inner">
+    <div class="col p1"><div class="num fx">01</div><div class="sense fx">Thị giác</div><div class="organ fx">mắt</div></div>
+    <div class="col p2"><div class="num fx">02</div><div class="sense fx">Thính giác</div><div class="organ fx">tai</div></div>
+    <div class="col p3"><div class="num fx">03</div><div class="sense fx">Khứu giác</div><div class="organ fx">mũi</div></div>
+    <div class="col p4"><div class="num fx">04</div><div class="sense fx">Vị giác</div><div class="organ fx">lưỡi</div></div>
+    <div class="col p5"><div class="num fx">05</div><div class="sense fx">Xúc giác</div><div class="organ fx">da</div></div>
+  </div></section>
+
+  <section class="s"><div class="inner" style="grid-template-columns: 1fr">
+    <div class="col" style="background:#f4efe4; color:#151515; justify-content:center; padding:0 140px">
+      <div class="num fx" style="color:#3d2c8d; opacity:1">Ghi nhớ</div>
+      <div class="sense fx" style="font-size:96px; max-width:1500px">Cơ quan cảm giác nhận kích thích từ môi trường và truyền về não.</div>
+    </div>
+  </div></section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#20 · Cột dâng (Columns)</h2>
+  <p>Slide mới dâng lên theo 5 cột dọc, cột giữa lên trước, hai cột kế tiếp lên sau, hai cột ngoài cùng lên cuối, như sóng lan từ giữa ra. Slide cũ phía sau tối dần và phóng nhẹ.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Nhân bản slide mới thành 5 mảnh: cột i có <code>clip-path: inset(0 (100 − (i+1)·20)% 0 i·20%)</code>.</li>
+    <li>Mỗi cột <code>yPercent: 100·dir → 0</code>, 1,1 s <code>expo.inOut</code>, trễ <code>|i − giữa| × 0,09 s</code>, nên các cột lan ra từ giữa.</li>
+    <li>Slide cũ: <code>scale 1 → 1.1</code>, <code>brightness 100% → 40%</code> (1,4 s <code>power3.inOut</code>).</li>
+    <li>Bố cục slide cũng chia 5 cột, nên đường cắt trùng đường kẻ của nội dung.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations, biến thể 26 "Columns"</a></li>
+    <li>Nội dung: KHTN 8, Hệ thần kinh và các giác quan ở người.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const N = 5, mid = (N - 1) / 2;
+  const clips = Array.from({ length: N }, (_, i) => `inset(0% ${100 - ((i + 1) * 100) / N}% 0% ${(i * 100) / N}%)`);
+  function columns(from, to, dir) {
+    const cols = Stage.util.pieces(to, clips, 20);
+    gsap.set(to, { autoAlpha: 0 });
+    const tl = gsap.timeline({ onComplete: () => { Stage.util.dropPieces(cols); gsap.set(to, { autoAlpha: 1 }); } })
+      .fromTo(from.querySelector('.inner'), { scale: 1, filter: 'brightness(100%)' }, { duration: 1.4, ease: 'power3.inOut', scale: 1.1, filter: 'brightness(40%)' }, 0);
+    cols.forEach((c, i) => tl.fromTo(c, { yPercent: dir * 100 }, { duration: 1.1, ease: 'expo.inOut', yPercent: 0 }, Math.abs(i - mid) * 0.09));
+    return tl;
+  }
+  Stage.init({
+    id: '20',
+    name: 'Cột dâng',
+    transition: columns,
+    cleanup(slide) { gsap.set([slide, slide.querySelector('.inner')], { clearProps: 'transform,opacity,visibility,filter' }); },
+    intro(s) {
+      const cols = Stage.util.pieces(s, clips, 20);
+      gsap.set(s, { autoAlpha: 0 });
+      const tl = gsap.timeline({ onComplete: () => { Stage.util.dropPieces(cols); gsap.set(s, { autoAlpha: 1 }); } });
+      cols.forEach((c, i) => tl.fromTo(c, { yPercent: 100 }, { duration: 1.2, ease: 'expo.inOut', yPercent: 0 }, Math.abs(i - mid) * 0.09));
+      return tl;
+    },
+  });
+</script>
+</body>
+</html>

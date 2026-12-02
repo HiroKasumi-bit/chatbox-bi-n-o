@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#08 Chữ giải mã</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Bản vẽ kĩ thuật (cyanotype): xanh Phổ, nét trắng */
+  :root { --prussian: #0f2f6b; --deep: #0a2050; --line: rgba(255,255,255,.14); --ink: #f2f6ff; --cyan: #9be7ff; --hud-accent: #9be7ff; --letterbox: #061533;
+    --display: "Chakra Petch", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ink); }
+  .s { background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 60px 60px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 60px 60px,
+      radial-gradient(1400px 900px at 40% 40%, var(--prussian), var(--deep)); }
+  .s::after { content: ""; position: absolute; inset: 50px; border: 2px solid rgba(255,255,255,.4); pointer-events: none; }
+  .corner { position: absolute; right: 70px; bottom: 70px; font: 500 22px/1.5 var(--mono); text-align: right; color: rgba(242,246,255,.7); border: 2px solid rgba(255,255,255,.4); padding: 14px 20px; }
+  .eyebrow { position: absolute; left: 140px; top: 140px; font: 700 26px/1 var(--mono); letter-spacing: .22em; color: var(--cyan); }
+  .h { position: absolute; left: 132px; top: 250px; margin: 0; font: 700 190px/0.95 var(--display); letter-spacing: -.01em; }
+  .sub { position: absolute; left: 140px; top: 690px; width: 1100px; font: 400 36px/1.45 var(--body); margin: 0; color: rgba(242,246,255,.85); }
+  .rows { position: absolute; left: 140px; top: 250px; right: 140px; display: grid; gap: 54px; }
+  .row { display: grid; grid-template-columns: 520px 1fr; align-items: baseline; border-bottom: 2px dashed rgba(255,255,255,.25); padding-bottom: 26px; }
+  .row .k { font: 500 34px/1.3 var(--body); color: rgba(242,246,255,.8); }
+  .row .v { font: 500 64px/1.1 var(--mono); color: var(--ink); white-space: nowrap; }
+  .row .v sup { font-size: .55em; }
+  .note2 { position: absolute; left: 140px; bottom: 140px; width: 1200px; font: 400 30px/1.45 var(--body); color: rgba(242,246,255,.75); margin: 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s s1">
+    <div class="eyebrow" data-scr>BẢN VẼ SỐ 08 · HẰNG SỐ VẬT LÍ</div>
+    <h1 class="h" data-scr>Giải mã<br>hằng số</h1>
+    <p class="sub" data-scr>Mỗi dòng chữ hiện ra như đang được giải mã từ các kí hiệu vật lí.</p>
+    <div class="corner">TỈ LỆ 1 : 1<br>ĐƠN VỊ SI</div>
+  </section>
+
+  <section class="s s2">
+    <div class="eyebrow" data-scr>CƠ BẢN NHẤT</div>
+    <div class="rows">
+      <div class="row"><div class="k" data-scr>Tốc độ ánh sáng trong chân không</div><div class="v" data-scr>c = 299 792 458 m/s</div></div>
+      <div class="row"><div class="k" data-scr>Hằng số Planck</div><div class="v" data-scr>h = 6,626 070 15 × 10⁻³⁴ J·s</div></div>
+      <div class="row"><div class="k" data-scr>Điện tích nguyên tố</div><div class="v" data-scr>e = 1,602 176 634 × 10⁻¹⁹ C</div></div>
+    </div>
+    <div class="corner">TỜ 2 / 3</div>
+  </section>
+
+  <section class="s s3">
+    <div class="eyebrow" data-scr>NHIỆT VÀ HOÁ</div>
+    <div class="rows">
+      <div class="row"><div class="k" data-scr>Hằng số Avogadro</div><div class="v" data-scr>N<sub>A</sub> = 6,022 140 76 × 10²³ mol⁻¹</div></div>
+      <div class="row"><div class="k" data-scr>Hằng số Boltzmann</div><div class="v" data-scr>k = 1,380 649 × 10⁻²³ J/K</div></div>
+    </div>
+    <p class="note2" data-scr>Từ ngày 20/5/2019, h, e, k và N<sub>A</sub> được định nghĩa là các giá trị chính xác trong hệ SI (c đã được cố định từ năm 1983).</p>
+    <div class="corner">TỜ 3 / 3</div>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#08 · Chữ giải mã (Scramble)</h2>
+  <p>Chữ hiện ra từ một chuỗi kí hiệu nhảy loạn rồi "khoá" dần thành chữ thật, từ trái sang phải. Ở đây kí tự nhiễu là các kí hiệu vật lí Δ Σ Ω π λ μ ∫ ∞, hợp với chủ đề.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>GSAP <b>ScrambleTextPlugin</b>: <code>scrambleText: { text, chars, revealDelay, speed }</code>.</li>
+    <li>Dòng có thẻ con (<code>sub</code>, <code>sup</code>) thì giải mã phần chữ thường rồi trả lại HTML gốc khi xong, để chỉ số dưới không bị mất.</li>
+    <li>Các dòng nối nhau cách 0,12 s: dòng tiêu đề trước, giá trị sau.</li>
+    <li>Rời slide: chữ cũ "mã hoá" ngược lại thành kí hiệu rồi mờ đi trong 0,4 s.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>scrambleText: {
+  text: chữ thật,
+  chars: "ΔΣΩπλμ∫∞√≈∂∇",
+  revealDelay: 0.25, speed: 0.5
+}, duration: 0.9 + 0.012 × số kí tự</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://gsap.com/docs/v3/Plugins/ScrambleTextPlugin/" target="_blank" rel="noopener">GSAP ScrambleTextPlugin</a></li>
+    <li><a href="https://github.com/codrops/TypeShuffleAnimation" target="_blank" rel="noopener">Codrops Type Shuffle Animation</a> (ý tưởng xáo chữ kiểu màn hình LCD)</li>
+    <li>Giá trị hằng số: định nghĩa lại hệ SI có hiệu lực ngày 20/5/2019 (BIPM).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/ScrambleTextPlugin.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(ScrambleTextPlugin);
+  const CHARS = 'ΔΣΩπλμ∫∞√≈∂∇';
+  document.querySelectorAll('[data-scr]').forEach((el) => { el.dataset.html = el.innerHTML; });
+
+  function decode(slide) {
+    const els = [...slide.querySelectorAll('[data-scr]')];
+    const texts = els.map((el) => el.textContent);
+    els.forEach((el) => { el.textContent = ''; });
+    const tl = gsap.timeline();
+    els.forEach((el, i) => {
+      const text = texts[i];
+      tl.fromTo(el, { autoAlpha: 1 }, {
+        duration: 0.9 + 0.012 * text.length,
+        scrambleText: { text, chars: CHARS, revealDelay: 0.25, speed: 0.5 },
+        ease: 'none',
+        onComplete: () => { el.innerHTML = el.dataset.html; },
+      }, i * 0.12);
+    });
+    return tl;
+  }
+  function encode(slide) {
+    const els = [...slide.querySelectorAll('[data-scr]')];
+    return gsap.timeline()
+      .to(els, { duration: 0.4, scrambleText: { text: '{original}', chars: CHARS, speed: 1 }, ease: 'none' }, 0)
+      .to(els, { autoAlpha: 0, duration: 0.3 }, 0.15);
+  }
+
+  Stage.init({
+    id: '08',
+    name: 'Chữ giải mã',
+    transition(from, to) {
+      gsap.set(to, { autoAlpha: 0 });
+      return gsap.timeline()
+        .add(encode(from))
+        .to(from, { autoAlpha: 0, duration: 0.25 }, 0.3)
+        .set(to, { autoAlpha: 1 })
+        .add(decode(to));
+    },
+    cleanup(slide) {
+      gsap.set(slide, { clearProps: 'opacity,visibility' });
+      slide.querySelectorAll('[data-scr]').forEach((el) => { gsap.killTweensOf(el); el.innerHTML = el.dataset.html; gsap.set(el, { clearProps: 'opacity,visibility' }); });
+    },
+    intro: (s) => decode(s),
+  });
+</script>
+</body>
+</html>

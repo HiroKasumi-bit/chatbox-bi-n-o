@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#25 Nền cực quang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #9effc9; --letterbox: #02040a; --display: "Fraunces", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f1f5f2; background: #02040a; }
+  #sky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .ridge { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; }
+  .s { pointer-events: none; }
+  .txt { position: absolute; left: 140px; bottom: 230px; width: 1100px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--ac); }
+  .h { font: 300 150px/0.95 var(--display); margin: 18px 0 22px; letter-spacing: -.02em; font-variation-settings: "opsz" 144; }
+  .h b { font-weight: 700; }
+  .p { font: 400 34px/1.5 var(--body); margin: 0; color: rgba(241,245,242,.9); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="sky" width="960" height="540" aria-label="Bầu trời có cực quang chuyển động"></canvas>
+  <svg class="ridge" viewBox="0 0 1920 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0,170 L140,120 L260,150 L420,70 L560,130 L700,95 L860,160 L1010,110 L1150,150 L1290,60 L1450,140 L1600,100 L1760,150 L1920,120 L1920,260 L0,260 Z" fill="#03060c"/></svg>
+  <section class="s" style="--ac:#9effc9"><div class="txt"><div class="k fx">Vật lí · Từ trường Trái Đất</div><h1 class="h fx"><b>Cực</b> quang</h1><p class="p fx">Các hạt mang điện từ gió Mặt Trời bị từ trường Trái Đất dẫn về gần hai cực, va chạm với các nguyên tử khí trên cao và làm chúng phát sáng.</p></div></section>
+  <section class="s" style="--ac:#ff9fb0"><div class="txt"><div class="k fx">Nguyên tử oxygen</div><h2 class="h fx">Lục và <b>đỏ</b></h2><p class="p fx">Oxygen phát ánh sáng màu lục (ở độ cao khoảng 100–250 km) và màu đỏ (ở độ cao lớn hơn).</p></div></section>
+  <section class="s" style="--ac:#b9b2ff"><div class="txt"><div class="k fx">Nguyên tử nitrogen</div><h2 class="h fx">Lam và <b>tím</b></h2><p class="p fx">Nitrogen góp phần tạo ra các dải màu lam và tím, thường thấy ở mép dưới của cực quang.</p></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#25 · Nền cực quang (shader)</h2>
+  <p>Nền không phải ảnh mà là một chương trình vẽ trên card đồ hoạ: các dải sáng uốn lượn như rèm cực quang, liên tục chuyển động. Khi chuyển slide, chỉ có bảng màu của nền đổi dần, chữ lướt ra vào. Rất nhẹ (một hình chữ nhật, một shader) mà luôn "sống".</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Fragment shader: nhiễu fbm (cộng 5 lớp nhiễu giá trị) bị "uốn" theo thời gian (domain warping) làm các dải dọc mềm lượn.</li>
+    <li>Màu = trộn 3 màu đồng nhất (<code>uniform vec3 c1, c2, c3</code>) theo độ cao và cường độ dải sáng. Đổi slide = GSAP tween 9 số màu sang bảng mới trong 1,6 s.</li>
+    <li>Vẽ ở nửa độ phân giải (960×540) rồi kéo giãn: nền mờ mềm vốn không cần nét, tiết kiệm 4 lần công tính.</li>
+    <li>Có thêm sao lấp lánh tính ngay trong shader (băm toạ độ ô lưới).</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kĩ thuật domain warping của Inigo Quilez (iquilezles.org) và các nền gradient động hay dùng trên các trang được Awwwards giới thiệu.</li>
+    <li>Nội dung: kiến thức phổ thông về cực quang (Vật lí 11, từ trường Trái Đất).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const PAL = [
+    [[0.05, 0.95, 0.55], [0.15, 0.55, 0.95], [0.55, 0.25, 0.85]],   // lục, lam, tím
+    [[0.15, 0.95, 0.45], [0.95, 0.25, 0.35], [0.85, 0.45, 0.20]],   // lục, đỏ (oxygen)
+    [[0.35, 0.40, 1.00], [0.65, 0.30, 0.95], [0.20, 0.75, 0.90]],   // lam, tím (nitrogen)
+  ];
+  const cv = document.getElementById('sky'), gl = cv.getContext('webgl', { preserveDrawingBuffer: true });
+  const VS = 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+  const FS = `precision highp float; varying vec2 uv; uniform float t; uniform vec3 c1, c2, c3;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * n(p); p *= 2.03; a *= .5; } return s; }
+    void main(){
+      vec2 p = vec2(uv.x * 1.777, uv.y);
+      vec2 q = vec2(fbm(p * 1.3 + vec2(0., t * .05)), fbm(p * 1.3 + vec2(5.2, -t * .04)));
+      float curtain = fbm(vec2(p.x * 3.2 + q.x * 2.4 + t * .06, p.y * .35 + q.y));
+      float band = smoothstep(.45, .85, curtain) * smoothstep(.05, .45, uv.y) * smoothstep(1.05, .55, uv.y);
+      float rays = pow(n(vec2(p.x * 40. + q.x * 6., t * .2)), 3.) * band;
+      vec3 col = mix(c1, c2, smoothstep(.3, .9, uv.y + q.x * .3));
+      col = mix(col, c3, smoothstep(.55, 1., curtain));
+      vec3 sky = mix(vec3(.01, .015, .04), vec3(.03, .05, .11), uv.y);
+      vec2 g = floor(uv * vec2(480., 270.)); float st = step(.997, h(g)) * (.5 + .5 * sin(t * 2. + h(g + 3.) * 30.)) * smoothstep(.3, .9, uv.y);
+      gl_FragColor = vec4(sky + col * (band * 1.25 + rays * .9) + vec3(st) * (1. - band), 1.);
+    }`;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const U = { t: gl.getUniformLocation(prog, 't'), c1: gl.getUniformLocation(prog, 'c1'), c2: gl.getUniformLocation(prog, 'c2'), c3: gl.getUniformLocation(prog, 'c3') };
+  const pal = { v: PAL[0].flat() };
+  function frame(time) {
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform1f(U.t, time);
+    gl.uniform3fv(U.c1, pal.v.slice(0, 3)); gl.uniform3fv(U.c2, pal.v.slice(3, 6)); gl.uniform3fv(U.c3, pal.v.slice(6, 9));
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  gsap.ticker.add((time) => frame(time));
+  frame(0);
+  window.__ready = 1;
+
+  Stage.init({
+    id: '25',
+    name: 'Nền cực quang',
+    transition(from, to, dir, info) {
+      return gsap.timeline()
+        .to(pal.v, { endArray: PAL[info.toIndex].flat(), duration: 1.6, ease: 'sine.inOut' }, 0)
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -30, filter: 'blur(8px)', duration: 0.6, ease: 'power2.in', stagger: 0.05 }, 0)
+        .fromTo(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 40, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out', stagger: 0.1, clearProps: 'filter' }, 0.65);
+    },
+    settle: (slide, i) => { pal.v = PAL[i].flat(); },
+    intro: (s) => gsap.fromTo(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 40, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power3.out', stagger: 0.12, clearProps: 'filter' }),
+  });
+</script>
+</body>
+</html>

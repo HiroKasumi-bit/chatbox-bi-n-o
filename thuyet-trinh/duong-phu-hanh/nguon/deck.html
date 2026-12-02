@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dương phụ hành</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07090f; --ink: #e3e8f1; --soft: #aeb8c9; --moon: #f1e8d4; --amber: #e2b273; --quote: #efcd97;
+    --serif: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+    --sans: "Be Vietnam Pro", system-ui, sans-serif;
+    --han: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  .vp { position: fixed; inset: 0; overflow: hidden; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); overflow: hidden;
+    background: var(--bg); font-family: var(--sans); color: var(--ink); cursor: default; }
+  #frames { position: absolute; inset: 0; z-index: 2; }
+  .fr { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .fr img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; display: block; }
+  .fr img.b { opacity: 0; }
+  .cap { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; max-width: 560px; padding: 14px 18px 12px; border-left: 2px solid var(--amber);
+    background: linear-gradient(90deg, rgba(4, 6, 12, .82), rgba(4, 6, 12, .55)); color: var(--soft); }
+  .cap .ch { display: block; font: 700 26px/1.25 var(--han); letter-spacing: .12em; color: var(--moon); }
+  .cap .cp { display: block; margin-top: 4px; font: italic 600 23px/1.25 var(--serif); color: var(--quote); }
+  .cap .ca { display: block; margin-top: 6px; font: 500 14px/1.35 var(--sans); letter-spacing: .02em; color: rgba(205, 213, 227, .78); }
+  .cap .ct { display: block; font: italic 600 26px/1.15 var(--serif); color: var(--quote); }
+  .cap.sm { padding: 8px 12px 7px; }
+  .cap.sm .ct { font-size: 22px; }
+  .scrim { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
+  #scrimL { background: linear-gradient(90deg, rgba(4, 6, 12, .88) 0%, rgba(4, 6, 12, .62) 40%, rgba(4, 6, 12, .1) 70%, rgba(4, 6, 12, 0) 85%); }
+  #scrimE { background: linear-gradient(0deg, rgba(0, 0, 0, .75) 0%, rgba(0, 0, 0, 0) 45%); }
+
+  .slide { position: absolute; inset: 0; visibility: hidden; z-index: 5; pointer-events: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .w { position: relative; }   /* từng chữ, nội tuyến: xuống dòng y như chữ gốc */
+
+  /* ---------- số câu (lăn như đồng hồ đo) ---------- */
+  #num { position: absolute; left: 0; top: 0; z-index: 6; height: 600px; overflow: hidden; transform-origin: 0 0; opacity: 0; pointer-events: none; }
+  #strip span { display: block; height: 600px; font: 600 560px/600px var(--serif); font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; color: var(--moon); letter-spacing: -.02em; }
+  #numRule { position: absolute; z-index: 6; left: 0; top: 0; width: 64px; height: 2px; background: var(--amber); transform-origin: 0 50%; opacity: 0; }
+
+  /* ---------- slide câu hỏi ---------- */
+  .qtext { position: absolute; left: 330px; top: 50%; width: 650px; margin: 0; transform: translateY(-50%);
+    font: 500 46px/1.42 var(--serif); color: var(--moon); text-wrap: pretty; }
+  .qtext b { color: var(--amber); font-weight: 700; }
+  .qtext.short { font-size: 56px; }
+
+  /* ---------- slide nội dung ---------- */
+  .txt { position: absolute; top: 0; bottom: 0; width: 860px; display: flex; flex-direction: column; justify-content: center; }
+  .pr .txt { left: 120px; }
+  .pl .txt { left: 940px; }
+  .para { margin: 0; font: 400 30px/1.62 var(--sans); color: var(--ink); }
+  .para + .para { margin-top: 26px; }
+  .dense .para { font-size: 29px; line-height: 1.6; }
+  .dense .para + .para { margin-top: 22px; }
+  .para b { font-weight: 600; color: var(--moon); }
+  .para i { font: italic 600 1.2em/1 var(--serif); color: var(--quote); padding-bottom: 3px;
+    background: linear-gradient(var(--amber), var(--amber)) 0 100% / var(--u, 0%) 2px no-repeat; }
+  .dash { color: var(--amber); font-weight: 600; }
+  .para.head { font: 600 44px/1.2 var(--serif); }
+  .para.head b { color: var(--amber); font-weight: 600; }
+
+  /* ---------- bìa ---------- */
+  .cv-kick { position: absolute; left: 150px; top: 268px; margin: 0; display: flex; align-items: center; gap: 22px; font: 600 24px/1 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--soft); }
+  .cv-kick .han { font: 700 40px/1 var(--han); letter-spacing: .18em; color: var(--amber); text-transform: none; }
+  .cv-kick .bar { width: 56px; height: 1px; background: rgba(226, 178, 115, .7); }
+  .cv-title { position: absolute; left: 140px; top: 318px; margin: 0; white-space: nowrap; font: 600 210px/1.1 var(--serif); color: var(--moon); letter-spacing: -.012em; }
+  .cv-title .ln { display: block; overflow: hidden; padding: 0 .04em .04em 0; }
+  .cv-title .ln > span { display: inline-block; }
+  .cv-epi { position: absolute; left: 150px; top: 640px; margin: 0; font: italic 500 36px/1.45 var(--serif); color: #d3dae6; }
+  .cv-foot { position: absolute; left: 150px; bottom: 96px; margin: 0; font: 500 22px/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: rgba(205, 213, 227, .85); }
+
+  /* ---------- kết ---------- */
+  .end-title { position: absolute; left: 0; right: 0; top: 690px; margin: 0; text-align: center; font: 600 190px/1 var(--serif); color: var(--moon); }
+  .end-title .ln { display: inline-block; overflow: hidden; padding: 0 .04em .06em; }
+  .end-title .ln > span { display: inline-block; }
+  .end-sub { position: absolute; left: 0; right: 0; top: 900px; margin: 0; text-align: center; font: italic 500 44px/1 var(--serif); letter-spacing: .12em; color: var(--soft); }
+  .end-han { position: absolute; right: 150px; top: 130px; margin: 0; writing-mode: vertical-rl; font: 700 66px/1 var(--han); letter-spacing: .16em; color: var(--moon); }
+  .end-pa { position: absolute; right: 248px; top: 140px; margin: 0; writing-mode: vertical-rl; font: italic 500 30px/1 var(--serif); letter-spacing: .05em; color: var(--quote); }
+  .end-credit { position: absolute; left: 70px; bottom: 30px; width: 1100px; margin: 0; font: 400 15px/1.5 var(--sans); color: rgba(174, 184, 201, .78); }
+
+  /* ---------- điều khiển ---------- */
+  .hud { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 40; display: flex; align-items: center; gap: 22px; padding: 0 44px;
+    opacity: 0; transition: opacity .4s; background: linear-gradient(transparent, rgba(0, 0, 0, .5)); }
+  .hud.show { opacity: 1; }
+  .hud .bar { flex: 1; height: 2px; background: rgba(174, 184, 201, .2); overflow: hidden; }
+  .hud .bar i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .7s cubic-bezier(.2, .7, .2, 1); }
+  .hud .ct { font: 600 22px/1 var(--sans); letter-spacing: .1em; color: var(--soft); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+  .hud button { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(174, 184, 201, .3); background: rgba(5, 8, 15, .6); color: var(--moon);
+    display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .hud button:hover { border-color: var(--amber); color: var(--amber); }
+  .hud button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .hud svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hint { position: absolute; left: 50%; bottom: 110px; z-index: 41; transform: translateX(-50%); font: 500 24px/1 var(--sans); color: var(--soft);
+    padding: 16px 28px; border-radius: 999px; background: rgba(5, 8, 15, .75); opacity: 0; pointer-events: none; white-space: nowrap; }
+  .still .hud, .still .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="vp" id="vp"><div class="stage" id="stage">
+  <div id="frames" aria-hidden="true"></div>
+  <div class="scrim" id="scrimL" aria-hidden="true"></div>
+  <div class="scrim" id="scrimE" aria-hidden="true"></div>
+
+  <div id="num" aria-hidden="true"><div id="strip"><span>4</span><span>5</span><span>6</span></div></div>
+  <div id="numRule" aria-hidden="true"></div>
+
+  <!-- 1 · Bìa -->
+  <section class="slide cover" data-kind="cover" aria-label="Bìa">
+    <p class="cv-kick"><span class="han" lang="zh-Hant">洋婦行</span><span class="bar"></span><span>Cao Bá Quát</span></p>
+    <h1 class="cv-title" id="title"><span class="ln"><span>Dương phụ hành</span></span></h1>
+    <p class="cv-epi">Tây Dương thiếu phụ y như tuyết,<br>Độc bằng lang kiên toạ thanh nguyệt.</p>
+    <p class="cv-foot">Câu 4 · Câu 5 · Câu 6</p>
+  </section>
+
+  <!-- 2 · Câu 4 -->
+  <section class="slide q" data-kind="q">
+    <p class="qtext"><b>Câu 4 :</b> Hình tượng người thiếu phụ phương Tây trong bài thơ được tái hiện qua cái nhìn của một nhà Nho đồng thời cũng là một nhà thơ phương Đông. Hãy phân tích những cảm xúc, thái độ được tác giả bộc lộ từ các điểm nhìn đó.</p>
+  </section>
+
+  <!-- 3 · Câu 4: điểm nhìn nhà Nho -->
+  <section class="slide content pr dense" data-kind="c">
+    <div class="txt"><p class="para"><span class="dash">- </span>Ở điểm nhìn của nhà Nho phương Đông: Tác giả quan sát người thiếu phụ Tây dương với thái độ điềm tĩnh, khách quan; nhận ra sự khác biệt về đời sống, phong tục, đặc biệt là cảnh vợ chồng công khai sum vầy, đối lập với số phận chia li của người Nam.</p><p class="para"><span class="dash">-</span>Quan sát khách quan, nhận ra sự khác biệt văn hóa qua vẻ ngoài khác lạ (<i>"Tây Dương thiếu phụ y như tuyết"</i>  áo trắng như tuyết) và những cử chỉ âu yếm công khai vốn xa lạ với lễ giáo phương Đông như tựa vai chồng dưới trăng (<i>"Độc bằng lang kiên toạ thanh nguyệt"</i>), kéo áo thì thầm (<i>"Bả duệ nam nam hướng lang thuyết"</i>), nũng nịu đòi chồng đỡ dậy (<i>"Phiên thân cánh thiến lang phù khởi"</i>).</p></div>
+  </section>
+
+  <!-- 4 · Câu 4: điểm nhìn nhà thơ -->
+  <section class="slide content pl" data-kind="c">
+    <div class="txt"><p class="para"><span class="dash">- </span>Ở điểm nhìn của nhà thơ: Cảnh sinh hoạt âu yếm của người thiếu phụ gợi lên niềm xót xa, cảm thương cho thân phận người chinh phu phương Đông phải chịu cảnh biệt li; đồng thời bộc lộ nỗi buồn nhân thế trước bất công của chiến tranh và xã hội.</p><p class="para"><span class="dash">-</span><b>Điểm nhìn của nhà thơ:</b> Từ cảnh sum vầy bên chén sữa giữa đêm gió biển lạnh (<i>"Nhất uyển đề hồ thủ lãn trì / Dạ hàn vô ná hải phong xuy"</i>), tác giả chạnh lòng xót xa cho cảnh chia lìa của người phương Nam qua câu kết đầy cảm thán (<i>"Khởi thức Nam nhân hữu biệt ly!"</i>).</p></div>
+  </section>
+
+  <!-- 5 · Câu 5 -->
+  <section class="slide q" data-kind="q">
+    <p class="qtext"><b>Câu 5:</b> Phân tích tâm trạng nhân vật trữ tình trong câu thơ kết và những ý tứ được mở ra từ câu thơ này?</p>
+  </section>
+
+  <!-- 6 · Câu 5: tâm trạng + dẫn chứng -->
+  <section class="slide content pr" data-kind="c">
+    <div class="txt"><p class="para"><span class="dash">- </span>Tâm trạng của nhân trạng nhân vật trữ tình trong câu thơ kết chính là nỗi nhớ khi xa quê, xa gia đình. Thể hiện tính nhân văn, một góc nhìn mới rất hiện đại, ông như được mở mang đầu óc sau chuyến đi đó.</p><p class="para"><span class="dash">-</span><b>Dẫn chứng:</b> <i>"Khởi thức Nam nhân hữu biệt ly!"</i> (Biết chăng có người Nam đang chịu cảnh biệt ly!).</p></div>
+  </section>
+
+  <!-- 7 · Câu 5: ý nghĩa -->
+  <section class="slide content pl" data-kind="c">
+    <div class="txt"><p class="para head"><b>Ý nghĩa:</b></p><p class="para"><span class="dash">-</span>Cụm từ <i>"Nam nhân"</i> và <i>"biệt ly"</i> bộc lộ nỗi nhớ quê hương, gia đình của kẻ xa xứ khi chứng kiến hạnh phúc đoàn tụ của đôi vợ chồng phương Tây.</p><p class="para"><span class="dash">-</span>Việc đối chiếu hai cảnh ngộ cho thấy góc nhìn nhân văn, cởi mở: nhà thơ không bài xích văn hóa lạ mà biết soi chiếu để thấu hiểu giá trị của tình cảm gia đình.</p></div>
+  </section>
+
+  <!-- 8 · Câu 6 -->
+  <section class="slide q" data-kind="q">
+    <p class="qtext short"><b>Câu 6:</b> Đọc bài thơ, bạn cảm nhận được điều gì về tư tưởng, tâm hồn tác giả?</p>
+  </section>
+
+  <!-- 9 · Câu 6: tâm hồn, tư tưởng -->
+  <section class="slide content pr" data-kind="c">
+    <div class="txt"><p class="para"><span class="dash">- </span>Qua bài thơ, người đọc thấy được tâm hồn đa sầu, đa cảm và những suy nghĩ tiến bộ của nhà thơ. Tác giả thể hiện tâm hồn phóng khoáng, thấu hiểu và mong muốn có một gia đình ấm no, hạnh phúc, tác giả cũng được khai sáng hơn sau chuyến đi này, mở ra một góc nhìn thoáng hơn, tiến bộ hơn.</p></div>
+  </section>
+
+  <!-- 10 · Câu 6: hai ý chính -->
+  <section class="slide content pl" data-kind="c">
+    <div class="txt"><p class="para"><span class="dash">-</span><b>Tâm hồn nhạy cảm, tinh tế:</b> Thể hiện qua cách nắm bắt những chi tiết giàu cảm xúc như <i>"y như tuyết"</i>, <i>"toạ thanh nguyệt"</i>, <i>"hải phong xuy"</i> và tiếng thở dài ở cuối bài.</p><p class="para"><b>Tư tưởng phóng khoáng, tiến bộ:</b> Qua cách miêu tả tự nhiên, trân trọng cử chỉ thân mật của đôi vợ chồng trẻ (<i>"bằng lang kiên"</i>, <i>"bả duệ nam nam"</i>, <i>"thiến lang phù khởi"</i>), bộc lộ khao khát hạnh phúc sum họp và tầm nhìn cởi mở sau chuyến đi.</p></div>
+  </section>
+
+  <!-- 11 · Kết -->
+  <section class="slide end" data-kind="end" aria-label="Cảm ơn">
+    <h2 class="end-title"><span class="ln"><span>Cảm ơn</span></span></h2>
+    <p class="end-sub">đã lắng nghe</p>
+    <p class="end-han" lang="zh-Hant">豈識南人有別離</p>
+    <p class="end-pa">Khởi thức Nam nhân hữu biệt ly!</p>
+    <p class="end-credit">Hình: Ivan Aivazovsky · James Tissot · Hoàng Thận (Huang Shen) · Louis Le Breton (vẽ), Adolphe Bayot (vẽ người) · aschaf (CC BY 2.0) · Vyacheslav Argenberg (CC BY 4.0) · Gregory H. Revera (CC BY-SA 3.0) — tranh thuộc phạm vi công cộng, ảnh theo giấy phép ghi bên cạnh; nguồn Wikimedia Commons.</p>
+  </section>
+
+  <div class="hint" id="hint">Bấm chuột, dấu cách hoặc → để sang slide · ← để lùi · F: toàn màn hình</div>
+  <div class="hud" id="hud">
+    <button type="button" id="bPrev" aria-label="Slide trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="bNext" aria-label="Slide sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="ct" id="count">01 / 11</span>
+    <button type="button" id="bFs" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

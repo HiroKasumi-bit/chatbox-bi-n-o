@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#38 Shader tự viết</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ff8f6b; --letterbox: #000; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: #000; font-family: var(--body); color: #fff; }
+  #gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .s { background: linear-gradient(0deg, rgba(0,0,0,.7), transparent 40%); }
+  .cap { position: absolute; left: 110px; bottom: 100px; width: 1100px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 700 88px/1 var(--display); margin: 14px 0 12px; letter-spacing: -.02em; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
+  .p { font: 400 30px/1.45 var(--body); margin: 0; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  .tag { position: absolute; right: 60px; bottom: 46px; z-index: 5; font: 700 22px/1 var(--mono); color: #fff; background: rgba(0,0,0,.55); padding: 10px 14px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="gl" width="1600" height="900" aria-label="Ảnh nền chuyển cảnh bằng shader tự viết"></canvas>
+  <section class="s" data-img="aldrin"><div class="cap"><div class="k fx">Shader tự viết · 3 kiểu</div><h1 class="h fx">Phòng tối, hai tông, mực loang</h1><p class="p fx">Mỗi lần chuyển dùng một shader do mình tự viết theo chuẩn gl-transitions.</p></div></section>
+  <section class="s" data-img="earth"><div class="cap"><div class="k fx">Kiểu 1 · Phòng tối</div><h2 class="h fx">Ảnh "tráng" lên giấy</h2><p class="p fx">Ảnh cũ bạc màu thành giấy trắng, ảnh mới hiện dần như ảnh phim trong khay thuốc tráng: chỗ tối lên trước.</p></div></section>
+  <section class="s" data-img="jupiter"><div class="cap"><div class="k fx">Kiểu 2 · Hai tông màu</div><h2 class="h fx">In hai màu</h2><p class="p fx">Giữa lúc chuyển, ảnh biến thành bản in hai màu, các mảng sáng tối chảy từ hình cũ sang hình mới.</p></div></section>
+  <section class="s" data-img="crab"><div class="cap"><div class="k fx">Kiểu 3 · Mực loang</div><h2 class="h fx">Vết mực lan</h2><p class="p fx">Ảnh mới loang ra theo một trường nhiễu, viền vết loang tối như mực thấm giấy.</p></div></section>
+  <div class="tag" id="tag">shader</div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#38 · Tự viết shader chuyển cảnh</h2>
+  <p>Ba kiểu chuyển cảnh này không có sẵn mà được viết tay theo chuẩn gl-transitions: chỉ cần một hàm <code>vec4 transition(vec2 uv)</code> là chạy được ngay trên bộ chạy <code>lib/gltransition.js</code> (dùng chung với mẫu #21).</p>
+  <h3>Phòng tối (darkroom)</h3>
+  <pre>nửa đầu: c = mix(ảnh cũ, giấy, t + nhiễu)
+nửa sau: độ sáng l của ảnh mới
+  chỗ tối hiện trước: appear = smoothstep(…, 1 − l)
+  c = mix(giấy, ảnh mới, max(appear, t²))</pre>
+  <h3>Hai tông (duotone)</h3>
+  <pre>l = mix(độ sáng cũ, độ sáng mới, smoothstep(.2,.8,p))
+duo = mix(màu tối, màu sáng, ngưỡng(l + nhiễu))
+c = mix(ảnh trộn, duo, sin(π·p))  // mạnh nhất giữa chừng</pre>
+  <h3>Mực loang (ink)</h3>
+  <pre>n = fbm(uv·3)  // trường nhiễu
+mép e = p·1.3 − 0.15
+m = smoothstep(e−.02, e+.02, n)  // 1 = còn ảnh cũ
+viền tối: c *= mix(.15, 1, smoothstep(0,.04,|n−e|))</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Ý tưởng "Darkroom", "Duotone" của <a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations</a> (biến thể 18, 19). Hàm nhiễu giá trị và fbm kiểu "The Book of Shaders".</li>
+    <li>Ảnh NASA (phạm vi công cộng).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/gltransition.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const NOISE = `
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p) { float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * vnoise(p); p *= 2.02; a *= .5; } return s; }
+    float luma(vec3 c) { return dot(c, vec3(.299, .587, .114)); }
+  `;
+  const CUSTOM = [
+    { name: 'Phòng tối', glsl: NOISE + `
+      vec4 transition(vec2 uv) {
+        vec3 paper = vec3(.95, .93, .88);
+        float n = (fbm(uv * 5.) - .5) * .35;
+        if (progress < .5) {
+          float t = smoothstep(0., 1., progress * 2. + n);
+          return vec4(mix(getFromColor(uv).rgb, paper, t), 1.);
+        }
+        float t = clamp((progress - .5) * 2., 0., 1.);
+        vec3 c = getToColor(uv).rgb; float l = luma(c);
+        float appear = smoothstep(1.15 - t * 1.4, 1.35 - t * 1.4, 1. - l + n * .5);
+        return vec4(mix(paper, c, max(appear, t * t)), 1.);
+      }` },
+    { name: 'Hai tông màu', glsl: NOISE + `
+      vec4 transition(vec2 uv) {
+        float la = luma(getFromColor(uv).rgb), lb = luma(getToColor(uv).rgb);
+        float l = mix(la, lb, smoothstep(.2, .8, progress));
+        float k = sin(progress * 3.14159);
+        vec3 dark = vec3(.12, .06, .32), light = vec3(1., .52, .42);
+        vec3 duo = mix(dark, light, smoothstep(.44, .56, l + (vnoise(uv * 4. + progress * 3.) - .5) * .2));
+        vec3 base = mix(getFromColor(uv).rgb, getToColor(uv).rgb, smoothstep(.35, .65, progress));
+        return vec4(mix(base, duo, k), 1.);
+      }` },
+    { name: 'Mực loang', glsl: NOISE + `
+      vec4 transition(vec2 uv) {
+        float n = fbm(uv * 3. + vec2(0., progress * .3));
+        float e = progress * 1.3 - .15;
+        float m = smoothstep(e - .02, e + .02, n);
+        float edge = smoothstep(0., .045, abs(n - e));
+        vec3 c = mix(getToColor(uv).rgb, getFromColor(uv).rgb, m);
+        c *= mix(.12, 1., edge);
+        return vec4(c, 1.);
+      }` },
+  ];
+  const slides = [...document.querySelectorAll('.s')], tag = document.getElementById('tag');
+  const imgs = {}; let gt, k = 0;
+  const load = (n) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `../img/nasa/${n}.jpg`; });
+  Promise.all([...new Set(slides.map((s) => s.dataset.img))].map((n) => load(n).then((im) => (imgs[n] = im)))).then(() => {
+    gt = new GLTransition(document.getElementById('gl'));
+    CUSTOM.forEach((t) => gt.program(t));
+    const first = imgs[slides[0].dataset.img];
+    gt.render(CUSTOM[0], first, first, 0);
+    Stage.init({
+      id: '38',
+      name: 'Shader tự viết',
+      transition(from, to, dir, info) {
+        const t = CUSTOM[(info.toIndex + CUSTOM.length - 1) % CUSTOM.length];
+        tag.textContent = t.name;
+        const a = imgs[from.dataset.img], b = imgs[to.dataset.img], o = { p: 0 };
+        return gsap.timeline()
+          .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -20, duration: 0.3, ease: 'power2.in', stagger: 0.03 }, 0)
+          .to(o, { p: 1, duration: t.name === 'Phòng tối' ? 2.6 : 1.8, ease: 'sine.inOut', onUpdate: () => gt.render(t, a, b, o.p) }, 0)
+          .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 1.3);
+      },
+      settle: (s) => { const im = imgs[s.dataset.img]; gt.render(CUSTOM[0], im, im, 0); },
+      intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }),
+    });
+    window.__ready = 1;
+  });
+</script>
+</body>
+</html>

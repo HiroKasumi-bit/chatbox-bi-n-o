@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#01 Smart Animate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Than chì và kim cương: nền xám than, điểm nhấn xanh băng */
+  :root { --bg: #121317; --bg2: #1c1e25; --ink: #f1efe9; --dim: #9a9ca6; --ice: #9fd8ff; --proton: #ff7a6b; --neutron: #b9bcc8; --hud-accent: #9fd8ff; --letterbox: #0b0c0f;
+    --display: "Unbounded", "Be Vietnam Pro", system-ui, sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { --stage-bg: radial-gradient(1200px 800px at 75% 40%, #23262f 0%, var(--bg) 60%); color: var(--ink); font-family: var(--body); }
+  .s { background: radial-gradient(1200px 800px at 75% 40%, #23262f 0%, var(--bg) 62%); }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 6px 6px; }
+  .abs { position: absolute; }
+  .kicker { font: 700 22px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ice); }
+  .title { font: 800 150px/0.98 var(--display); letter-spacing: -.02em; margin: 0; white-space: nowrap; transform-origin: 0 0; }
+  .title span { display: block; }
+  .s2 .title, .s3 .title { font-size: 58px; }
+  .atom { transform-origin: 50% 50%; }
+  .atom svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .orbit { fill: none; stroke: rgba(159,216,255,.35); stroke-width: 1.6; }
+  .e { fill: var(--ice); filter: drop-shadow(0 0 6px rgba(159,216,255,.9)); }
+  .spin1 { transform-origin: 200px 200px; animation: spin 6s linear infinite; }
+  .spin2 { transform-origin: 200px 200px; animation: spin 11s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tile-bg { border: 2px solid rgba(159,216,255,.55); border-radius: 22px; background: linear-gradient(160deg, rgba(159,216,255,.16), rgba(159,216,255,.03)); box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+  .t-num, .t-sym, .t-name, .t-mass { transform-origin: 0 0; white-space: nowrap; }
+  .t-num { font: 700 30px/1 var(--mono); color: var(--ice); }
+  .t-sym { font: 800 120px/1 var(--display); }
+  .t-name { font: 500 30px/1 var(--body); color: var(--ink); }
+  .t-mass { font: 500 26px/1 var(--mono); color: var(--dim); }
+  .lead { font: 400 34px/1.45 var(--body); color: #d8d6cf; max-width: 760px; margin: 0; }
+  .facts { display: grid; gap: 26px; margin: 0; padding: 0; list-style: none; }
+  .facts li { display: grid; grid-template-columns: 54px 1fr; gap: 18px; align-items: baseline; font: 400 34px/1.35 var(--body); }
+  .facts li b { font: 700 24px/1 var(--mono); color: var(--ice); }
+  .facts small { display: block; font-size: 24px; color: var(--dim); margin-top: 6px; }
+  .legend { display: flex; gap: 30px; font: 500 24px/1 var(--body); color: var(--dim); }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 10px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <!-- Slide 1: bìa -->
+  <section class="s s1">
+    <div class="grain"></div>
+    <div class="abs kicker enter" style="left:140px; top:190px">Hoá học 10 · Cấu tạo nguyên tử</div>
+    <h1 class="abs title" data-flip-id="title" data-scale style="left:134px; top:250px"><span>Nguyên tử</span><span>Carbon</span></h1>
+    <p class="abs lead enter" style="left:140px; top:610px">Hạt nhân nhỏ ở tâm, các electron chuyển động quanh hạt nhân theo từng lớp.</p>
+    <div class="abs atom" data-flip-id="atom" data-scale style="left:1120px; top:200px; width:560px; height:560px"></div>
+    <div class="abs tile-bg" data-flip-id="tile" style="left:1540px; top:760px; width:230px; height:230px"></div>
+    <div class="abs t-num" data-flip-id="t-num" data-scale style="left:1566px; top:786px">6</div>
+    <div class="abs t-sym" data-flip-id="t-sym" data-scale style="left:1562px; top:826px; font-size:84px">C</div>
+    <div class="abs t-name" data-flip-id="t-name" data-scale style="left:1566px; top:922px; font-size:24px">Carbon</div>
+    <div class="abs t-mass" data-flip-id="t-mass" data-scale style="left:1566px; top:954px; font-size:20px">12,011</div>
+  </section>
+
+  <!-- Slide 2: cấu tạo -->
+  <section class="s s2">
+    <div class="grain"></div>
+    <h1 class="abs title" data-flip-id="title" data-scale style="left:110px; top:84px"><span>Nguyên tử</span> <span>Carbon</span></h1>
+    <div class="abs atom" data-flip-id="atom" data-scale style="left:110px; top:190px; width:820px; height:820px"></div>
+    <div class="abs tile-bg" data-flip-id="tile" style="left:1690px; top:70px; width:120px; height:120px"></div>
+    <div class="abs t-num" data-flip-id="t-num" data-scale style="left:1704px; top:82px; font-size:18px">6</div>
+    <div class="abs t-sym" data-flip-id="t-sym" data-scale style="left:1702px; top:104px; font-size:50px">C</div>
+    <div class="abs t-name" data-flip-id="t-name" data-scale style="left:1704px; top:158px; font-size:14px">Carbon</div>
+    <div class="abs t-mass" data-flip-id="t-mass" data-scale style="left:1764px; top:84px; font-size:12px">12,011</div>
+    <ul class="abs facts" style="left:1040px; top:300px; width:760px">
+      <li class="enter"><b>01</b><span>Hạt nhân: 6 proton và 6 neutron<small>với đồng vị phổ biến nhất ¹²C</small></span></li>
+      <li class="enter"><b>02</b><span>Vỏ nguyên tử: 6 electron</span></li>
+      <li class="enter"><b>03</b><span>Lớp thứ nhất có 2 electron, lớp thứ hai có 4 electron</span></li>
+    </ul>
+    <div class="abs legend enter" style="left:1040px; top:820px"><span><i style="background:var(--proton)"></i>proton</span><span><i style="background:var(--neutron)"></i>neutron</span><span><i style="background:var(--ice)"></i>electron</span></div>
+  </section>
+
+  <!-- Slide 3: ô nguyên tố -->
+  <section class="s s3">
+    <div class="grain"></div>
+    <h1 class="abs title" data-flip-id="title" data-scale style="left:110px; top:84px"><span>Nguyên tử</span> <span>Carbon</span></h1>
+    <div class="abs atom" data-flip-id="atom" data-scale style="left:110px; top:640px; width:330px; height:330px"></div>
+    <div class="abs tile-bg" data-flip-id="tile" style="left:1060px; top:200px; width:700px; height:700px"></div>
+    <div class="abs t-num" data-flip-id="t-num" data-scale style="left:1120px; top:260px; font-size:64px">6</div>
+    <div class="abs t-sym" data-flip-id="t-sym" data-scale style="left:1110px; top:380px; font-size:300px">C</div>
+    <div class="abs t-name" data-flip-id="t-name" data-scale style="left:1120px; top:720px; font-size:64px">Carbon</div>
+    <div class="abs t-mass" data-flip-id="t-mass" data-scale style="left:1120px; top:810px; font-size:44px">12,011</div>
+    <ul class="abs facts" style="left:110px; top:250px; width:860px">
+      <li class="enter"><b>Z</b><span>Số hiệu nguyên tử Z = 6</span></li>
+      <li class="enter"><b>e⁻</b><span>Cấu hình electron: 1s² 2s² 2p²</span></li>
+      <li class="enter"><b>IV</b><span>Ô số 6, chu kì 2, nhóm IVA</span></li>
+    </ul>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#01 · Smart Animate (Morph)</h2>
+  <p>Mỗi vật có <b>cùng tên</b> trên hai slide liên tiếp sẽ tự bay, đổi cỡ, đổi chỗ sang vị trí mới. Vật chỉ có trên slide sau thì hiện dần. Đây là cách Figma Smart Animate, PowerPoint Morph và Reveal.js Auto-Animate hoạt động.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Gắn <code>data-flip-id</code> giống nhau cho cùng một vật trên các slide.</li>
+    <li>GSAP <b>Flip</b>: chụp vị trí cũ bằng <code>Flip.getState()</code>, hiện slide mới, rồi <code>Flip.from()</code> để vật đi từ chỗ cũ sang chỗ mới.</li>
+    <li>Chữ và hình đổi cỡ dùng <code>scale: true</code> (phóng thu mượt, không nhảy dòng). Khung nền đổi tỉ lệ thì để đổi kích thước thật.</li>
+    <li>Không lồng chữ bên trong khung đang đổi tỉ lệ: đặt chữ cạnh khung để chữ không bị méo.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>Flip.from(state, {
+  targets, duration: 1.15,
+  ease: "expo.inOut", scale: true
+})
+nội dung mới: from {autoAlpha:0, y:40}
+  bắt đầu ở 0.55 s, stagger 0.07</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://help.figma.com/hc/en-us/articles/24244588378007" target="_blank" rel="noopener">Figma Slides: Smart animate ghép vật theo tên lớp</a></li>
+    <li><a href="https://revealjs.com/auto-animate/" target="_blank" rel="noopener">Reveal.js Auto-Animate</a></li>
+    <li><a href="https://gsap.com/docs/v3/Plugins/Flip/" target="_blank" rel="noopener">GSAP Flip, data-flip-id</a></li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/Flip.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(Flip);
+
+  // Vẽ nguyên tử carbon: 6 proton + 6 neutron ở tâm, 2 electron lớp trong, 4 electron lớp ngoài
+  function atomSVG() {
+    const nuc = [];
+    const pts = [[0,0],[14,-8],[-14,-8],[0,16],[16,10],[-16,10],[8,-22],[-8,-22],[24,-4],[-24,-4],[10,26],[-10,26]];
+    pts.forEach(([x, y], i) => nuc.push(`<circle cx="${200 + x}" cy="${200 + y}" r="11" fill="${i % 2 ? 'var(--neutron)' : 'var(--proton)'}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`));
+    const ring = (r, n, cls) => `<g class="${cls}">` + Array.from({ length: n }, (_, k) => {
+      const a = k / n * Math.PI * 2 + (cls === 'spin2' ? .4 : 0);
+      return `<circle class="e" cx="${(200 + r * Math.cos(a)).toFixed(1)}" cy="${(200 + r * Math.sin(a)).toFixed(1)}" r="8"/>`;
+    }).join('') + '</g>';
+    return `<svg viewBox="0 0 400 400" aria-label="Mô hình nguyên tử carbon">
+      <circle cx="200" cy="200" r="70" fill="rgba(255,122,107,.08)"/>
+      <circle class="orbit" cx="200" cy="200" r="105"/><circle class="orbit" cx="200" cy="200" r="180"/>
+      ${nuc.join('')}${ring(105, 2, 'spin1')}${ring(180, 4, 'spin2')}</svg>`;
+  }
+  document.querySelectorAll('.atom').forEach((a) => (a.innerHTML = atomSVG()));
+
+  function morph(from, to) {
+    const state = Flip.getState(from.querySelectorAll('[data-flip-id]'));
+    gsap.set(from, { autoAlpha: 0 });
+    const tl = gsap.timeline();
+    const common = { duration: 1.15, ease: 'expo.inOut' };
+    tl.add(Flip.from(state, { ...common, targets: to.querySelectorAll('[data-flip-id]:not([data-scale])') }), 0);
+    tl.add(Flip.from(state, { ...common, targets: to.querySelectorAll('[data-flip-id][data-scale]'), scale: true }), 0);
+    tl.from(to.querySelectorAll('.enter'), { autoAlpha: 0, y: 40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.55);
+    return tl;
+  }
+
+  Stage.init({
+    id: '01',
+    name: 'Smart Animate (Morph)',
+    transition: morph,
+    cleanup(slide) {
+      gsap.set(slide, { clearProps: 'opacity,visibility' });
+      slide.querySelectorAll('[data-flip-id], .enter').forEach((n) => gsap.set(n, { clearProps: 'transform,opacity,visibility,width,height,top,left' }));
+    },
+    intro(s) {
+      return gsap.timeline()
+        .from(s.querySelectorAll('.title span'), { yPercent: 60, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: 0.1 })
+        .from(s.querySelector('.atom'), { scale: 0.6, autoAlpha: 0, rotation: -40, duration: 1.4, ease: 'expo.out' }, 0.1)
+        .from(s.querySelectorAll('.enter, .tile-bg, .t-num, .t-sym, .t-name, .t-mass'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.05 }, 0.35);
+    },
+  });
+</script>
+</body>
+</html>

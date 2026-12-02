@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#24 Bảng tuần hoàn bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #7ff3e1; --letterbox: #04060b; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --s: #ff8a7a; --p: #ffd36b; --d: #7fd6ff; --f: #c9a7ff; }
+  .stage { font-family: var(--body); color: #eef3fb; background: radial-gradient(1500px 1000px at 50% 50%, #0d1730, #04060b 72%); }
+  #css3d { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .el { width: 120px; height: 160px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 16%, rgba(8,12,24,.75)); text-align: center; cursor: default; }
+  .el .z { position: absolute; top: 10px; right: 12px; font: 500 14px/1 var(--mono); color: color-mix(in srgb, var(--c) 80%, #fff); }
+  .el .sym { position: absolute; top: 34px; left: 0; right: 0; font: 700 60px/1 var(--display); color: #fff; }
+  .el .nm { position: absolute; bottom: 16px; left: 0; right: 0; font: 500 12px/1 var(--body); color: rgba(255,255,255,.8); }
+  .s { pointer-events: none; }
+  .cap { position: absolute; left: 80px; top: 110px; width: 470px; padding: 24px 26px; background: rgba(4,6,11,.62); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; backdrop-filter: blur(6px); }
+  .k { font: 700 20px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 700 50px/1.05 var(--display); margin: 14px 0 12px; }
+  .p { font: 400 24px/1.45 var(--body); margin: 0; color: rgba(238,243,251,.88); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-top: 16px; font: 500 24px/1.3 var(--body); }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 4px; margin-right: 10px; vertical-align: -2px; background: var(--c); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <div id="css3d" aria-label="118 ô nguyên tố hoá học trong không gian 3D"></div>
+  <section class="s"><div class="cap"><div class="k fx">Hoá học 10</div><h1 class="h fx">Bảng tuần hoàn</h1><p class="p fx">118 nguyên tố đã được đặt tên, xếp theo chiều tăng dần của điện tích hạt nhân (số hiệu nguyên tử Z).</p></div></section>
+  <section class="s"><div class="cap"><div class="k fx">Hình cầu</div><h2 class="h fx">Từ H đến Og</h2><p class="p fx">Đi từ đỉnh cầu xuống đáy là đi từ Z = 1 (hydrogen) đến Z = 118 (oganesson).</p></div></section>
+  <section class="s"><div class="cap"><div class="k fx">Đường xoắn ốc</div><h2 class="h fx">Tính tuần hoàn</h2><p class="p fx">Tính chất của các nguyên tố biến đổi tuần hoàn theo chiều tăng của điện tích hạt nhân.</p></div></section>
+  <section class="s"><div class="cap"><div class="k fx">Phân loại theo khối</div><h2 class="h fx">Bốn khối s, p, d, f</h2><p class="p fx">Dựa vào phân lớp chứa electron cuối cùng.</p>
+    <div class="legend fx"><span style="--c:var(--s)"><i></i>Khối s</span><span style="--c:var(--p)"><i></i>Khối p</span><span style="--c:var(--d)"><i></i>Khối d</span><span style="--c:var(--f)"><i></i>Khối f</span></div></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#24 · Bảng tuần hoàn bay (CSS3D)</h2>
+  <p>118 ô nguyên tố là những thẻ HTML thật, được đặt trong không gian 3D. Mỗi lần chuyển slide, các ô bay tới vị trí mới với thời gian hơi khác nhau, sắp lại thành bảng, quả cầu, đường xoắn ốc rồi lưới nhiều lớp.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>three.js <code>CSS3DRenderer</code>: mỗi <code>div.el</code> bọc trong một <code>CSS3DObject</code>. Trình duyệt tự vẽ bằng <code>transform: matrix3d</code>, nên chữ luôn sắc nét.</li>
+    <li>Tính sẵn 4 bộ vị trí: bảng (cột, hàng × 140, 180), cầu (<code>setFromSphericalCoords(800, φ, θ)</code>, mặt hướng ra ngoài), xoắn ốc (<code>setFromCylindricalCoords(900, θ, y)</code>), lưới 5 × 5 × 5.</li>
+    <li>GSAP tween <code>position</code> và <code>rotation</code> của từng ô, thời lượng ngẫu nhiên 1,4–2,4 s, <code>expo.inOut</code>, nên các ô không về cùng lúc.</li>
+    <li>Màu theo khối s, p, d, f, tính từ vị trí cột và hàng của ô.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://threejs.org/examples/#css3d_periodictable" target="_blank" rel="noopener">three.js example css3d_periodictable</a> (MIT): cách bố trí cầu, xoắn ốc, lưới và dữ liệu vị trí các ô.</li>
+    <li>Nội dung: Hoá học 10, Bảng tuần hoàn các nguyên tố hoá học.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/jsm/" } }</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+  const els = await fetch('../vendor/periodic-table.json').then((r) => r.json());
+  const block = (e) => (e.y >= 9 ? 'f' : (e.x <= 2 || e.z === 2) ? 's' : e.x >= 13 ? 'p' : 'd');
+
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 1, 10000); camera.position.z = 3400;
+  const scene = new THREE.Scene();
+  const renderer = new CSS3DRenderer(); renderer.setSize(1920, 1080);
+  document.getElementById('css3d').append(renderer.domElement);
+
+  const objects = [], targets = { table: [], sphere: [], helix: [], grid: [] };
+  els.forEach((e) => {
+    const d = document.createElement('div');
+    d.className = 'el'; d.style.setProperty('--c', `var(--${block(e)})`);
+    d.innerHTML = `<div class="z">${e.z}</div><div class="sym">${e.sym}</div><div class="nm">${e.name}</div>`;
+    const o = new CSS3DObject(d);
+    o.position.set(Math.random() * 4000 - 2000, Math.random() * 4000 - 2000, Math.random() * 4000 - 2000);
+    scene.add(o); objects.push(o);
+    const t = new THREE.Object3D(); t.position.set(e.x * 140 - 1330, -(e.y * 180) + 990, 0); targets.table.push(t);
+  });
+  const v = new THREE.Vector3();
+  objects.forEach((_, i, a) => {
+    const l = a.length, phi = Math.acos(-1 + (2 * i) / l), theta = Math.sqrt(l * Math.PI) * phi;
+    const s = new THREE.Object3D(); s.position.setFromSphericalCoords(800, phi, theta); v.copy(s.position).multiplyScalar(2); s.lookAt(v); targets.sphere.push(s);
+    const h = new THREE.Object3D(); h.position.setFromCylindricalCoords(900, i * 0.175 + Math.PI, -(i * 8) + 450); v.set(h.position.x * 2, h.position.y, h.position.z * 2); h.lookAt(v); targets.helix.push(h);
+    const g = new THREE.Object3D(); g.position.set((i % 5) * 400 - 800, -(Math.floor(i / 5) % 5) * 400 + 800, Math.floor(i / 25) * 1000 - 3000); targets.grid.push(g);
+  });
+  const LAYOUT = ['table', 'sphere', 'helix', 'grid'];
+  const offsetX = { table: 430, sphere: 560, helix: 560, grid: 520 };
+
+  function layoutTo(name, dur = 1) {
+    const tl = gsap.timeline();
+    objects.forEach((o, i) => {
+      const t = targets[name][i], d = dur * (1.4 + Math.random());
+      tl.to(o.position, { x: t.position.x, y: t.position.y, z: t.position.z, duration: d, ease: 'expo.inOut' }, 0)
+        .to(o.rotation, { x: t.rotation.x, y: t.rotation.y, z: t.rotation.z, duration: d, ease: 'expo.inOut' }, 0);
+    });
+    tl.to(scene.position, { x: offsetX[name], duration: 2, ease: 'power2.inOut' }, 0)
+      .to(scene.rotation, { y: 0, duration: 2, ease: 'power2.inOut' }, 0);
+    return tl;
+  }
+  let spin = false;
+  gsap.ticker.add(() => { if (spin) scene.rotation.y += 0.003; renderer.render(scene, camera); });
+
+  Stage.init({
+    id: '24',
+    name: 'Bảng tuần hoàn bay',
+    transition(from, to, dir, info) {
+      const name = LAYOUT[info.toIndex];
+      spin = false;
+      return gsap.timeline({ onComplete: () => { spin = name === 'sphere' || name === 'helix'; } })
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -16, duration: 0.35, ease: 'power2.in', stagger: 0.03 }, 0)
+        .add(layoutTo(name), 0)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.06 }, 1.3);
+    },
+    settle(slide, i) {
+      const name = LAYOUT[i];
+      objects.forEach((o, k) => { o.position.copy(targets[name][k].position); o.rotation.copy(targets[name][k].rotation); });
+      scene.position.x = offsetX[name]; scene.rotation.y = 0; spin = name === 'sphere' || name === 'helix';
+    },
+    intro: (s) => gsap.timeline().add(layoutTo('table', 1)).from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 20, duration: 0.7, ease: 'power3.out', stagger: 0.06 }, 1),
+  });
+  if (new URLSearchParams(location.search).has('still')) { objects.forEach((o, k) => { o.position.copy(targets.table[k].position); }); scene.position.x = offsetX.table; }
+  window.__ready = objects.length;
+</script>
+</body>
+</html>

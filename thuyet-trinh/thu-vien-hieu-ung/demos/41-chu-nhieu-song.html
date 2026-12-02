@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#41 Chữ nhiễu sóng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #33e1ff; --letterbox: #050608; --display: "Chakra Petch", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --r: #ff2a55; --c: #23e5ff; }
+  .stage { background: #07080c; font-family: var(--body); color: #f1f4f8; }
+  .s { display: grid; place-items: center; text-align: center; background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px), radial-gradient(1200px 800px at 50% 50%, #121826, #07080c 70%); }
+  .k { font: 700 24px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--c); }
+  .g { position: relative; display: inline-block; font: 700 190px/1 var(--display); text-transform: uppercase; margin: 30px 0; letter-spacing: .02em; }
+  .g .l { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; mix-blend-mode: screen; }
+  .g .l.r { color: var(--r); } .g .l.c { color: var(--c); }
+  .p { font: 400 36px/1.5 var(--body); max-width: 1200px; margin: 0 auto; color: rgba(241,244,248,.85); }
+  .p b { color: var(--c); }
+  .bars { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .bars i { position: absolute; left: 0; right: 0; background: rgba(35,229,255,.18); mix-blend-mode: screen; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <section class="s"><div><div class="k fx">Kĩ năng số</div><h1 class="g" data-t="Kiểm chứng">Kiểm chứng</h1><p class="p fx">Trước khi chia sẻ một thông tin trên mạng, hãy <b>tìm nguồn gốc</b> và <b>đối chiếu</b> với các nguồn đáng tin cậy.</p></div></section>
+  <section class="s"><div><div class="k fx">Tin học</div><h2 class="g" data-t="1 byte = 8 bit">1 byte = 8 bit</h2><p class="p fx">Bit là đơn vị nhỏ nhất để biểu diễn thông tin, chỉ nhận một trong hai giá trị <b>0</b> hoặc <b>1</b>.</p></div></section>
+  <section class="s"><div><div class="k fx">An toàn thông tin</div><h2 class="g" data-t="Mật khẩu mạnh">Mật khẩu mạnh</h2><p class="p fx">Đủ dài, kết hợp <b>chữ hoa, chữ thường, chữ số và kí hiệu</b>; không dùng chung một mật khẩu cho nhiều tài khoản.</p></div></section>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#41 · Chữ nhiễu sóng (glitch)</h2>
+  <p>Chữ bị "lỗi tín hiệu": hai bản màu đỏ và xanh lệch ra (tách kênh màu), từng dải ngang của chữ bị xô lệch, vài vệt sáng quét qua màn hình. Lúc chuyển slide là một cơn nhiễu mạnh; lúc nghỉ thỉnh thoảng nhiễu nhẹ một nhịp. Hợp với chủ đề công nghệ, tin học, an toàn mạng.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Mỗi tiêu đề có thêm 2 lớp sao chép (đỏ, xanh) chồng lên với <code>mix-blend-mode: screen</code>: chỗ trùng nhau thành trắng, chỗ lệch hiện viền màu.</li>
+    <li>Một "cơn nhiễu" là timeline gồm 8–10 bước ngắn (0,04–0,06 s). Mỗi bước gán ngẫu nhiên <code>x</code> lệch cho lớp đỏ, xanh và <code>clip-path: inset(a% 0 b% 0)</code> để chỉ một dải ngang bị xô.</li>
+    <li>Vệt sáng: 5 dải ngang mỏng nhấp nháy ở vị trí ngẫu nhiên.</li>
+    <li>Nhiễu nhẹ lúc nghỉ: mỗi 2,5–4,5 s gọi một cơn ngắn (3 bước) bằng <code>gsap.delayedCall</code>.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://github.com/codrops/CSSGlitchEffect" target="_blank" rel="noopener">Codrops CSS Glitch Effect</a> (clip-path + tách kênh màu).</li>
+    <li>Nội dung: Tin học 10 (đơn vị thông tin), kĩ năng an toàn trên mạng.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  document.querySelectorAll('.g').forEach((g) => { const t = g.dataset.t; g.insertAdjacentHTML('beforeend', `<span class="l r" aria-hidden="true">${t}</span><span class="l c" aria-hidden="true">${t}</span>`); });
+  const R = gsap.utils.random, bars = [...document.querySelectorAll('.bars i')];
+  function burst(g, steps = 9, strength = 1) {
+    const r = g.querySelector('.r'), c = g.querySelector('.c'), tl = gsap.timeline();
+    for (let i = 0; i < steps; i++) {
+      const a = R(0, 80), b = R(0, 100 - a - 5);
+      tl.set(r, { x: R(-28, 28) * strength, clipPath: `inset(${a}% 0 ${b}% 0)` }, i * 0.05)
+        .set(c, { x: R(-28, 28) * strength, clipPath: `inset(${R(0, 80)}% 0 ${R(0, 15)}% 0)` }, i * 0.05)
+        .set(g, { x: R(-8, 8) * strength, skewX: R(-6, 6) * strength }, i * 0.05);
+      const bar = bars[i % bars.length];
+      tl.set(bar, { top: R(0, 1060), height: R(2, 22), opacity: R(0.3, 1) }, i * 0.05).set(bar, { opacity: 0 }, i * 0.05 + 0.04);
+    }
+    return tl.set([r, c, g], { x: 0, skewX: 0, clipPath: 'inset(0% 0 100% 0)' }, steps * 0.05);
+  }
+  document.querySelectorAll('.g .l').forEach((l) => gsap.set(l, { clipPath: 'inset(0% 0 100% 0)' }));
+  // nhiễu nhẹ lúc nghỉ
+  (function idle() { gsap.delayedCall(R(2.5, 4.5), () => { const g = document.querySelector('.s.on .g'); if (g && !Stage.busy) burst(g, 3, 0.5); idle(); }); })();
+
+  Stage.init({
+    id: '41',
+    name: 'Chữ nhiễu sóng',
+    transition(from, to) {
+      gsap.set(to, { autoAlpha: 0 });
+      return gsap.timeline()
+        .add(burst(from.querySelector('.g'), 6, 1.3), 0)
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, duration: 0.2 }, 0.1)
+        .set(from, { autoAlpha: 0 }, 0.3)
+        .set(to, { autoAlpha: 1 }, 0.3)
+        .add(burst(to.querySelector('.g'), 10, 1.1), 0.3)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 16, duration: 0.5, ease: 'power3.out', stagger: 0.08 }, 0.55);
+    },
+    cleanup(slide) { gsap.set([slide, slide.querySelector('.g'), ...slide.querySelectorAll('.fx')], { clearProps: 'transform,opacity,visibility' }); },
+    intro: (s) => gsap.timeline().add(burst(s.querySelector('.g'), 12, 1)).from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.08 }, 0.3),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

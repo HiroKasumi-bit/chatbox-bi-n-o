@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#48 Mạch điện bật tắt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --bg: #0f1420; --ink: #e9edf5; --wire: #c9cfdb; --red: #ff5a4f; --blue: #4fb0ff; --hud-accent: #ffd05a; --letterbox: #090c14; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ink); background: radial-gradient(1400px 900px at 60% 50%, #182238, var(--bg) 72%); }
+  #circ { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .flow { fill: none; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1 46; opacity: 0; }
+  .flow.cur { stroke: var(--red); } .flow.ele { stroke: var(--blue); }
+  #sw { cursor: pointer; pointer-events: all; }
+  #sw:focus, #sw:focus-visible { outline: none; }
+  #sw:focus-visible .knob { stroke: #fff; stroke-width: 6; }
+  .lab { font: 700 26px var(--mono); fill: var(--ink); }
+  .s { pointer-events: none; }
+  .panel { position: absolute; left: 100px; top: 90px; width: 640px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 700 72px/1.05 var(--display); margin: 14px 0 16px; }
+  .p { font: 400 29px/1.45 var(--body); margin: 0 0 16px; }
+  .p b { color: var(--hud-accent); }
+  .state { margin-top: 20px; font: 700 34px/1 var(--mono); }
+  .legend { display: flex; gap: 28px; font: 600 26px/1 var(--body); margin-top: 22px; }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 10px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <svg id="circ" viewBox="0 0 1920 1080" aria-label="Mạch điện gồm nguồn, công tắc và bóng đèn">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd45a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- dây dẫn: nguồn bên trái, công tắc ở trên, bóng đèn bên phải -->
+    <path class="wire" d="M820,520 L820,250 L1120,250"/>
+    <path class="wire" d="M1290,250 L1700,250 L1700,490"/>
+    <path class="wire" d="M1700,610 L1700,850 L820,850 L820,600"/>
+    <!-- dòng điện quy ước: từ cực (+) qua mạch ngoài về cực (−) -->
+    <path id="cur" class="flow cur" d="M820,520 L820,250 L1700,250 L1700,850 L820,850 L820,600"/>
+    <path id="ele" class="flow ele" d="M820,600 L820,850 L1700,850 L1700,250 L820,250 L820,520"/>
+    <!-- nguồn điện: vạch dài là cực dương, vạch ngắn là cực âm -->
+    <line x1="740" y1="520" x2="900" y2="520" stroke="#e9edf5" stroke-width="8"/>
+    <line x1="780" y1="600" x2="860" y2="600" stroke="#e9edf5" stroke-width="18"/>
+    <text class="lab" x="920" y="530">+</text><text class="lab" x="880" y="610">−</text>
+    <text class="lab" x="600" y="575" fill="#9aa5ba">nguồn</text>
+    <!-- công tắc -->
+    <circle cx="1120" cy="250" r="12" fill="#e9edf5"/><circle cx="1290" cy="250" r="12" fill="#e9edf5"/>
+    <g id="sw" tabindex="0" role="switch" aria-checked="false" aria-label="Công tắc">
+      <rect x="1100" y="130" width="210" height="150" fill="transparent"/>
+      <line id="lever" class="knob" x1="1120" y1="250" x2="1290" y2="250" stroke="#ffd05a" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <text class="lab" x="1135" y="320" fill="#9aa5ba">chạm để bật</text>
+    <!-- bóng đèn -->
+    <circle id="halo" cx="1700" cy="550" r="210" fill="url(#glow)" opacity="0"/>
+    <circle cx="1700" cy="550" r="62" fill="rgba(255,255,255,.08)" stroke="#e9edf5" stroke-width="6"/>
+    <path id="fil" d="M1670,575 q10,-50 15,0 q10,-50 15,0 q10,-50 15,0" fill="none" stroke="#8a8f9c" stroke-width="5"/>
+    <text class="lab" x="1785" y="560" fill="#9aa5ba">đèn</text>
+  </svg>
+  <section class="s"><div class="panel">
+    <div class="k fx">KHTN 8 · Điện</div><h1 class="h fx">Mạch điện đơn giản</h1>
+    <p class="fx">Gồm nguồn điện, công tắc, bóng đèn và dây dẫn. <b>Chạm vào công tắc</b> để đóng hoặc mở mạch.</p>
+    <p class="fx">Khi công tắc đóng, mạch kín: có dòng điện chạy qua và đèn sáng.</p>
+    <div class="state fx" id="st1">Mạch hở · đèn tắt</div>
+  </div></section>
+  <section class="s"><div class="panel">
+    <div class="k fx">Chiều dòng điện</div><h2 class="h fx">Quy ước và thực tế</h2>
+    <p class="fx">Chiều dòng điện quy ước: từ <b>cực dương</b>, qua dây dẫn và các thiết bị, tới <b>cực âm</b> của nguồn.</p>
+    <p class="fx">Trong dây kim loại, các electron tự do mang điện âm dịch chuyển <b>ngược chiều</b> dòng điện quy ước.</p>
+    <div class="legend fx"><span><i style="background:var(--red)"></i>dòng điện quy ước</span><span><i style="background:var(--blue)"></i>electron</span></div>
+  </div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#48 · Mạch điện bật tắt</h2>
+  <p>Sơ đồ mạch điện "sống": chạm vào công tắc thì cần gạt đóng lại, các chấm đỏ (dòng điện) bắt đầu chạy quanh mạch từ cực dương về cực âm, bóng đèn sáng và hơi chập chờn. Slide sau thêm các chấm xanh là electron chạy ngược chiều.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Dòng chảy: một <code>path</code> đi theo đúng dây dẫn, nét đứt <code>stroke-dasharray: 1 46</code> với đầu tròn nên thành chuỗi chấm. Tween <code>stroke-dashoffset</code> giảm liên tục là chấm chạy theo chiều vẽ đường; đường electron vẽ ngược chiều.</li>
+    <li>Công tắc: một nhóm SVG có <code>role="switch"</code>, <code>tabindex</code>, nghe chạm và phím Enter; cần gạt xoay quanh chốt (<code>rotation: −32° ↔ 0</code>, <code>svgOrigin</code> ở chốt).</li>
+    <li>Đèn: vòng sáng <code>radial-gradient</code> hiện lên, dây tóc đổi màu, thêm chập chờn nhẹ bằng tween ngẫu nhiên lặp lại.</li>
+    <li>Chạm công tắc chặn sự kiện lan ra khung slide, nên không bị chuyển slide nhầm.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Ý tưởng mô phỏng mạch điện của PhET; kĩ thuật nét đứt chạy dọc đường SVG.</li>
+    <li>Nội dung: KHTN 8 (mạch điện, chiều dòng điện).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const sw = document.getElementById('sw'), lever = document.getElementById('lever');
+  let on = false, flick = null;
+  gsap.set(lever, { rotation: -32, svgOrigin: '1120 250' });
+  const flows = gsap.timeline({ repeat: -1, paused: true }).to('#cur, #ele', { strokeDashoffset: -470, duration: 2, ease: 'none' });
+  function setOn(v, showEle = Stage.index === 1) {
+    on = v; sw.setAttribute('aria-checked', String(v));
+    gsap.to(lever, { rotation: v ? 0 : -32, svgOrigin: '1120 250', duration: 0.35, ease: v ? 'back.out(2)' : 'power2.out' });
+    gsap.to('#cur', { opacity: v ? 1 : 0, duration: 0.3 });
+    gsap.to('#ele', { opacity: v && showEle ? 1 : 0, duration: 0.3 });
+    gsap.to('#halo', { opacity: v ? 1 : 0, duration: v ? 0.25 : 0.4 });
+    gsap.to('#fil', { stroke: v ? '#fff3b0' : '#8a8f9c', duration: 0.25 });
+    v ? flows.play() : flows.pause();
+    if (flick) { flick.kill(); flick = null; }
+    if (v) flick = gsap.to('#halo', { opacity: 0.82, duration: 0.08, repeat: -1, yoyo: true, repeatDelay: 1.6, ease: 'none', delay: 0.4 });
+    const st = document.getElementById('st1'); if (st) st.textContent = v ? 'Mạch kín · đèn sáng' : 'Mạch hở · đèn tắt';
+  }
+  ['pointerdown', 'pointerup'].forEach((t) => sw.addEventListener(t, (e) => { e.stopPropagation(); if (t === 'pointerup') setOn(!on); }));
+  sw.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOn(!on); } });
+  Stage.init({
+    id: '48',
+    name: 'Mạch điện bật tắt',
+    transition(from, to, dir, info) {
+      const tl = gsap.timeline()
+        .to(from.querySelectorAll('.fx'), { autoAlpha: 0, x: -40, duration: 0.4, ease: 'power2.in', stagger: 0.04 }, 0)
+        .from(to.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.35);
+      tl.call(() => setOn(info.toIndex === 1 ? true : on, info.toIndex === 1), null, 0.5);
+      return tl;
+    },
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.7, ease: 'power3.out', stagger: 0.07 }),
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

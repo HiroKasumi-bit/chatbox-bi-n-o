@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "thuyet-trinh/thu-vien-hieu-ung/demos/02-mo-vong-tron.html"
+        ],
+        "createdAt": "2026-11-28T18:16:53.095Z",
+        "reason": "Claude: the glow is the literal light front of the iris reveal in a light/optics demo (intentional effect being taught)"
+      }
+    ]
+  }
+}

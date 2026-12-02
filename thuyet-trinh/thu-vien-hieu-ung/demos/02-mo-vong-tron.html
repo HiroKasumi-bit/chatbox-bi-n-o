@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#02 Mở bằng vòng tròn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,800&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffd36b; --display: "Fraunces", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { color: #fff; font-family: var(--body); }
+  .s { display: grid; place-items: center; text-align: center; }
+  .s1 { background: radial-gradient(900px 700px at 50% 55%, #1d2340 0%, #090b16 70%); }
+  .s2 { background: linear-gradient(90deg, #e2312d 0%, #f47a1f 17%, #f4c21f 33%, #3dbb5a 50%, #2a8fe0 67%, #3346b8 83%, #7b3fbf 100%); }
+  .s3 { background: radial-gradient(1000px 800px at 30% 30%, #2a1650 0%, #0d0820 70%); }
+  .s4 { background: #f7f3ea; color: #1b1a17; }
+  .eyebrow { font: 700 24px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
+  .big { font: 800 200px/0.95 var(--display); letter-spacing: -.03em; margin: 28px 0 30px; font-variation-settings: "opsz" 144; }
+  .lead { font: 400 36px/1.45 var(--body); max-width: 1100px; margin: 0 auto; opacity: .9; }
+  .prism { width: 520px; height: 300px; margin: 10px auto 0; }
+  .s2 .big { color: #fff; text-shadow: 0 6px 40px rgba(0,0,0,.25); }
+  .bands { display: flex; gap: 18px; justify-content: center; margin-top: 10px; font: 600 30px/1 var(--body); }
+  .bands span { padding: 14px 20px; border-radius: 999px; background: rgba(0,0,0,.22); backdrop-filter: blur(6px); }
+  .ruler { position: relative; width: 1300px; height: 120px; margin: 40px auto 0; border-radius: 16px; background: linear-gradient(90deg, #7b3fbf, #3346b8, #2a8fe0, #3dbb5a, #f4c21f, #f47a1f, #e2312d); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .ruler b { position: absolute; top: 140px; font: 700 30px/1 var(--mono); transform: translateX(-50%); }
+  .s4 .big { font-weight: 300; font-style: italic; }
+  .ring { position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; pointer-events: none; z-index: 20; box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 0 40px 12px rgba(255,220,150,.55); opacity: 0; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s s1">
+    <div>
+      <div class="eyebrow fx">Vật lí · Tán sắc ánh sáng</div>
+      <h1 class="big fx">Ánh sáng trắng</h1>
+      <svg class="prism fx" viewBox="0 0 520 300" aria-hidden="true">
+        <defs><linearGradient id="sp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2312d"/><stop offset=".17" stop-color="#f47a1f"/><stop offset=".33" stop-color="#f4c21f"/><stop offset=".5" stop-color="#3dbb5a"/><stop offset=".67" stop-color="#2a8fe0"/><stop offset=".83" stop-color="#3346b8"/><stop offset="1" stop-color="#7b3fbf"/></linearGradient></defs>
+        <line x1="0" y1="168" x2="215" y2="150" stroke="#fff" stroke-width="5"/>
+        <polygon points="260,40 360,240 160,240" fill="rgba(180,210,255,.12)" stroke="rgba(220,235,255,.8)" stroke-width="3"/>
+        <polygon points="300,150 520,110 520,260 300,170" fill="url(#sp)" opacity=".95"/>
+      </svg>
+      <p class="lead fx">Chạm vào bất kì chỗ nào: slide sau mở ra từ đúng điểm bạn chạm.</p>
+    </div>
+  </section>
+
+  <section class="s s2">
+    <div>
+      <div class="eyebrow fx">Sau lăng kính</div>
+      <h1 class="big fx">Bảy màu</h1>
+      <div class="bands fx"><span>đỏ</span><span>da cam</span><span>vàng</span><span>lục</span><span>lam</span><span>chàm</span><span>tím</span></div>
+    </div>
+  </section>
+
+  <section class="s s3">
+    <div>
+      <div class="eyebrow fx">Ánh sáng nhìn thấy</div>
+      <h1 class="big fx" style="font-size:150px">0,38 μm – 0,76 μm</h1>
+      <div class="ruler fx"><b style="left:0">tím</b><b style="left:100%">đỏ</b></div>
+    </div>
+  </section>
+
+  <section class="s s4">
+    <div>
+      <div class="eyebrow fx" style="opacity:.6">Kết luận</div>
+      <h1 class="big fx">Mỗi màu, một bước sóng</h1>
+      <p class="lead fx">Ánh sáng trắng là hỗn hợp của nhiều ánh sáng đơn sắc có màu biến thiên liên tục từ đỏ đến tím.</p>
+    </div>
+  </section>
+
+  <div class="ring" aria-hidden="true"></div>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#02 · Mở bằng vòng tròn từ điểm chạm</h2>
+  <p>Slide sau mở ra trong một vòng tròn lớn dần, bắt đầu từ đúng chỗ người xem vừa chạm (bấm phím thì mở từ giữa). Một vành sáng chạy theo mép vòng tròn, slide cũ lùi ra sau và tối đi.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li><code>clip-path: circle(r at x y)</code> trên slide mới; tween bán kính từ 0 đến đường chéo màn hình.</li>
+    <li>Đổi toạ độ điểm chạm từ màn hình sang toạ độ sân khấu 1920×1080: trừ mép sân khấu rồi chia cho tỉ lệ co.</li>
+    <li>Vành sáng là một div tròn có <code>box-shadow</code>, kích thước bằng 2r, chạy cùng tween.</li>
+    <li>Bán kính cuối = khoảng cách từ điểm chạm tới góc xa nhất, để vòng tròn phủ kín đúng lúc kết thúc.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>clip r: 0 → góc xa nhất
+  1.1 s, ease "expo.inOut"
+slide cũ: scale 1 → 0.92, brightness 1 → 0.4
+nội dung mới: y 60 → 0, stagger 0.08</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu "circular reveal" của Material Design, các trang chuyển cảnh của <a href="https://github.com/codrops/PageTransitions" target="_blank" rel="noopener">Codrops PageTransitions</a></li>
+    <li>Nội dung: SGK Vật lí 12, bài Tán sắc ánh sáng.</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  // nhớ điểm chạm cuối cùng, đổi sang toạ độ sân khấu
+  let tap = null;
+  addEventListener('pointerdown', (e) => {
+    const r = Stage.el.getBoundingClientRect();
+    tap = { x: (e.clientX - r.left) / Stage.scale, y: (e.clientY - r.top) / Stage.scale };
+  });
+  addEventListener('keydown', () => { tap = null; });
+  const ring = document.querySelector('.ring');
+
+  function iris(from, to, dir, info) {
+    const p = tap && tap.x >= 0 && tap.x <= info.W ? tap : { x: info.W / 2, y: info.H / 2 };
+    const far = Math.max(...[[0, 0], [info.W, 0], [0, info.H], [info.W, info.H]].map(([x, y]) => Math.hypot(x - p.x, y - p.y)));
+    const o = { r: 0 };
+    gsap.set(to, { zIndex: 5 });
+    gsap.set(ring, { x: p.x, y: p.y, width: 0, height: 0, xPercent: -50, yPercent: -50, opacity: 1 });
+    const draw = () => {
+      to.style.clipPath = `circle(${o.r}px at ${p.x}px ${p.y}px)`;
+      ring.style.width = ring.style.height = o.r * 2 + 'px';
+    };
+    draw();
+    return gsap.timeline({ onComplete: () => { to.style.clipPath = ''; gsap.set(to, { clearProps: 'zIndex' }); gsap.set(ring, { opacity: 0 }); } })
+      .to(o, { r: far, duration: 1.1, ease: 'expo.inOut', onUpdate: draw }, 0)
+      .to(ring, { opacity: 0, duration: 0.3 }, 0.8)
+      .fromTo(from, { scale: 1, filter: 'brightness(1)' }, { scale: 0.92, filter: 'brightness(0.4)', duration: 1.1, ease: 'expo.inOut' }, 0)
+      .from(to.querySelectorAll('.fx'), { y: 60, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.45);
+  }
+
+  Stage.init({
+    id: '02',
+    name: 'Mở bằng vòng tròn',
+    transition: iris,
+    intro: (s) => gsap.from(s.querySelectorAll('.fx'), { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }),
+  });
+</script>
+</body>
+</html>

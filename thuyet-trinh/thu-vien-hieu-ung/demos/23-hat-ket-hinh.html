@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#23 Hạt kết thành hình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #7fe3ff; --letterbox: #020309; --display: "Space Grotesk", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #eef3fb; background: radial-gradient(1400px 900px at 70% 50%, #0b1630, #020309 70%); }
+  #three { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .s { pointer-events: none; }
+  .txt { position: absolute; left: 130px; top: 50%; transform: translateY(-50%); width: 760px; }
+  .k { font: 700 22px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--hud-accent); }
+  .h { font: 700 110px/1 var(--display); margin: 20px 0 24px; letter-spacing: -.02em; }
+  .p { font: 400 34px/1.5 var(--body); margin: 0; color: rgba(238,243,251,.88); }
+  .last .txt { left: 0; right: 0; width: auto; top: auto; bottom: 120px; transform: none; text-align: center; }
+  .last .h { display: none; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="three" aria-label="Các hạt sáng kết thành hình"></canvas>
+  <section class="s" data-shape="cloud"><div class="txt"><div class="k fx">01 · Cấu tạo chất</div><h1 class="h fx">Hạt</h1><p class="p fx">Các chất được cấu tạo từ những hạt riêng biệt, rất nhỏ: nguyên tử và phân tử.</p></div></section>
+  <section class="s" data-shape="atom"><div class="txt"><div class="k fx">02 · Vật lí, Hoá học</div><h2 class="h fx">Nguyên tử</h2><p class="p fx">Gồm hạt nhân mang điện dương ở tâm và lớp vỏ gồm các electron mang điện âm chuyển động xung quanh.</p></div></section>
+  <section class="s" data-shape="dna"><div class="txt"><div class="k fx">03 · Sinh học</div><h2 class="h fx">ADN</h2><p class="p fx">Phân tử ADN có cấu trúc xoắn kép: hai mạch song song xoắn quanh một trục (Watson và Crick, 1953).</p></div></section>
+  <section class="s" data-shape="saturn"><div class="txt"><div class="k fx">04 · Thiên văn</div><h2 class="h fx">Sao Thổ</h2><p class="p fx">Hành tinh khí khổng lồ có hệ vành đai rõ nhất trong Hệ Mặt Trời.</p></div></section>
+  <section class="s last" data-shape="text"><div class="txt"><div class="k fx">05 · Tổng kết</div><h2 class="h fx">KHTN</h2><p class="p fx">Từ hạt nhỏ bé đến hành tinh khổng lồ: cùng một thế giới tự nhiên.</p></div></section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#23 · Hạt kết thành hình (three.js)</h2>
+  <p>Khoảng 14 nghìn hạt sáng trong không gian 3D lần lượt kết thành: đám bụi, nguyên tử, chuỗi xoắn ADN, Sao Thổ, rồi thành chữ. Khi đổi slide, mỗi hạt bay từ chỗ cũ sang chỗ mới, phồng ra giữa đường như một cơn lốc nhỏ.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Mỗi hình là một mảng toạ độ cùng số hạt: điểm ngẫu nhiên trên mặt cầu, vòng elip nghiêng, đường xoắn, hoặc điểm ảnh của chữ vẽ trên canvas 2D.</li>
+    <li>Một <code>THREE.Points</code> với <code>ShaderMaterial</code>: thuộc tính <code>aFrom</code>, <code>aTo</code>, màu đầu và màu cuối. Vertex shader trộn theo <code>uT</code> có trễ riêng từng hạt, cộng thêm độ phồng <code>sin(π·k)</code> theo hướng ra ngoài.</li>
+    <li>GSAP chỉ tween <code>uT: 0 → 1</code> (2,2 s). Xong thì chép <code>aTo</code> sang <code>aFrom</code> cho lần sau.</li>
+    <li>Hoà trộn cộng (<code>AdditiveBlending</code>), tắt ghi chiều sâu, nên chỗ nhiều hạt sáng rực lên.</li>
+    <li>Cả cụm hạt xoay chậm quanh trục đứng để thấy rõ chiều sâu 3D.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu "particles morph" phổ biến trên Awwwards và các ví dụ three.js (Points, ShaderMaterial).</li>
+    <li>Nội dung: KHTN 7 (nguyên tử), Sinh học 9 và 10 (ADN), KHTN 6 (Hệ Mặt Trời).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+<script type="module">
+  import * as THREE from 'three';
+  const N = 14000;
+  const slides = [...document.querySelectorAll('.s')];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const C = (h) => new THREE.Color(h);
+
+  // ---------- các hình ----------
+  function shape(kind) {
+    const P = new Float32Array(N * 3), K = new Float32Array(N * 3);
+    const set = (i, x, y, z, c) => { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; K[i * 3] = c.r; K[i * 3 + 1] = c.g; K[i * 3 + 2] = c.b; };
+    const tmp = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      const u = Math.random(), v = Math.random();
+      if (kind === 'cloud') {
+        const r = 2.6 * Math.cbrt(Math.random()), th = u * 6.2832, ph = Math.acos(2 * v - 1);
+        set(i, r * Math.sin(ph) * Math.cos(th) * 1.3, r * Math.cos(ph) * 0.9, r * Math.sin(ph) * Math.sin(th), tmp.setHSL(0.55 + 0.1 * Math.random(), 0.6, 0.55 + 0.2 * Math.random()));
+      } else if (kind === 'atom') {
+        if (i < N * 0.22) { // hạt nhân
+          const r = 0.42 * Math.cbrt(Math.random()), th = u * 6.2832, ph = Math.acos(2 * v - 1);
+          set(i, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th), i % 2 ? C('#ff7a5c') : C('#ffd1a6'));
+        } else { // 3 quỹ đạo elip nghiêng + electron
+          const ring = i % 3, a = u * 6.2832, tilt = [0.0, 1.05, -1.05][ring];
+          let x = Math.cos(a) * 2.3, y = Math.sin(a) * 0.75, z = 0;
+          const jit = 0.03; x += rnd(-jit, jit); y += rnd(-jit, jit); z += rnd(-jit, jit);
+          const xr = x * Math.cos(tilt) - y * Math.sin(tilt), yr = x * Math.sin(tilt) + y * Math.cos(tilt);
+          const e = Math.random() < 0.12; // electron: chụm lại một chỗ trên quỹ đạo
+          if (e) { const ae = ring * 2.1 + 0.5; const ex = Math.cos(ae) * 2.3, ey = Math.sin(ae) * 0.75; set(i, ex * Math.cos(tilt) - ey * Math.sin(tilt) + rnd(-0.08, 0.08), ex * Math.sin(tilt) + ey * Math.cos(tilt) + rnd(-0.08, 0.08), rnd(-0.08, 0.08), C('#bff6ff')); }
+          else set(i, xr, yr, z, C('#3fb8ff'));
+        }
+      } else if (kind === 'dna') {
+        const t = u * 4 - 2, turn = t * 3.1, strand = i % 5;
+        if (strand < 2) { const s = strand ? Math.PI : 0; set(i, Math.cos(turn + s) * 0.9 + rnd(-0.04, 0.04), t * 1.15, Math.sin(turn + s) * 0.9 + rnd(-0.04, 0.04), strand ? C('#ff5fb0') : C('#4fa8ff')); }
+        else { // các cặp base nối hai mạch
+          const step = Math.round(t * 6) / 6, tt = step * 3.1, k = Math.random() * 2 - 1;
+          set(i, Math.cos(tt) * 0.9 * k, step * 1.15 + rnd(-0.02, 0.02), Math.sin(tt) * 0.9 * k, k > 0 ? C('#9ff2d8') : C('#ffe29a'));
+        }
+      } else if (kind === 'saturn') {
+        if (i < N * 0.55) { const th = u * 6.2832, ph = Math.acos(2 * v - 1), r = 1.25;
+          const y = r * Math.cos(ph); set(i, r * Math.sin(ph) * Math.cos(th), y, r * Math.sin(ph) * Math.sin(th), tmp.setHSL(0.09, 0.55, 0.55 + 0.12 * Math.sin(y * 9)));
+        } else { const a = u * 6.2832, r = 1.6 + Math.pow(Math.random(), 0.7) * 1.1; let x = Math.cos(a) * r, z = Math.sin(a) * r, y = rnd(-0.015, 0.015);
+          const tilt = 0.42, y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+          set(i, x, y2, z2, r > 2.25 && r < 2.35 ? C('#3a2f22') : tmp.setHSL(0.1, 0.35, 0.62 + 0.15 * Math.random()));
+        }
+      }
+    }
+    if (kind === 'text') {
+      const cv = document.createElement('canvas'); cv.width = 900; cv.height = 320; const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.font = '400 280px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KHTN', 450, 170);
+      const d = g.getImageData(0, 0, 900, 320).data, pts = [];
+      for (let y = 0; y < 320; y += 2) for (let x = 0; x < 900; x += 2) if (d[(y * 900 + x) * 4 + 3] > 128) pts.push([x, y]);
+      for (let i = 0; i < N; i++) {
+        const [x, y] = pts[Math.floor(Math.random() * pts.length)];
+        set(i, (x - 450) / 900 * 6.4 + rnd(-0.01, 0.01), -(y - 160) / 900 * 6.4, rnd(-0.12, 0.12), tmp.setHSL(0.52 + 0.08 * (x / 900), 0.7, 0.62));
+      }
+    }
+    return { P, K };
+  }
+
+  // ---------- three.js ----------
+  const canvas = document.getElementById('three');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100); camera.position.set(0, 0, 9);
+  const group = new THREE.Group(); scene.add(group);
+
+  document.fonts.load('400 280px Anton').then(() => {
+    const shapes = Object.fromEntries(['cloud', 'atom', 'dna', 'saturn', 'text'].map((k) => [k, shape(k)]));
+    const geo = new THREE.BufferGeometry();
+    const aFrom = new THREE.BufferAttribute(shapes.cloud.P.slice(), 3), aTo = new THREE.BufferAttribute(shapes.cloud.P.slice(), 3);
+    const cFrom = new THREE.BufferAttribute(shapes.cloud.K.slice(), 3), cTo = new THREE.BufferAttribute(shapes.cloud.K.slice(), 3);
+    const r = new Float32Array(N); for (let i = 0; i < N; i++) r[i] = Math.random();
+    geo.setAttribute('position', aFrom); geo.setAttribute('aTo', aTo); geo.setAttribute('cFrom', cFrom); geo.setAttribute('cTo', cTo); geo.setAttribute('aRnd', new THREE.BufferAttribute(r, 1));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 1 }, uTime: { value: 0 }, uSize: { value: 60 } },
+      vertexShader: `
+        attribute vec3 aTo; attribute vec3 cFrom; attribute vec3 cTo; attribute float aRnd;
+        uniform float uT; uniform float uTime; uniform float uSize; varying vec3 vCol;
+        float ease(float x) { return x < .5 ? 4. * x * x * x : 1. - pow(-2. * x + 2., 3.) / 2.; }
+        void main() {
+          float k = ease(clamp((uT - aRnd * .35) / .65, 0., 1.));
+          vec3 p = mix(position, aTo, k);
+          p += normalize(p + vec3(.001)) * sin(3.14159 * k) * (.5 + aRnd);
+          p += vec3(sin(uTime * .7 + aRnd * 40.), cos(uTime * .9 + aRnd * 31.), sin(uTime * .5 + aRnd * 17.)) * .012;
+          vCol = mix(cFrom, cTo, k);
+          vec4 mv = modelViewMatrix * vec4(p, 1.);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uSize / -mv.z;
+        }`,
+      fragmentShader: `
+        varying vec3 vCol;
+        void main() { vec2 c = gl_PointCoord - .5; float r = length(c); if (r > .5) discard; float a = smoothstep(.5, 0., r); gl_FragColor = vec4(vCol * (.55 + a), a * .9); }`,
+    });
+    const pts = new THREE.Points(geo, mat); group.add(pts);
+    group.position.x = 1.75;
+    let current = 'cloud';
+
+    function morphTo(kind, dur = 2.2) {
+      // vị trí đang hiện → điểm xuất phát mới
+      aFrom.array.set(shapes[current].P); cFrom.array.set(shapes[current].K);
+      aTo.array.set(shapes[kind].P); cTo.array.set(shapes[kind].K);
+      aFrom.needsUpdate = aTo.needsUpdate = cFrom.needsUpdate = cTo.needsUpdate = true;
+      current = kind;
+      return gsap.fromTo(mat.uniforms.uT, { value: 0 }, { value: 1, duration: dur, ease: 'none' });
+    }
+    gsap.ticker.add((t) => { mat.uniforms.uTime.value = t; group.rotation.y += 0.0025; renderer.render(scene, camera); });
+
+    Stage.init({
+      id: '23',
+      name: 'Hạt kết thành hình',
+      transition(from, to) {
+        const kind = to.dataset.shape;
+        return gsap.timeline()
+          .to(from.querySelectorAll('.fx'), { autoAlpha: 0, x: -30, duration: 0.4, ease: 'power2.in', stagger: 0.04 }, 0)
+          .add(morphTo(kind), 0)
+          .to(group.position, { x: kind === 'text' ? 0 : 1.75, y: kind === 'text' ? 0.55 : 0, duration: 2, ease: 'power2.inOut' }, 0)
+          .to(group.rotation, { y: kind === 'text' ? 0 : group.rotation.y, duration: 1.2, ease: 'power2.out' }, kind === 'text' ? 0.6 : 0)
+          .from(to.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 1.1);
+      },
+      settle(slide) { const k = slide.dataset.shape; current = k; aFrom.array.set(shapes[k].P); cFrom.array.set(shapes[k].K); aFrom.needsUpdate = cFrom.needsUpdate = true; mat.uniforms.uT.value = 0; },
+      intro: (s) => gsap.timeline().fromTo(mat.uniforms.uSize, { value: 0 }, { value: 60, duration: 1.6, ease: 'power2.out' }).from(s.querySelectorAll('.fx'), { autoAlpha: 0, x: 40, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.3),
+    });
+    // chữ "KHTN" đứng yên, không xoay
+    gsap.ticker.add(() => { if (current === 'text') group.rotation.y *= 0.96; });
+    window.__ready = N;
+  });
+</script>
+</body>
+</html>

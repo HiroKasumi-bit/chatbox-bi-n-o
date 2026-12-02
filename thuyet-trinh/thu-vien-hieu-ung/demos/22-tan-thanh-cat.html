@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#22 Tan thành cát</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #ffd59a; --letterbox: #05060a; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f3f1ec; background: #05060a; }
+  .s { background: radial-gradient(1200px 800px at 50% 40%, var(--glow), #05060a 72%); }
+  #dust { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
+  .k { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 700 24px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--ac); }
+  .p { position: absolute; left: 50%; top: 640px; width: 1200px; margin-left: -600px; text-align: center; font: 400 38px/1.5 var(--body); margin-top: 0; }
+  .p b { color: var(--ac); font-weight: 700; }
+  .ex { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font: 500 28px/1.4 var(--mono); color: rgba(243,241,236,.7); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s" data-word="HOÀ TAN" style="--glow:#10264d; --ac:#8ec5ff">
+    <h1 class="sr">Hoà tan</h1>
+    <div class="k fx">Hoá học · Dung dịch</div>
+    <p class="p fx">Muối ăn cho vào nước <b>tan dần</b>, tạo thành dung dịch muối ăn trong suốt.</p>
+    <div class="ex fx">NaCl (rắn) + nước → dung dịch NaCl</div>
+  </section>
+
+  <section class="s" data-word="BAY HƠI" style="--glow:#0d3b3a; --ac:#8ff0dd">
+    <h2 class="sr">Bay hơi</h2>
+    <div class="k fx">Vật lí · Chuyển thể</div>
+    <p class="p fx">Sự chuyển từ thể lỏng sang thể hơi gọi là <b>sự bay hơi</b>. Nước bay hơi ở mọi nhiệt độ.</p>
+    <div class="ex fx">lỏng → hơi</div>
+  </section>
+
+  <section class="s" data-word="THĂNG HOA" style="--glow:#2e1846; --ac:#d9b4ff">
+    <h2 class="sr">Thăng hoa</h2>
+    <div class="k fx">Vật lí · Chuyển thể</div>
+    <p class="p fx">Chất rắn chuyển <b>thẳng sang thể khí</b> mà không qua thể lỏng, như băng phiến hay đá khô (CO₂ rắn).</p>
+    <div class="ex fx">rắn → khí</div>
+  </section>
+
+  <canvas id="dust" width="1920" height="1080" aria-hidden="true"></canvas>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#22 · Tan thành cát</h2>
+  <p>Chữ lớn vỡ thành hàng chục nghìn hạt cát, gió thổi từ trái sang cuốn chúng bay đi, mép trái tan trước. Chữ mới được ghép lại từ các hạt bay về. Hợp với nội dung về biến đổi, tan rã, chuyển thể.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Vẽ chữ lên một canvas 2D ẩn (<code>fillText</code>), đọc điểm ảnh bằng <code>getImageData</code>, cứ 3 px lấy một hạt nếu điểm đó có chữ: khoảng 20 nghìn hạt mỗi chữ.</li>
+    <li>Mỗi hạt có 4 số ngẫu nhiên. Vertex shader tính vị trí theo tiến trình <code>u</code>: trễ theo toạ độ x (gió từ trái), bay theo hướng gió cộng nhiễu, xoáy nhẹ, nhỏ và mờ dần.</li>
+    <li>Ghép chữ mới = chạy ngược <code>u: 1 → 0</code> với bộ hạt của chữ mới, bắt đầu sớm (0,45 s) để không có lúc màn hình trống.</li>
+    <li>Toàn bộ chuyển động nằm trong shader, JavaScript chỉ đổi một số <code>u</code> mỗi khung nên rất nhẹ.</li>
+    <li>Phải chờ font tải xong (<code>document.fonts.load</code>) rồi mới vẽ chữ ra canvas.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Ý tưởng "Sand" trong <a href="https://github.com/codrops/SlideshowAnimations" target="_blank" rel="noopener">Codrops Slideshow Animations</a> (biến thể 21, ảnh tan thành cát), làm lại cho chữ bằng WebGL thuần.</li>
+    <li>Nội dung: KHTN 6 (sự chuyển thể), Hoá học 8 (dung dịch).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/cat-bui.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  const slides = [...document.querySelectorAll('.s')];
+  let cb, sets = [], state = [];
+  const render = () => cb.draw(state);
+
+  function dustTransition(from, to, dir, info) {
+    const a = sets[info.fromIndex], b = sets[info.toIndex], o = { ua: 0, ub: 1 };
+    state = [{ set: a, u: 0 }, { set: b, u: 1 }];
+    gsap.set(to, { autoAlpha: 0 });
+    return gsap.timeline({ onUpdate: () => { state = [{ set: a, u: o.ua }, { set: b, u: o.ub }]; render(); } })
+      .to(from.querySelectorAll('.fx'), { autoAlpha: 0, y: -24, duration: 0.45, ease: 'power2.in', stagger: 0.05 }, 0)
+      .to(o, { ua: 1, duration: 1.6, ease: 'none' }, 0)
+      .to(from, { autoAlpha: 0, duration: 0.9, ease: 'power1.inOut' }, 0.5)
+      .to(to, { autoAlpha: 1, duration: 0.9, ease: 'power1.inOut' }, 0.5)
+      .to(o, { ub: 0, duration: 1.8, ease: 'none' }, 0.45)
+      .from(to.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 1.9);
+  }
+
+  document.fonts.load('400 290px Anton').then(() => document.fonts.ready).then(() => {
+    cb = new CatBui(document.getElementById('dust'));
+    sets = slides.map((s) => cb.fromText(s.dataset.word, { font: '400 290px Anton, Impact, sans-serif', x: 960, y: 420,
+      gradient: [[0, '#ffffff'], [1, getComputedStyle(s).getPropertyValue('--ac').trim()]] }));
+    state = [{ set: sets[0], u: 0 }]; render();
+    Stage.init({
+      id: '22',
+      name: 'Tan thành cát',
+      transition: dustTransition,
+      settle: (slide, i) => { state = [{ set: sets[i], u: 0 }]; render(); },
+      intro(s) {
+        const o = { u: 1 };
+        return gsap.timeline()
+          .to(o, { u: 0, duration: 2, ease: 'none', onUpdate: () => { state = [{ set: sets[0], u: o.u }]; render(); } })
+          .from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 1.2);
+      },
+    });
+    window.__ready = sets.map((x) => x.n);
+  });
+</script>
+</body>
+</html>

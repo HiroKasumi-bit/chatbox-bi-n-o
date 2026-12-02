@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#39 Chữ lao tới</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #8fe3ff; --letterbox: #000; --display: "Anton", Impact, sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { background: #020309; font-family: var(--body); color: #fff; }
+  #warp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .s { perspective: 900px; }
+  .w { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 210px/1 var(--display); text-transform: uppercase; white-space: nowrap; letter-spacing: .01em; color: #fff; opacity: 0; }
+  .w.final { opacity: 1; font-size: 120px; top: 42%; color: var(--hud-accent); }
+  .law { position: absolute; left: 50%; width: 1300px; margin-left: -650px; top: 600px; text-align: center; font: 400 38px/1.5 var(--body); color: rgba(255,255,255,.9); }
+  .k { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font: 700 22px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+  <canvas id="warp" width="1920" height="1080" aria-hidden="true"></canvas>
+  <section class="s">
+    <div class="k fx">Vật lí · Định luật</div>
+    <div class="w">Năng lượng</div><div class="w">không tự sinh ra</div><div class="w">cũng không tự mất đi</div>
+    <div class="w final">Bảo toàn năng lượng</div>
+    <p class="law fx">Năng lượng không tự sinh ra cũng không tự mất đi, nó chỉ chuyển hoá từ dạng này sang dạng khác, hoặc truyền từ vật này sang vật khác.</p>
+  </section>
+  <section class="s">
+    <div class="k fx">Định luật II Newton</div>
+    <div class="w">Lực</div><div class="w">gây ra</div><div class="w">gia tốc</div>
+    <div class="w final">F = m · a</div>
+    <p class="law fx">Gia tốc của một vật tỉ lệ thuận với lực tác dụng và tỉ lệ nghịch với khối lượng của vật.</p>
+  </section>
+</div></div>
+
+<template id="cach-lam">
+  <h2>#39 · Chữ lao tới (kiểu trailer)</h2>
+  <p>Từng cụm chữ bay ra từ rất sâu trong màn hình, dừng lại một nhịp ngay trước mặt người xem rồi vụt qua "ống kính". Cụm chữ cuối dừng hẳn kèm câu phát biểu đầy đủ. Nền là sao bay vút (warp) càng nhanh khi chữ đang lao. Hợp với slide mở đầu, câu khẩu hiệu, định luật cần khắc sâu.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Slide có <code>perspective: 900px</code>. Mỗi cụm chữ: <code>z: −3000, blur 12px → z: 0 rõ nét</code> (0,7 s <code>expo.out</code>), giữ 0,35 s, rồi <code>z: +700</code> (vượt qua mắt người xem), mờ và nhoè (0,45 s <code>power2.in</code>).</li>
+    <li>Các cụm nối tiếp nhau, cụm sau bắt đầu khi cụm trước bắt đầu bay đi, nên nhịp liền mạch.</li>
+    <li>Sao: canvas 2D, mỗi sao có toạ độ (x, y, z). Mỗi khung z giảm theo tốc độ <code>speed</code>, chiếu ra màn hình bằng <code>x/z, y/z</code> và vẽ vệt từ vị trí cũ đến mới. GSAP tween <code>speed</code> lên cao khi chữ lao, nên sao vút theo.</li>
+  </ul>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu chữ động của trailer phim và các video "kinetic typography"; hiệu ứng sao bay "warp speed".</li>
+    <li>Nội dung: định luật bảo toàn năng lượng và định luật II Newton (SGK Vật lí).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  // ---- sao bay ----
+  const cv = document.getElementById('warp'), g = cv.getContext('2d');
+  const N = 700, stars = Array.from({ length: N }, () => ({ x: (Math.random() - 0.5) * 2400, y: (Math.random() - 0.5) * 1400, z: Math.random() * 1000 + 1, pz: 0 }));
+  const warp = { speed: 2 };
+  gsap.ticker.add(() => {
+    g.fillStyle = 'rgba(2,3,9,.55)'; g.fillRect(0, 0, 1920, 1080);
+    g.strokeStyle = 'rgba(200,235,255,.85)';
+    for (const s of stars) {
+      s.pz = s.z; s.z -= warp.speed;
+      if (s.z < 1) { s.x = (Math.random() - 0.5) * 2400; s.y = (Math.random() - 0.5) * 1400; s.z = 1000; s.pz = 1000; }
+      const k = 600, x = 960 + s.x / s.z * k / 3, y = 540 + s.y / s.z * k / 3, px = 960 + s.x / s.pz * k / 3, py = 540 + s.y / s.pz * k / 3;
+      g.lineWidth = Math.max(0.6, 2.2 - s.z / 500);
+      g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+    }
+  });
+
+  function fly(s) {
+    const words = [...s.querySelectorAll('.w:not(.final)')], fin = s.querySelector('.w.final');
+    const tl = gsap.timeline();
+    tl.to(warp, { speed: 26, duration: 0.6, ease: 'power2.in' }, 0);
+    words.forEach((w, i) => {
+      const at = i * 1.05;
+      tl.fromTo(w, { z: -3000, opacity: 0, filter: 'blur(12px)' }, { z: 0, opacity: 1, filter: 'blur(0px)', duration: 0.7, ease: 'expo.out' }, at)
+        .to(w, { z: 700, opacity: 0, filter: 'blur(10px)', duration: 0.45, ease: 'power2.in' }, at + 1.05 - 0.05);
+    });
+    const end = words.length * 1.05;
+    tl.to(warp, { speed: 2, duration: 1.2, ease: 'power2.out' }, end - 0.2)
+      .fromTo(fin, { z: -2400, opacity: 0, filter: 'blur(14px)' }, { z: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out' }, end)
+      .from(s.querySelectorAll('.fx'), { autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out', stagger: 0.1 }, end + 0.4);
+    return tl;
+  }
+  Stage.init({
+    id: '39',
+    name: 'Chữ lao tới',
+    transition(from, to) {
+      return gsap.timeline()
+        .to(from.querySelectorAll('.w.final, .fx'), { z: 700, opacity: 0, filter: 'blur(10px)', duration: 0.5, ease: 'power2.in' }, 0)
+        .set(from, { autoAlpha: 0 }, 0.5)
+        .add(fly(to), 0.4);
+    },
+    cleanup(slide) { gsap.set([slide, ...slide.querySelectorAll('.w, .fx')], { clearProps: 'all' }); },
+    intro: fly,
+  });
+  window.__ready = 1;
+</script>
+</body>
+</html>

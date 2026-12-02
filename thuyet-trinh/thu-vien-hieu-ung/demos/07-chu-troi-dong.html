@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#07 Chữ trồi lên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  :root { --hud-accent: #e9c46a; --letterbox: #0d0b09; --display: "Playfair Display", Georgia, serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: #f5efe4; }
+  .s { padding: 0 180px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+  .s1 { background: radial-gradient(1300px 900px at 20% 30%, #2b2117 0%, #0f0c09 70%); }
+  .s2 { background: radial-gradient(1300px 900px at 80% 30%, #16233a 0%, #080b12 70%); }
+  .s3 { background: radial-gradient(1300px 900px at 50% 80%, #2a1424 0%, #0e070c 70%); }
+  .mark { position: absolute; left: 120px; top: 40px; font: 700 520px/1 var(--display); color: rgba(233,196,106,.12); pointer-events: none; }
+  .tech { font: 700 22px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--hud-accent); margin-bottom: 40px; }
+  .q { font: 500 88px/1.18 var(--display); margin: 0; max-width: 1500px; letter-spacing: -.01em; }
+  .s3 .q { font-style: italic; }
+  .who { margin-top: 56px; font: 500 34px/1.4 var(--body); color: rgba(245,239,228,.72); }
+  .who b { color: #f5efe4; font-weight: 700; }
+  .q .line-mask, .who .line-mask { padding-bottom: .08em; }
+  .q .char { will-change: transform; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s s1">
+    <div class="mark" aria-hidden="true">“</div>
+    <div class="tech">Kiểu 1 · từng dòng trồi lên từ khe</div>
+    <p class="q">Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người.</p>
+    <div class="who"><b>Chủ tịch Hồ Chí Minh</b> · nói chuyện tại lớp học chính trị giáo viên, 1958</div>
+  </section>
+
+  <section class="s s2">
+    <div class="mark" aria-hidden="true">“</div>
+    <div class="tech">Kiểu 2 · từng chữ hiện từ mờ nhoè</div>
+    <p class="q">Nếu tôi nhìn được xa hơn, đó là nhờ đứng trên vai những người khổng lồ.</p>
+    <div class="who"><b>Isaac Newton</b> · thư gửi Robert Hooke, 1675 (bản dịch)</div>
+  </section>
+
+  <section class="s s3">
+    <div class="mark" aria-hidden="true">“</div>
+    <div class="tech">Kiểu 3 · từng kí tự lật 3D</div>
+    <p class="q">Điều gì tôi không tự tạo ra được, tôi chưa hiểu.</p>
+    <div class="who"><b>Richard Feynman</b> · dòng chữ trên bảng đen của ông năm 1988 (bản dịch)</div>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#07 · Chữ trồi lên (SplitText)</h2>
+  <p>Câu chữ được cắt thành dòng, từ hoặc kí tự rồi cho xuất hiện lần lượt. Ba slide là ba kiểu hay dùng nhất. Khi chuyển slide, chữ cũ rút lên khỏi khe rồi chữ mới mới hiện.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>GSAP <b>SplitText</b> (miễn phí từ 3.13). Chờ font tải xong (<code>document.fonts.ready</code>) rồi mới cắt, nếu không dòng sẽ ngắt sai.</li>
+    <li>Kiểu 1: <code>type: "lines", mask: "lines"</code>: mỗi dòng nằm trong một khe che, chạy <code>yPercent: 110 → 0</code>.</li>
+    <li>Kiểu 2: <code>type: "words"</code>: <code>filter: blur(14px), y: 30, opacity: 0</code> → rõ nét, stagger 0,04.</li>
+    <li>Kiểu 3: <code>type: "chars"</code>: <code>rotationX: −90</code> với <code>transformPerspective: 600</code>, gốc xoay ở chân chữ, stagger 0,018.</li>
+    <li>Chữ có dấu tiếng Việt: thêm một chút đệm dưới khe (<code>padding-bottom: .08em</code>) để không cụt dấu nặng, dấu hỏi.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>dòng: 1.1 s "expo.out", stagger 0.12
+từ:   0.9 s "power3.out", stagger 0.04
+kí tự: 0.8 s "back.out(1.6)", stagger 0.018
+ra:   yPercent −110, 0.5 s "power3.in"</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li><a href="https://gsap.com/docs/v3/Plugins/SplitText/" target="_blank" rel="noopener">GSAP SplitText (mask, autoSplit)</a></li>
+    <li><a href="https://github.com/codrops/TextBlockTransitions" target="_blank" rel="noopener">Codrops Text Block Transitions</a>, <a href="https://github.com/codrops/TextCharacterAnimations" target="_blank" rel="noopener">Codrops Text Character Animations</a></li>
+    <li>Câu của Newton là bản dịch câu "If I have seen further it is by standing on the shoulders of Giants". Câu của Feynman dịch từ "What I cannot create, I do not understand".</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../vendor/gsap/SplitText.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  gsap.registerPlugin(SplitText);
+  const slides = [...document.querySelectorAll('.s')];
+  const splits = [];
+
+  // mỗi slide một kiểu cắt chữ và một kiểu vào
+  const kinds = [
+    (q) => ({ sp: SplitText.create(q, { type: 'lines', mask: 'lines', linesClass: 'line' }), anim: (sp) => gsap.from(sp.lines, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.12 }) }),
+    (q) => ({ sp: SplitText.create(q, { type: 'words', wordsClass: 'word' }), anim: (sp) => gsap.from(sp.words, { y: 30, autoAlpha: 0, filter: 'blur(14px)', duration: 0.9, ease: 'power3.out', stagger: 0.04 }) }),
+    (q) => ({ sp: SplitText.create(q, { type: 'words,chars', charsClass: 'char' }), anim: (sp) => gsap.from(sp.chars, { rotationX: -90, transformPerspective: 600, transformOrigin: '50% 100%', autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.018 }) }),
+  ];
+
+  function enter(i) {
+    const s = slides[i], k = splits[i];
+    const who = s.querySelector('.who'), tech = s.querySelector('.tech');
+    return gsap.timeline()
+      .from(s.querySelector('.mark'), { y: 80, autoAlpha: 0, duration: 1.2, ease: 'expo.out' }, 0)
+      .from(tech, { x: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0)
+      .add(k.anim(k.sp), 0.15)
+      .add(gsap.from(k.whoSplit.lines, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.08 }), '-=0.5');
+  }
+  function leave(i) {
+    const s = slides[i], k = splits[i];
+    const parts = k.sp.lines.length ? k.sp.lines : (k.sp.words.length ? k.sp.words : k.sp.chars);
+    return gsap.timeline()
+      .to(parts, { yPercent: -110, autoAlpha: k.sp.lines.length ? 1 : 0, duration: 0.5, ease: 'power3.in', stagger: 0.02 }, 0)
+      .to([s.querySelector('.who'), s.querySelector('.tech'), s.querySelector('.mark')], { autoAlpha: 0, y: -30, duration: 0.45, ease: 'power3.in' }, 0);
+  }
+
+  document.fonts.ready.then(() => {
+    slides.forEach((s, i) => {
+      const k = kinds[i](s.querySelector('.q'));
+      k.whoSplit = SplitText.create(s.querySelector('.who'), { type: 'lines', mask: 'lines' });
+      splits.push(k);
+    });
+    Stage.init({
+      id: '07',
+      name: 'Chữ trồi lên (SplitText)',
+      transition(from, to, dir, info) {
+        gsap.set(to, { autoAlpha: 0 });
+        return gsap.timeline()
+          .add(leave(info.fromIndex))
+          .set(to, { autoAlpha: 1 })
+          .add(enter(info.toIndex), '-=0.05');
+      },
+      cleanup(slide, i) {
+        const k = splits[i];
+        gsap.set([slide, slide.querySelector('.who'), slide.querySelector('.tech'), slide.querySelector('.mark'), ...k.sp.lines, ...k.sp.words, ...k.sp.chars, ...k.whoSplit.lines], { clearProps: 'transform,opacity,visibility,filter' });
+      },
+      intro: () => enter(0),
+    });
+  });
+</script>
+</body>
+</html>

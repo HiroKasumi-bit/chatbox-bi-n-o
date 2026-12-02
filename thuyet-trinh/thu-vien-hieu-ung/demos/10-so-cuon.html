@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#10 Số cuộn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/stage.css">
+<style>
+  /* Đồng hồ đo cơ khí: thép sẫm, mặt số ngà, kim đỏ */
+  :root { --steel: #1b1f24; --steel2: #2a3038; --ivory: #efe7d4; --red: #e4472e; --hud-accent: #e4472e; --letterbox: #0d0f12;
+    --display: "Barlow Condensed", "Be Vietnam Pro", sans-serif; --body: "Be Vietnam Pro", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  .stage { font-family: var(--body); color: var(--ivory); }
+  .s { background: radial-gradient(1400px 800px at 50% 20%, var(--steel2), var(--steel) 70%); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .eyebrow { font: 700 26px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--red); }
+  .name { font: 700 92px/1 var(--display); margin: 22px 0 60px; letter-spacing: .01em; }
+  .meter { display: inline-flex; align-items: center; gap: 10px; padding: 26px 34px; border-radius: 26px; background: linear-gradient(180deg, #0f1114, #20252c); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -3px 0 rgba(0,0,0,.5), 0 30px 70px rgba(0,0,0,.5); }
+  .cell { position: relative; width: 104px; height: 170px; overflow: hidden; border-radius: 12px; background: linear-gradient(180deg, #d9d0bb 0%, var(--ivory) 18%, var(--ivory) 82%, #d3c9b2 100%); box-shadow: inset 0 10px 14px rgba(0,0,0,.35), inset 0 -10px 14px rgba(0,0,0,.35); }
+  .cell.dec { background: linear-gradient(180deg, #b93a24 0%, var(--red) 18%, var(--red) 82%, #b33521 100%); }
+  .strip { position: absolute; left: 0; right: 0; top: 0; }
+  .strip span { display: block; height: 170px; font: 700 140px/170px var(--display); color: #16181c; }
+  .cell.dec .strip span { color: #fff6ea; }
+  .sep { font: 700 110px/1 var(--display); color: var(--ivory); width: 34px; }
+  .gap { width: 26px; }
+  .unit { font: 700 80px/1 var(--display); margin-left: 24px; color: var(--ivory); white-space: nowrap; }
+  .unit sup { font-size: .55em; }
+  .foot { margin-top: 56px; font: 400 32px/1.45 var(--body); color: rgba(239,231,212,.78); max-width: 1300px; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage">
+
+  <section class="s">
+    <div class="eyebrow fx">Hằng số 1 / 3</div>
+    <h1 class="name fx">Tốc độ ánh sáng trong chân không</h1>
+    <div class="meter" data-value="299 792 458" data-unit="m/s"></div>
+    <p class="foot fx">Là giá trị chính xác theo định nghĩa của mét (từ năm 1983).</p>
+  </section>
+
+  <section class="s">
+    <div class="eyebrow fx">Hằng số 2 / 3</div>
+    <h1 class="name fx">Gia tốc rơi tự do tiêu chuẩn</h1>
+    <div class="meter" data-value="9,806 65" data-unit="m/s²"></div>
+    <p class="foot fx">Giá trị quy ước g<sub>n</sub>. Gia tốc rơi tự do thực tế thay đổi theo vĩ độ và độ cao.</p>
+  </section>
+
+  <section class="s">
+    <div class="eyebrow fx">Hằng số 3 / 3</div>
+    <h1 class="name fx">Số Avogadro</h1>
+    <div class="meter" data-value="6,022 140 76" data-unit="× 10²³ mol⁻¹"></div>
+    <p class="foot fx">Số hạt (nguyên tử, phân tử…) có trong 1 mol chất.</p>
+  </section>
+
+</div></div>
+
+<template id="cach-lam">
+  <h2>#10 · Số cuộn (Odometer)</h2>
+  <p>Mỗi chữ số là một bánh xe in sẵn 0–9 quay tới đúng số. Các bánh bên trái dừng sau, giống đồng hồ công-tơ-mét. Hợp với slide có số liệu lớn cần gây ấn tượng.</p>
+  <h3>Kỹ thuật</h3>
+  <ul>
+    <li>Mỗi ô là một khung <code>overflow: hidden</code> cao đúng 1 chữ số, bên trong là dải số 0→9 lặp 3 vòng.</li>
+    <li>Quay tới chữ số n ở vòng cuối: <code>y = −(20 + n) × chiều cao</code>. Bắt đầu từ vòng đầu nên bánh quay hơn 2 vòng.</li>
+    <li>Ô bên phải dừng trước: <code>delay</code> tăng dần từ phải sang trái, mỗi ô thêm 0,09 s.</li>
+    <li>Ease <code>power4.out</code> cho cảm giác bánh xe nặng, dừng từ từ. Mỗi ô rộng cố định nên các chữ số luôn thẳng hàng.</li>
+    <li>Viết số kiểu Việt Nam: dấu phẩy thập phân, khoảng trắng tách nhóm 3 chữ số. Dấu phẩy và khoảng trắng không quay.</li>
+  </ul>
+  <h3>Thông số</h3>
+  <pre>mỗi ô: 2.2 s "power4.out"
+delay: (số ô − vị trí) × 0.09 s
+ô sau dấu phẩy: màu đỏ (phần thập phân)</pre>
+  <h3>Học từ</h3>
+  <ul>
+    <li>Kiểu bộ đếm cơ khí trên đồng hồ đo; cách dựng dải số theo các thư viện odometer phổ biến trên web.</li>
+    <li>Giá trị: c (định nghĩa mét 1983), g<sub>n</sub> = 9,806 65 m/s² (CGPM 1901), N<sub>A</sub> (SI 2019).</li>
+  </ul>
+</template>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script src="../lib/stage.js"></script>
+<script>
+  // dựng các ô số
+  document.querySelectorAll('.meter').forEach((m) => {
+    let afterComma = false;
+    const parts = [];
+    for (const ch of m.dataset.value) {
+      if (ch === ',') { afterComma = true; parts.push('<span class="sep">,</span>'); continue; }
+      if (ch === ' ') { parts.push('<span class="gap"></span>'); continue; }
+      const strip = Array.from({ length: 30 }, (_, k) => `<span>${k % 10}</span>`).join('');
+      parts.push(`<span class="cell${afterComma ? ' dec' : ''}" data-d="${ch}"><span class="strip">${strip}</span></span>`);
+    }
+    parts.push(`<span class="unit">${m.dataset.unit}</span>`);
+    m.innerHTML = parts.join('');
+  });
+
+  function roll(slide) {
+    const cells = [...slide.querySelectorAll('.cell')];
+    const tl = gsap.timeline();
+    cells.forEach((c, i) => {
+      const n = +c.dataset.d, h = 170;
+      tl.fromTo(c.querySelector('.strip'), { y: -(Math.floor(Math.random() * 10)) * h }, { y: -(20 + n) * h, duration: 2.2, ease: 'power4.out' }, (cells.length - i) * 0.09);
+    });
+    return tl;
+  }
+  // trạng thái nghỉ: các bánh đã dừng đúng số
+  document.querySelectorAll('.cell').forEach((c) => gsap.set(c.querySelector('.strip'), { y: -(20 + +c.dataset.d) * 170 }));
+
+  Stage.init({
+    id: '10',
+    name: 'Số cuộn (Odometer)',
+    transition(from, to, dir) {
+      return gsap.timeline()
+        .to(from, { yPercent: -dir * 12, autoAlpha: 0, duration: 0.5, ease: 'power2.in' })
+        .fromTo(to, { yPercent: dir * 12, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 0.35)
+        .from(to.querySelectorAll('.fx'), { y: 30, autoAlpha: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.5)
+        .add(roll(to), 0.45);
+    },
+    intro: (s) => gsap.timeline().from(s.querySelectorAll('.fx'), { y: 30, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }).add(roll(s), 0.1),
+  });
+</script>
+</body>
+</html>
