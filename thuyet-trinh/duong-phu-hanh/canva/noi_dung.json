@@ -1,0 +1,68 @@
+{
+  "_nguon": "Google Doc người dùng gửi ngày 2/12/2026 (bản mới). Giữ nguyên chữ; chỉ sửa câu thơ dẫn theo SGK Ngữ văn 11 (bản dịch Lê Tư Thục) theo yêu cầu 'Cứ theo sgk lớp 11'. Đã ẩn dòng ghi chú 'I. NỘI DUNG ĐƯA LÊN SLIDE', 'Gợi ý: ...' và tiền tố 'SLIDE n –'.",
+  "_sua_theo_sgk": {
+    "“Tựa vai chồng dưới bóng trăng thâu.”": "“Tựa vai chồng dưới bóng trăng thâu,”",
+    "“Kéo áo, rì rầm nói với nhau.”": "“Kéo áo rì rầm nói với nhau.”",
+    "“Biết đâu nỗi khách biệt li này.”": "“Biết đâu nỗi khách biệt li này?” (dấu cuối câu cần đối chiếu lại SGK bản in)"
+  },
+  "cau4": {
+    "nhan": "Câu 4",
+    "tieu_de": "Điểm nhìn tác giả",
+    "phu_de": "Hình ảnh người thiếu phụ phương Tây qua hai điểm nhìn",
+    "muc": [
+      ["1. Góc nhìn của nhà Nho phương Đông", ["Ngạc nhiên trước cách thể hiện tình cảm tự nhiên, thân mật.", "Nhận thức sự khác biệt văn hóa Đông – Tây.", "Không vội phán xét bằng khuôn phép truyền thống."]],
+      ["2. Góc nhìn của nhà thơ phương Đông", ["Tinh tế trước vẻ đẹp bình dị của tình yêu.", "Trân trọng sự âu yếm, quan tâm giữa vợ chồng.", "Đồng cảm, chạnh lòng trước hạnh phúc của người khác."]]
+    ],
+    "dan_chung_nhan": "DẪN CHỨNG TRỌNG TÂM",
+    "dan_chung": ["“Tựa vai chồng dưới bóng trăng thâu,”", "“Uốn éo đòi chồng nâng đỡ dậy,”"],
+    "khai_quat": "Khái quát: Cái nhìn cởi mở – tâm hồn nhạy cảm – giàu đồng cảm."
+  },
+  "cau5": {
+    "nhan": "Câu 5",
+    "tieu_de": "Tâm trạng nhân vật",
+    "phu_de": "Tâm trạng nhân vật trữ tình trong câu thơ kết",
+    "muc": [
+      ["1. Tâm trạng", ["Cô đơn, buồn tủi của người lữ khách xa quê.", "Chạnh lòng trước hạnh phúc của người khác.", "Khát vọng yêu thương, sum họp."]],
+      ["2. Những ý tứ được mở ra", ["Thân phận con người trong cảnh biệt li.", "Sự gặp gỡ giữa khác biệt văn hóa và tình cảm phổ quát.", "Giá trị của tình yêu, hạnh phúc gia đình."]]
+    ],
+    "dan_chung_nhan": "DẪN CHỨNG TRỌNG TÂM",
+    "dan_chung": ["“Biết đâu nỗi khách biệt li này?”"],
+    "nghe_thuat": "Nghệ thuật: Chuyển điểm nhìn – kết thúc bất ngờ – dư âm cảm xúc.",
+    "khai_quat": "Khái quát: Từ cảnh hạnh phúc của người khác → nỗi niềm riêng của người lữ khách."
+  },
+  "cau6": {
+    "nhan": "Câu 6",
+    "tieu_de": "Tư tưởng tác giả",
+    "phu_de": "Tư tưởng của Cao Bá Quát",
+    "muc": [
+      ["1. Tư tưởng cởi mở", ["Tiếp nhận những biểu hiện văn hóa khác biệt.", "Không tuyệt đối hóa khuôn phép truyền thống."]],
+      ["2. Tư tưởng nhân văn", ["Trân trọng tình yêu và hạnh phúc gia đình.", "Quan tâm đến cảm xúc, nhu cầu yêu thương của người phụ nữ."]]
+    ],
+    "dan_chung_nhan": "DẪN CHỨNG",
+    "dan_chung": ["“Kéo áo rì rầm nói với nhau.”", "“Uốn éo đòi chồng nâng đỡ dậy,”"],
+    "khai_quat": "Khái quát: Cái nhìn tiến bộ, cởi mở và giàu giá trị nhân văn."
+  },
+  "cau6_tiep": {
+    "nhan": "Câu 6 (tiếp)",
+    "tieu_de": "Tâm hồn Cao Bá Quát",
+    "muc": [
+      ["1. Tinh tế, nhạy cảm", ["Quan sát tỉ mỉ những cử chỉ đời thường.", "Phát hiện vẻ đẹp trong những điều bình dị."]],
+      ["2. Đa sầu, đa cảm", ["Mang nỗi niềm của người xa xứ.", "Đồng cảm trước hạnh phúc và tình cảm con người."]]
+    ],
+    "dan_chung_nhan": "DẪN CHỨNG",
+    "dan_chung": ["“Hững hờ cốc sữa biếng cầm tay,”", "“Biết đâu nỗi khách biệt li này?”"],
+    "khai_quat": "Khái quát: Một nhà thơ có cá tính mạnh mẽ nhưng cũng có tâm hồn nhạy cảm, giàu rung động."
+  },
+  "tong_ket": {
+    "nhan": "Tổng kết",
+    "tieu_de": "Giá trị nổi bật của Dương phụ hành",
+    "muc": [
+      ["Nội dung:", "Khắc họa vẻ đẹp tình yêu, sự gắn bó vợ chồng và nỗi niềm biệt li."],
+      ["Tư tưởng:", "Thể hiện cái nhìn cởi mở, trân trọng những giá trị tình cảm phổ quát."],
+      ["Nghệ thuật:", "Quan sát tinh tế, chi tiết sinh động, kết cấu chuyển từ ngoại cảnh sang nội tâm."],
+      ["Tác giả:", "Cao Bá Quát – nhà thơ có tư duy độc lập, tâm hồn nhạy cảm và giàu đồng cảm."]
+    ],
+    "thong_diep_nhan": "THÔNG ĐIỆP",
+    "thong_diep": "Khác biệt văn hóa không ngăn cản con người nhận ra và trân trọng những giá trị chung của tình yêu, sự gắn bó và hạnh phúc."
+  }
+}
